@@ -182,9 +182,15 @@ public sealed partial class UpdateViewModel : ObservableObject
                 }
                 return held;
             });
-            try { Process.Start(new ProcessStartInfo("msiexec.exe") { ArgumentList = { "/i", locked.Path }, UseShellExecute = true }); }
+            Process installer;
+            try { installer = Process.Start(new ProcessStartInfo("msiexec.exe") { ArgumentList = { "/i", locked.Path }, UseShellExecute = true })!; }
             catch { locked.Dispose(); throw; }
-            _runningInstaller = locked;   // held until AzScope exits, so the installer opens the file while it can't be changed
+            // Best effort: the lock lasts only while AzScope runs, and AzScope has to close so the installer can replace
+            // it. Hold it a little longer (up to 20 seconds, or until msiexec stops) so Windows Installer has opened the
+            // package before the lock goes. The publisher Windows shows on the administrator prompt is the backstop.
+            _runningInstaller = locked;
+            report("Windows Installer is starting. AzScope closes in a moment.");
+            await Task.Run(() => { try { installer.WaitForExit(TimeSpan.FromSeconds(20)); } catch { /* already gone */ } });
             return true;
         }
         catch (Exception ex)

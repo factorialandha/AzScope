@@ -280,7 +280,8 @@ public sealed class SnapshotRedactor
         "backup.windowsazure.us", "prometheus.monitor.azure.com", "azurestaticapps.net",
     };
 
-    private static readonly Regex RegionLabel = new(@"^[a-z0-9]{2,24}$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    // Two to 24 characters for a region or region code; Static Web Apps' partition id is a single digit.
+    private static readonly Regex RegionLabel = new(@"^(?:[a-z0-9]{2,24}|[0-9])$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     /// <summary>
     /// True for a private DNS zone name Azure itself defines for private endpoints. Only those are kept: a zone someone
@@ -390,10 +391,19 @@ public sealed class SnapshotRedactor
             return RewriteId(id) + m.Value[id.Length..];
         });
         t = GuidInText.Replace(t, m => everyGuid ? Guid_(m.Value) : _guids.GetValueOrDefault(m.Value, m.Value));
-        t = EmailInText.Replace(t, "user@example.com");
+        t = EmailInText.Replace(t, m => Email(m.Value));
         t = TenantDomainInText.Replace(t, "tenant.example");
         t = Ipv4InText.Replace(t, m => TryAddress(m.Value, out var x) ? x : m.Value);
         return _nameRegex is null ? t : _nameRegex.Replace(t, m => _names.GetValueOrDefault(m.Value, m.Value));
+    }
+
+    private readonly Dictionary<string, string> _emails = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Each address gets its own stand-in, so two different callers in one pack stay two people.</summary>
+    private string Email(string address)
+    {
+        if (!_emails.TryGetValue(address, out var m)) _emails[address] = m = $"user{_emails.Count + 1}@example.com";
+        return m;
     }
 
     private static readonly Regex IdInText = new(@"(?:/subscriptions/|/providers/Microsoft\.Management/managementGroups/)[^\s'""<>,;()\[\]]+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -405,6 +415,8 @@ public sealed class SnapshotRedactor
 
     /// <summary>"…: 403 AuthorizationFailed: The client 'x@contoso.com' with object id …" keeps the status and code only.</summary>
     private static readonly Regex AzureErrorTail = new(@":\s+(?:Microsoft Graph |Log Analytics )?(?<status>\d{3})\s*(?<code>[A-Za-z][\w.]*)?\s*:\s.*$", RegexOptions.Singleline | RegexOptions.CultureInvariant);
+    /// <summary>"… couldn't be read (403 AuthorizationFailed: The client …), so …": the same quote, inside brackets.</summary>
+    private static readonly Regex AzureErrorInBrackets = new(@"\((?:Microsoft Graph |Log Analytics )?(?<status>\d{3})\s*(?<code>[A-Za-z][\w.]*)?\s*:\s(?:[^()]|\((?<d>)|\)(?<-d>))*?(?(d)(?!))\)", RegexOptions.Singleline | RegexOptions.CultureInvariant);
     /// <summary>An out-of-scope reference whose reason wasn't one of AzScope's own sentences: whatever Azure or the runtime said.</summary>
     private static readonly Regex UnreadTail = new(@"(?<=couldn't be read: )(?!you don't have read access|it is in another Microsoft Entra tenant|the offline collection doesn't hold it|it wasn't found).*$", RegexOptions.Singleline | RegexOptions.CultureInvariant);
     private static readonly Regex MissingExample = new(@", for example .+?(?=\. A script from)", RegexOptions.Singleline | RegexOptions.CultureInvariant);
@@ -437,6 +449,7 @@ public sealed class SnapshotRedactor
                 continue;
             }
             var t = MissingExample.Replace(w, "");
+            t = AzureErrorInBrackets.Replace(t, m => $"(Azure answered {m.Groups["status"].Value}{(m.Groups["code"].Success ? " " + m.Groups["code"].Value : "")}, {QuoteRemoved[1..^1]})");
             t = AzureErrorTail.Replace(t, m => $": Azure answered {m.Groups["status"].Value}{(m.Groups["code"].Success ? " " + m.Groups["code"].Value : "")} {QuoteRemoved}.");
             t = UnreadTail.Replace(t, $"{QuoteRemoved}.");
             // The resource a warning is about, even one the inventory doesn't hold (a reference that couldn't be read).

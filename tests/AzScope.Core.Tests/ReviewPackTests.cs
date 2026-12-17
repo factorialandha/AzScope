@@ -162,7 +162,37 @@ public class ReviewPackTests
         Assert.Equal(SampleEstate.Create().Meta.Warnings.Count + 1, new SnapshotRedactor(Key).Redact(SampleEstate.Create()).Meta.Warnings.Count);
     }
 
+    // The access templates that quote an Azure error in brackets. Access data never goes into a redacted copy, but if a
+    // warning like these ever reaches the snapshot's own warnings, the quote must still go.
     [Theory]
+    [InlineData("Deny assignments in sub-app-prod couldn't be read ({0}), so access shown there may be overstated.", "Deny assignments in subscription-", "couldn't be read (Azure answered 403 AuthorizationFailed, the message is left out of a redacted copy), so access shown there may be overstated.")]
+    [InlineData("Resources in sub-app-prod couldn't be listed ({0}). Access is shown only for the scopes that have assignments there.", "Resources in subscription-", "couldn't be listed (Azure answered 403 AuthorizationFailed, the message is left out of a redacted copy). Access is shown only for the scopes that have assignments there.")]
+    public void An_Azure_error_quoted_in_brackets_is_left_out(string template, string starts, string ends)
+    {
+        var azure = $"403 AuthorizationFailed: The client 'alice.admin@zzcanarycorp.example' with object id '{CanaryObject}' does not have authorization (action 'Microsoft.Authorization/denyAssignments/read') over scope '/subscriptions/{CanarySub}' or the scope is invalid.";
+        var r = new SnapshotRedactor(Key);
+        r.Redact(WithCanaries());   // learns the estate's names, as a real redaction does first
+        var w = Assert.Single(r.SanitizeWarnings([string.Format(template, azure)]));
+        foreach (var secret in Canaries.Concat(Secrets).Append("does not have authorization")) Assert.DoesNotContain(secret, w, StringComparison.OrdinalIgnoreCase);
+        Assert.StartsWith(starts, w);
+        Assert.EndsWith(ends, w);
+    }
+
+    [Fact]
+    public void Two_callers_in_one_pack_stay_two_people()
+    {
+        var snap = SampleEstate.Create();
+        snap.Meta.Warnings.Add("Firewall policy fwp-prod couldn't be read for bob@zzcanarycorp.example, then for alice@zzcanarycorp.example, then for bob@zzcanarycorp.example again.");
+        var w = string.Join("\n", new SnapshotRedactor(Key).Redact(snap).Meta.Warnings);
+        Assert.DoesNotContain("zzcanarycorp", w);
+        var m = System.Text.RegularExpressions.Regex.Match(w, @"for (user\d+@example\.com), then for (user\d+@example\.com), then for (user\d+@example\.com) again");
+        Assert.True(m.Success, w);
+        Assert.NotEqual(m.Groups[1].Value, m.Groups[2].Value);   // bob and alice stay two people
+        Assert.Equal(m.Groups[1].Value, m.Groups[3].Value);      // and bob is the same person both times
+    }
+
+    [Theory]
+    [InlineData("privatelink.1.azurestaticapps.net", true)]
     [InlineData("privatelink.blob.core.windows.net", true)]
     [InlineData("privatelink.vaultcore.azure.net", true)]
     [InlineData("privatelink.database.usgovcloudapi.net", true)]
