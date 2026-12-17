@@ -12,12 +12,13 @@ namespace AzScope.Core.Access;
 
 /// <summary>
 /// Microsoft Graph is read the same way as ARM: GET only, to an allow-list of directory reads. Nothing that writes,
-/// and nothing that returns secrets (credentials, keys, passwords).
+/// and nothing that returns secrets (credentials, keys, passwords). Under an object only the directory relationships
+/// AzScope reads are allowed, so a user's mail, files or calendar (/users/{id}/messages, /drive) can't be reached.
 /// </summary>
 public sealed class GraphReadOnlyGuard : DelegatingHandler
 {
     private static readonly Regex Allowed = new(
-        @"^/(v1\.0|beta)/(users|groups|servicePrincipals|directoryObjects|organization|oauth2PermissionGrants|roleManagement/directory/[A-Za-z]+|identityGovernance/privilegedAccess/group/eligibilityScheduleInstances|identity/conditionalAccess/[A-Za-z]+|policies/[A-Za-z]+|auditLogs/directoryAudits|reports/authenticationMethods/userRegistrationDetails)(/[^/]+)?(/[A-Za-z.$]+)?$",
+        @"^/(v1\.0|beta)/(users|groups|servicePrincipals|directoryObjects|organization|oauth2PermissionGrants|roleManagement/directory/[A-Za-z]+|identityGovernance/privilegedAccess/group/eligibilityScheduleInstances|identity/conditionalAccess/[A-Za-z]+|policies/[A-Za-z]+|auditLogs/directoryAudits|reports/authenticationMethods/userRegistrationDetails)(/[^/]+)?(/(owners|appRoleAssignedTo|appRoleAssignments|transitiveMembers|members|memberOf|transitiveMemberOf|\$count))?$",
         RegexOptions.IgnoreCase);
 
     private static readonly Regex Forbidden = new(@"(passwordCredentials|keyCredentials|addPassword|addKey|secrets?|/authentication/)", RegexOptions.IgnoreCase);

@@ -145,8 +145,9 @@ public static class Csv
 
     private static string Q(string v)
     {
-        // Neutralise spreadsheet formulas in exported text.
-        if (v.Length > 0 && "=+-@".Contains(v[0]) && !IpPrefix.TryParse(v, out _)) v = "'" + v;
+        // Neutralise spreadsheet formulas in exported text. A leading tab or carriage return also starts one in some
+        // spreadsheet apps (OWASP CSV injection guidance).
+        if (v.Length > 0 && "=+-@\t\r".Contains(v[0]) && !IpPrefix.TryParse(v, out _)) v = "'" + v;
         return v.IndexOfAny([',', '"', '\n', '\r']) >= 0 ? $"\"{v.Replace("\"", "\"\"")}\"" : v;
     }
 }
