@@ -720,16 +720,16 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="#" Binding="{Binding Order}"/>
-              <DataGridTextColumn Header="Policy" Binding="{Binding PolicyDisplay}"/>
+              <DataGridTextColumn Header="#" Binding="{Binding Order}" Width="40"/>
+              <DataGridTextColumn Header="Policy" Binding="{Binding PolicyDisplay}" MaxWidth="170" ElementStyle="{StaticResource CellWrap}"/>
               <DataGridTextColumn Header="Group" Binding="{Binding Group}"/>
               <DataGridTextColumn Header="Collection" Binding="{Binding Collection}"/>
               <DataGridTextColumn Header="Action" Binding="{Binding Action}"/>
               <DataGridTextColumn Header="Type" Binding="{Binding Type}"/>
-              <DataGridTextColumn Header="Rule" Binding="{Binding Name}"/>
+              <DataGridTextColumn Header="Rule" Binding="{Binding Name}" MaxWidth="170" ElementStyle="{StaticResource CellWrap}"/>
               <!-- Address lists wrap rather than cut mid-value. -->
               <DataGridTextColumn Header="Sources" Binding="{Binding Sources}" Width="*" MinWidth="120" ElementStyle="{StaticResource CellWrap}"/>
-              <DataGridTextColumn Header="Destinations" Binding="{Binding Destinations}" Width="*" MinWidth="120" ElementStyle="{StaticResource CellWrap}"/>
+              <DataGridTextColumn Header="Destinations" Binding="{Binding Destinations}" Width="1.5*" MinWidth="140" ElementStyle="{StaticResource CellWrap}"/>
               <DataGridTextColumn Header="Ports" Binding="{Binding Ports}" Width="Auto" MaxWidth="180" ElementStyle="{StaticResource CellWrap}"/>
             </DataGrid.Columns>
           </DataGrid>

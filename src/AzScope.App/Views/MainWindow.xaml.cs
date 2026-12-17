@@ -173,7 +173,7 @@ public partial class MainWindow : Window
     // ----- Topology on smaller screens -----
     // Below these sizes the details pane starts closed and the legend starts folded, so the diagram keeps the room.
     // Once the person opens or closes either one, their choice stands for the session.
-    private const double InspectorAutoWidth = 1300, LegendAutoHeight = 620;
+    private const double InspectorAutoWidth = 1300, LegendAutoHeight = 760;
     private bool _inspectorChosen, _legendChosen, _fitPending;
 
     private void ToggleInspector_Click(object sender, RoutedEventArgs e)
