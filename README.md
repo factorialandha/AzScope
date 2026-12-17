@@ -65,7 +65,7 @@ Download the latest release from [GitHub Releases](https://github.com/factoriala
 - `AzScope-<version>-x64.msi`: installer, adds `azs` to PATH and checks for updates
 - `AzScope-<version>-x64-portable.zip`: two signed executables, no install
 
-Requires Windows 10 or 11 (x64). Pre-releases of `preview` and `beta` are published there too, never marked as latest. [More on installing and building](docs/building.md)
+Requires Windows 10 or 11 (x64). Beta pre-releases are published there too, never marked as latest. [More on installing and building](docs/building.md)
 
 ## Quick start
 
