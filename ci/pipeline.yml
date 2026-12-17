@@ -45,7 +45,7 @@ jobs:
             Where-Object { $_.FullName -match '[\\/]net6\.0[\\/]' } | Select-Object -First 1
           if (-not $dtf) { throw "WixToolset.Dtf.WindowsInstaller.dll was not found under $nuget." }
           Add-Type -Path $dtf.FullName
-          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          $version = @(([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ })[0]   # the first <Version>; a second PropertyGroup (CI version stamping) has none
           $db = [WixToolset.Dtf.WindowsInstaller.Database]::new($msi.FullName, [WixToolset.Dtf.WindowsInstaller.DatabaseOpenMode]::ReadOnly)
           try {
             $files = @{}
@@ -128,7 +128,7 @@ jobs:
       - uses: sign
         with: { files: dist/portable/AzScope.exe }
       - run: |
-          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          $version = @(([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ })[0]   # the first <Version>; a second PropertyGroup (CI version stamping) has none
           Compress-Archive -Path dist/portable/AzScope.exe, dist/payload/azscope.exe -DestinationPath "dist/release/AzScope-$version-x64-portable.zip"
           Get-ChildItem dist/release -Exclude *.msi, *.zip | Remove-Item -Recurse -Force
       # The offline collection scripts, one per module, published on their own so they run without AzScope
@@ -157,7 +157,7 @@ jobs:
             dist/network-report/New-NetworkReport.ps1
             dist/network-report/Render-NetworkReport.ps1
       - run: |
-          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          $version = @(([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ })[0]   # the first <Version>; a second PropertyGroup (CI version stamping) has none
           Copy-Item dist/release/collect-network.ps1 dist/network-report/
           Compress-Archive -Path dist/network-report/* -DestinationPath "dist/release/AzScope-$version-network-report.zip"
       - run: |
