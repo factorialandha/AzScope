@@ -104,9 +104,12 @@ jobs:
       # The run number is written to this job's outputs too, and the prerelease tag uses that same value, so the
       # build number inside the exe always equals the one in its tag.
       - run: |
-          $run = "${{ github.run_number }}"
-          if ($run -notmatch '^\d+$') { throw "No run number for the build stamp: '$run'." }
+          # A manual run left the github.run_number expression empty (beta run #6), so fall back to the job's environment.
+          $run = @("${{ github.run_number }}", $env:GITHUB_RUN_NUMBER, $env:OUTPOST_RUN_NUMBER) | Where-Object { $_ -match '^\d+$' } | Select-Object -First 1
+          if (-not $run) { throw "No run number for the build stamp (github.run_number, GITHUB_RUN_NUMBER and OUTPOST_RUN_NUMBER are all empty)." }
+          Write-Host "Build stamp run number: $run"
           "run=$run" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
+          "AZSCOPE_RUN=$run" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
           dotnet publish src/AzScope.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -p:DebugType=none -p:AzScopeBranch=$env:OUTPOST_BRANCH -p:AzScopeRun=$run -o dist/payload
           Write-Host "AzScope.exe build: $((Get-Item dist/payload/AzScope.exe).VersionInfo.ProductVersion)"
       - uses: sign
@@ -124,7 +127,7 @@ jobs:
       - uses: sign
         with: { files: "dist/release/*.msi" }
       # Portable build: one exe with WPF's native DLLs folded in (unpacked to %TEMP%\.net on first start).
-      - run: dotnet publish src/AzScope.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:AzScopeBranch=$env:OUTPOST_BRANCH -p:AzScopeRun=${{ github.run_number }} -o dist/portable
+      - run: dotnet publish src/AzScope.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:AzScopeBranch=$env:OUTPOST_BRANCH -p:AzScopeRun=$env:AZSCOPE_RUN -o dist/portable
       - uses: sign
         with: { files: dist/portable/AzScope.exe }
       - run: |
