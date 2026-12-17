@@ -46,6 +46,12 @@ public partial class MainWindow : Window
         // A line's id can change when the diagram is rebuilt, so a highlighted line is let go; a highlighted item stays.
         ViewModel.DiagramChanged += () => { if (_focusIsLine) _focusId = null; Redraw(); };
         AttachDiagramPan();
+        // Smaller screens: fit a new snapshot on first view, and close the details pane and fold the legend when space is short.
+        ViewModel.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.Snapshot)) _fitPending = true; };
+        ViewModel.DiagramChanged += () => Dispatcher.BeginInvoke(FitPendingDiagram, System.Windows.Threading.DispatcherPriority.Loaded);
+        DiagramScroll.SizeChanged += (_, e) => { if (e.HeightChanged) FitLegendToHeight(); FitPendingDiagram(); };
+        DiagramScroll.IsVisibleChanged += (_, _) => Dispatcher.BeginInvoke(FitPendingDiagram, System.Windows.Threading.DispatcherPriority.Loaded);
+        if (DiagramTab.Content is FrameworkElement topologyPage) topologyPage.SizeChanged += (_, e) => { if (e.WidthChanged) FitInspectorToWidth(); };
         ViewModel.DiagramChanged += Reach.Reset;
         ViewModel.DiagramChanged += () => Exposure.Refresh();
         ViewModel.DiagramChanged += () => Guard.Refresh();
@@ -70,6 +76,7 @@ public partial class MainWindow : Window
         ViewModel.SectionChanged += (_, _) => SyncNav();
         Access.PropertyChanged += (_, e) => { if (e.PropertyName is nameof(AccessViewModel.ResourceViewIndex) or nameof(AccessViewModel.EntraViewIndex)) SyncNav(); };
         Loaded += (_, _) => SyncNav();
+        RailScroll.SizeChanged += (_, e) => { if (e.HeightChanged) FitRail(); };
         ThemeManager.Changed += UpdateThemeButton;
         SourceInitialized += (_, _) => ThemeManager.ApplyTitleBar(this);
         UpdateThemeButton();
@@ -147,6 +154,8 @@ public partial class MainWindow : Window
         if (ViewModel.Diagram?.Find(id) is { } spoke && DiagramLayout.IsSpoke(spoke)) { ViewModel.ToggleSpoke(id); SetFocus(id); return; }
         if (ViewModel.Diagram?.Find(id) is { } shape)
         {
+            // Picking an item brings its details up, unless the person closed the pane themselves.
+            if (!_inspectorChosen) ShowInspector(true);
             if (shape.Kind == ShapeKind.Subnet && shape.ResourceId is { } sid) ViewModel.SelectSubnetById(sid);
             else if (shape.Kind is ShapeKind.Workload or ShapeKind.ExposedNic && shape.ParentId is { } pid
                      && ViewModel.Diagram.Find(pid) is { Kind: ShapeKind.Subnet, ResourceId: { } psid }) ViewModel.SelectSubnetById(psid);
@@ -161,8 +170,63 @@ public partial class MainWindow : Window
         SetFocus(DiagramLayout.Key(subnetId));
     }
 
-    private void ToggleInspector_Click(object sender, RoutedEventArgs e) =>
-        Inspector.Visibility = Inspector.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+    // ----- Topology on smaller screens -----
+    // Below these sizes the details pane starts closed and the legend starts folded, so the diagram keeps the room.
+    // Once the person opens or closes either one, their choice stands for the session.
+    private const double InspectorAutoWidth = 1300, LegendAutoHeight = 760;
+    private bool _inspectorChosen, _legendChosen, _fitPending;
+
+    private void ToggleInspector_Click(object sender, RoutedEventArgs e)
+    {
+        _inspectorChosen = true;
+        ShowInspector(Inspector.Visibility != Visibility.Visible);
+    }
+
+    private void ShowInspector(bool show)
+    {
+        Inspector.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        InspectorToggle.IsChecked = show;
+    }
+
+        // The pane follows the page's own width only: the canvas narrows when the pane opens, so reacting to the
+    // canvas would close a pane that picking an item has just opened.
+    private void FitInspectorToWidth()
+    {
+        if (DiagramTab.Content is FrameworkElement page && page.ActualWidth > 0 && !_inspectorChosen)
+            ShowInspector(page.ActualWidth >= InspectorAutoWidth);
+    }
+
+    private void FitLegendToHeight()
+    {
+        if (DiagramScroll.ActualHeight > 0 && !_legendChosen)
+            LegendFold.IsChecked = DiagramScroll.ActualHeight >= LegendAutoHeight;
+    }
+
+    // A newly opened snapshot is fitted to the window once the Topology page has a size, so the whole estate is in view.
+    private void FitPendingDiagram()
+    {
+        if (!_fitPending || ViewModel.Diagram is null || !DiagramScroll.IsVisible || DiagramScroll.ActualWidth <= 0) return;
+        _fitPending = false;
+        // Like Fit, but never above 100%: a small estate opens at its normal size rather than blown up.
+        var fit = Math.Min((DiagramScroll.ActualWidth - 24) / ViewModel.Diagram.Width, (DiagramScroll.ActualHeight - 24) / ViewModel.Diagram.Height);
+        ViewModel.Zoom = Math.Clamp(Math.Floor(fit * 20) / 20, 0.3, 1.0);
+    }
+
+    private void DiagramViewMenu_Click(object sender, RoutedEventArgs e)
+    {
+        DiagramViewMenu.PlacementTarget = DiagramViewMenuButton;
+        DiagramViewMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        LegendMenuItem.IsChecked = DiagramLegend.Visibility == Visibility.Visible;
+        DiagramViewMenu.IsOpen = true;
+    }
+
+    private void LegendMenu_Click(object sender, RoutedEventArgs e)
+    {
+        DiagramLegend.Visibility = LegendMenuItem.IsChecked ? Visibility.Visible : Visibility.Collapsed;
+        if (LegendMenuItem.IsChecked) { _legendChosen = true; LegendFold.IsChecked = true; }
+    }
+
+    private void LegendFold_Click(object sender, RoutedEventArgs e) => _legendChosen = true;
 
     private void OpenReach_Click(object sender, RoutedEventArgs e)
     {
@@ -194,7 +258,7 @@ public partial class MainWindow : Window
         if (diagram.Find(id) is not null) DiagramShapeClick(id);
         else if (ViewModel.SubnetIdOf(row.ResourceId) is { } subnet) ShowSubnetOnDiagram(subnet);
         else { ViewModel.StatusText = "This resource is outside the visible topology."; return; }
-        Inspector.Visibility = Visibility.Visible;
+        ShowInspector(true);
         Tabs.SelectedItem = DiagramTab;
     }
 
@@ -403,9 +467,23 @@ public partial class MainWindow : Window
                 // Unfold the module that holds the view on screen, so the tick is never hidden.
                 var fold = row.Uid[0] switch { 'r' => ResFold, 'e' => EntraFold, _ => row.Uid == "n:ScopeTab" ? null : NetFold };
                 if (fold is not null) fold.IsChecked = true;
+                _activeFold = fold;
+                Dispatcher.BeginInvoke(FitRail, System.Windows.Threading.DispatcherPriority.Loaded);
                 row.BringIntoView();
             }
         }
+    }
+
+    private System.Windows.Controls.Primitives.ToggleButton? _activeFold;
+
+    // On a short window the rail folds the modules the person is not using, so the views of the one in use
+    // fit without a scrollbar. Each module's heading stays, so one click opens it again.
+    private void FitRail()
+    {
+        if (RailScroll.Tag is not null || _activeFold is null || RailScroll.ViewportHeight <= 0) return;
+        if (RailScroll.ExtentHeight <= RailScroll.ViewportHeight + 1) return;
+        foreach (var fold in new[] { NetFold, ResFold, EntraFold })
+            if (!ReferenceEquals(fold, _activeFold)) fold.IsChecked = false;
     }
 
     private static IEnumerable<TextBlock> NavHeadings(DependencyObject parent)
