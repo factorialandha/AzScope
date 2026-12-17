@@ -1,6 +1,6 @@
 # Command line (`azs`)
 
-`azs` runs the same engine headless:
+`azs` runs the same engine headless. It was called `azan` when the project was AzureAnalyzer: installing AzScope over AzureAnalyzer removes `azan`, so update scripts and scheduled tasks to call `azs` with the same commands and exit codes.
 
 ```powershell
 azs scan --out snapshot.json --html report.html --csv csv\           # every subscription you can see
