@@ -16,45 +16,45 @@ static class Cli
         AzScope CLI: reads Azure network configuration as you (delegated sign-in) and exports it.
 
         Usage:
-          azscope scan   [--subscription <id>] [--subscriptions <id,id>] [--tenant <id>]
+          azs scan   [--subscription <id>] [--subscriptions <id,id>] [--tenant <id>]
                       [--auth auto|cli|powershell|browser|devicecode] [--client-id <public client id>]
                       [--effective] [--follow-references] [--resume <checkpoint.json>] [--encrypt]
                       --out <snapshot.json> [export options]
-          azscope export --in <snapshot.json> [export options]
-          azscope refresh --in <snapshot.json> (--subnet <subnet id> | --ids <id,id>) --out <snapshot.json>
+          azs export --in <snapshot.json> [export options]
+          azs refresh --in <snapshot.json> (--subnet <subnet id> | --ids <id,id>) --out <snapshot.json>
                                                Re-read resources from ARM when Resource Graph lags
-          azscope sample --out <snapshot.json> [export options]
-          azscope diff   --old <earlier.json> --new <later.json> [--csv <changes.csv>]
+          azs sample --out <snapshot.json> [export options]
+          azs diff   --old <earlier.json> --new <later.json> [--csv <changes.csv>]
                                                What changed between two snapshots
-          azscope reach  --in <snapshot.json> --from <subnet> --to <ip|Internet> [--port 443] [--proto tcp|udp|icmp|any]
+          azs reach  --in <snapshot.json> --from <subnet> --to <ip|Internet> [--port 443] [--proto tcp|udp|icmp|any]
                       [--source-ip <ip>]       Can this subnet reach that address, and what decides it?
-          azscope exposure --in <snapshot.json> [--only-unfiltered]
+          azs exposure --in <snapshot.json> [--only-unfiltered]
                                                Every inbound path from the internet, and what admits it
-          azscope pack --in <snapshot.json> --out <review.zip> [--redact] [--guardrails-off <rule,rule>]
+          azs pack --in <snapshot.json> --out <review.zip> [--redact] [--guardrails-off <rule,rule>]
                                                Design-review pack: diagrams, CSVs and a summary in one zip
-          azscope ip --in <snapshot.json> [--check <cidr>]
+          azs ip --in <snapshot.json> [--check <cidr>]
                                                Subnet use, free ranges per VNet, overlaps; --check a proposed prefix
-          azscope orphans --in <snapshot.json>   Unused public IPs, NSGs, route tables, subnets and gateways, with rough cost
-          azscope guardrails --in <snapshot.json> [--off <rule,rule>] [--csv <guardrails.csv>]
+          azs orphans --in <snapshot.json>   Unused public IPs, NSGs, route tables, subnets and gateways, with rough cost
+          azs guardrails --in <snapshot.json> [--off <rule,rule>] [--csv <guardrails.csv>]
                                                Landing-zone checks per subscription (exit 7 when any fail)
-          azscope identity scan [--scope all|tenant|resources] [--subscription <id> | --subscriptions <id,id> | --management-group <id>]
+          azs identity scan [--scope all|tenant|resources] [--subscription <id> | --subscriptions <id,id> | --management-group <id>]
                       [--into <existing.identity.json>] [--no-resources] [--no-pim-sign-in] [--tenant <id>] [--auth ...] --out <name.identity.json> [--encrypt] [identity export options]
                                                Identity scan, separate from the network: Azure RBAC down to each resource,
                                                Entra roles, PIM, Conditional Access and the least-privilege review.
                                                --no-resources skips listing resource groups and resources
                                                --no-pim-sign-in never signs in to Microsoft Graph Command Line Tools to
                                                read PIM eligibility the az CLI token can't (tried only if already consented)
-          azscope identity import --in <access-collection.zip> --out <name.identity.json> [--encrypt] [identity export options]
+          azs identity import --in <access-collection.zip> --out <name.identity.json> [--encrypt] [identity export options]
                                                Turn what collect-access.ps1 collected into an identity snapshot
-          azscope identity tenants [--auth ...]   List the tenants your sign-in belongs to. Scan each with
-                                               azscope identity scan --scope tenant --tenant <id> --out <tenant>.identity.json
-          azscope identity report --in <name.identity.json> [identity export options]
+          azs identity tenants [--auth ...]   List the tenants your sign-in belongs to. Scan each with
+                                               azs identity scan --scope tenant --tenant <id> --out <tenant>.identity.json
+          azs identity report --in <name.identity.json> [identity export options]
                                                Findings of an identity snapshot (exit 9 when any is high risk)
-          azscope role   --out <role.json>        Write the optional custom role definition
-          azscope collect-script --out <collect.ps1> [--subscription <id> | --subscriptions <id,id>]
+          azs role   --out <role.json>        Write the optional custom role definition
+          azs collect-script --out <collect.ps1> [--subscription <id> | --subscriptions <id,id>]
                       [--effective] [--follow-references] [--module network|access]
                                                Offline mode: a read-only Azure CLI script to run in your tenant
-          azscope import --in <collection.zip> --out <snapshot.json> [--encrypt] [export options]
+          azs import --in <collection.zip> --out <snapshot.json> [--encrypt] [export options]
                                                Offline mode: turn what collect-network.ps1 collected into a snapshot
 
         Export options:
@@ -95,9 +95,9 @@ static class Cli
         Access from Microsoft Graph, with GET only and your own sign-in (no app registration). A refused read
         becomes a warning. It saves its own file (*.identity.json); network snapshots never hold identity data.
         collect-script --module access writes collect-access.ps1, which runs on its own (-Subscription,
-        -Subscriptions, -SkipDirectory) and imports with azscope identity import.
+        -Subscriptions, -SkipDirectory) and imports with azs identity import.
 
-        If a sign-in expires part way through a scan, azscope saves what it has read to a checkpoint
+        If a sign-in expires part way through a scan, azs saves what it has read to a checkpoint
         file next to --out and exits with code 4. Sign in again and add --resume <file> to carry on.
         """;
 
@@ -147,7 +147,7 @@ static class Cli
                 case "guardrails":
                     return await GuardrailsAsync(opts);
                 case "access":
-                    Console.Error.WriteLine("azscope access is now azscope identity: identity scan, identity import and identity report. Identity has its own file, apart from the network snapshot.");
+                    Console.Error.WriteLine("azs access is now azs identity: identity scan, identity import and identity report. Identity has its own file, apart from the network snapshot.");
                     return 2;
                 case "collect-script" when opts.GetValueOrDefault("module", "network").Equals("access", StringComparison.OrdinalIgnoreCase):
                 {
@@ -155,7 +155,7 @@ static class Cli
                     await File.WriteAllTextAsync(target, AccessCollectionScript.PowerShell(), new System.Text.UTF8Encoding(false));
                     Console.WriteLine($"Wrote {target}. It runs on its own. Read it, then run it with PowerShell 7 where the Azure CLI is signed in:");
                     Console.WriteLine($"  pwsh ./{Path.GetFileName(target)} -Subscription <id>   (or -Subscriptions <id>,<id>; -SkipDirectory to skip Microsoft Graph)");
-                    Console.WriteLine("Then: azscope identity import --in <the zip it writes> --out name.identity.json");
+                    Console.WriteLine("Then: azs identity import --in <the zip it writes> --out name.identity.json");
                     foreach (var limit in AccessCollectionScript.Limits) Console.WriteLine($"note: {limit}");
                     return 0;
                 }
@@ -172,14 +172,14 @@ static class Cli
                     await File.WriteAllTextAsync(target, script, new System.Text.UTF8Encoding(false));
                     Console.WriteLine($"Wrote {target}. Read it, then run it with PowerShell 7 where the Azure CLI is signed in (Azure Cloud Shell works):");
                     Console.WriteLine($"  pwsh ./{Path.GetFileName(target)}   (options: -Subscription <id>, -Subscriptions <id>,<id>, -EffectiveState, -FollowReferences)");
-                    Console.WriteLine("Then: azscope import --in <the zip it writes> --out snapshot.json");
+                    Console.WriteLine("Then: azs import --in <the zip it writes> --out snapshot.json");
                     foreach (var limit in CollectionScript.Limits) Console.WriteLine($"note: {limit}");
                     return 0;
                 }
                 case "import":
                     Required(opts, "out");
                     if (opts.ContainsKey("into"))
-                        throw new ArgumentException("--into is gone: identity has its own file now. Use azscope identity import --in <access-collection.zip> --out name.identity.json.");
+                        throw new ArgumentException("--into is gone: identity has its own file now. Use azs identity import --in <access-collection.zip> --out name.identity.json.");
                     snap = await OfflineImport.ImportAsync(Required(opts, "in"), new Progress<string>(m => Console.Error.WriteLine(m)));
                     Console.Error.WriteLine($"note: {Required(opts, "in")} holds the raw collection. Delete it once you've checked the snapshot" +
                         (opts.ContainsKey("encrypt") ? "." : ", or import again with --encrypt so the snapshot is saved encrypted."));
@@ -415,7 +415,7 @@ static class Cli
         return auth;
     }
 
-    /// <summary>azscope identity scan|import|report: identity is scanned, saved and reported apart from the network.</summary>
+    /// <summary>azs identity scan|import|report: identity is scanned, saved and reported apart from the network.</summary>
     static async Task<int> IdentityAsync(string[] args)
     {
         var sub = args.Length > 0 && !args[0].StartsWith("--") ? args[0] : "";
@@ -466,7 +466,7 @@ static class Cli
                 return 0;
             }
             default:
-                Console.Error.WriteLine($"Use azscope identity scan, identity import, identity report or identity tenants.\n\n{Usage}");
+                Console.Error.WriteLine($"Use azs identity scan, identity import, identity report or identity tenants.\n\n{Usage}");
                 return 2;
         }
         if (sub != "report")

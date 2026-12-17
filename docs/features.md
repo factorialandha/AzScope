@@ -24,7 +24,7 @@ Everything AzScope reads, analyses and exports, in detail.
 | PNG / SVG | The diagram as shown |
 | Interactive HTML | One self-contained file that opens offline in any browser: the same diagram with layer toggles, click a subnet to trace its paths, pan and zoom, plus Egress, Findings, Firewall rules and Scope tabs. Follows light or dark, and prints cleanly |
 | JSON + CSV | The snapshot (re-openable in the app) and one CSV per table |
-| Identity report (HTML) | Role assignments and risky findings in one self-contained file, from an identity snapshot (Export > Access report, or `azscope identity report --html`) |
+| Identity report (HTML) | Role assignments and risky findings in one self-contained file, from an identity snapshot (Export > Access report, or `azs identity report --html`) |
 
 ## Exposure in detail
 

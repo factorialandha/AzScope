@@ -1,12 +1,12 @@
 # Access: Azure RBAC, Entra roles and Conditional Access
 
-Identity is a separate section with its own scan and its own file. It reads who holds which Azure role and which Entra role, and where, using your own sign-in (the one the network scan uses). It needs no app registration. Run it from the Identity section ("Scan access"), with `azscope identity scan`, or offline with its own script.
+Identity is a separate section with its own scan and its own file. It reads who holds which Azure role and which Entra role, and where, using your own sign-in (the one the network scan uses). It needs no app registration. Run it from the Identity section ("Scan access"), with `azs identity scan`, or offline with its own script.
 
 An identity scan is saved as `name.identity.json`, apart from the network snapshot, and is opened, saved and compared on its own. A network snapshot never holds identity data. The identity file holds names and sign-in names of role holders and the people Conditional Access names. From the authentication methods report it keeps only admins, privileged role holders and members without MFA, and counts everyone else. Keep it as safe as the snapshot. Snapshots saved before the split that still carry access data open as both: the network half and the identity half.
 
 What it reads, with GET only:
 - Role assignments at, above and below each subscription: the tenant root, management groups, the subscription, resource groups and resources.
-- Every resource group and resource in each subscription (id, name, type and location only), so the By resource tab shows each one's effective access: what is assigned there and what it inherits from its resource group, subscription, management groups and the tenant root. Child resources with their own assignments (a blob container, say) appear under their resource. Deny assignments (`denyAssignments`, made by managed applications, deployment stacks and Blueprints) are read and shown on each scope they apply to, so access that one of them blocks isn't taken at face value. Role assignment conditions are listed in the CSV exports but not evaluated. `azscope identity scan --no-resources` and the script's `-SkipResources` leave the listing out: on very large subscriptions the listing makes the identity file noticeably bigger, so use them there if you don't need the By resource tab.
+- Every resource group and resource in each subscription (id, name, type and location only), so the By resource tab shows each one's effective access: what is assigned there and what it inherits from its resource group, subscription, management groups and the tenant root. Child resources with their own assignments (a blob container, say) appear under their resource. Deny assignments (`denyAssignments`, made by managed applications, deployment stacks and Blueprints) are read and shown on each scope they apply to, so access that one of them blocks isn't taken at face value. Role assignment conditions are listed in the CSV exports but not evaluated. `azs identity scan --no-resources` and the script's `-SkipResources` leave the listing out: on very large subscriptions the listing makes the identity file noticeably bigger, so use them there if you don't need the By resource tab.
 - Role definitions, built-in and custom.
 - PIM eligible assignments, and which active ones are PIM activations. PIM needs Microsoft Entra ID P2. Without it, the tab says so and carries on.
 - Principal names from Microsoft Graph (`users`, `groups` and `servicePrincipals`, filtered by id): guest or member, enabled or disabled, and whether a service principal is a managed identity. If your sign-in can't read the directory, principals show by id and nobody is flagged as deleted.
@@ -52,12 +52,12 @@ Findings, riskiest first:
 | `LP-UNUSED` | A standing privileged Entra role with no directory changes in the audit window (break-glass accounts excluded) |
 
 ```powershell
-azscope identity scan --subscription <id> --out estate.identity.json                 # scan identity
-azscope identity import --in access-collection.zip --out estate.identity.json        # from the offline script
-azscope identity report --in estate.identity.json --csv csv\ --html identity.html    # report; exit 9 when any finding is high
+azs identity scan --subscription <id> --out estate.identity.json                 # scan identity
+azs identity import --in access-collection.zip --out estate.identity.json        # from the offline script
+azs identity report --in estate.identity.json --csv csv\ --html identity.html    # report; exit 9 when any finding is high
 ```
 
-Offline: `collect-access.ps1` runs on its own, with PowerShell 7 and the Azure CLI only. It doesn't need AzScope or the network script. Every release publishes it next to the MSI, and `azscope collect-script --module access` and the Access tab also write it. Its options are `-Subscription <id>`, `-Subscriptions <id>,<id>`, `-SkipEntra` (no Entra roles or Conditional Access), `-SkipAudit` (no audit log), `-AuditDays <1-30>`, `-SkipDirectory` (no Microsoft Graph at all) and `-OutDir`. It runs only `az account show`, `az version` and `az rest --method get`. Import its zip with Import offline collection in the app or `azscope identity import`. It becomes an identity snapshot and never touches an open network snapshot.
+Offline: `collect-access.ps1` runs on its own, with PowerShell 7 and the Azure CLI only. It doesn't need AzScope or the network script. Every release publishes it next to the MSI, and `azs collect-script --module access` and the Access tab also write it. Its options are `-Subscription <id>`, `-Subscriptions <id>,<id>`, `-SkipEntra` (no Entra roles or Conditional Access), `-SkipAudit` (no audit log), `-AuditDays <1-30>`, `-SkipDirectory` (no Microsoft Graph at all) and `-OutDir`. It runs only `az account show`, `az version` and `az rest --method get`. Import its zip with Import offline collection in the app or `azs identity import`. It becomes an identity snapshot and never touches an open network snapshot.
 
 Exports add `access-entra-roles.csv`, `access-pim-settings.csv`, `access-conditional-access.csv` and `access-least-privilege.csv`, and the HTML access report has Entra, least-privilege and Conditional Access sections. The script keeps only the activity name, category, time and result of each audit entry.
 

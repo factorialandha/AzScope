@@ -13,7 +13,7 @@ Device code sign-in is available for machines where a browser sign-in is blocked
 **Reader** on the subscriptions is enough for everything except effective and BGP-learned routes. For those, grant the optional custom role **Network Effective State Reader** (read-only actions only, ideally PIM-eligible):
 
 ```powershell
-azscope role --out network-effective-state-reader.json   # or Export > Save role definition in the app
+azs role --out network-effective-state-reader.json   # or Export > Save role definition in the app
 # edit AssignableScopes, then:
 az role definition create --role-definition network-effective-state-reader.json
 ```
@@ -29,7 +29,7 @@ Every HTTP request goes through an allow-list. GET is allowed, and POST only to 
 Scan exactly one subscription without listing tenants or other subscriptions. Pick **One subscription** in the scan dialog, or:
 
 ```powershell
-azscope scan --subscription 00000000-0000-0000-0000-000000000000 --out snapshot.json --vsdx network.vsdx
+azs scan --subscription 00000000-0000-0000-0000-000000000000 --out snapshot.json --vsdx network.vsdx
 ```
 
 Use the subscription id (a GUID); `az account show --query id -o tsv` prints it. Peerings, hub firewalls and gateways in other subscriptions appear as dashed **Outside scope** placeholders. `--follow-references` reads those referenced resources by id (when you have access) without enumerating their subscriptions.

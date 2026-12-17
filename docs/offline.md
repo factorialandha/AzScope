@@ -10,7 +10,7 @@ When AzScope shouldn't connect to Azure at all, collect the data with the Azure 
 # Read collect-network.ps1, then run it where az is signed in. Azure Cloud Shell (PowerShell) works:
 pwsh ./collect-network.ps1 -Subscription 00000000-0000-0000-0000-000000000000   # writes azscope-collection-<time>.zip
 # Then, on the machine with AzScope (or "Import offline collection" in the app):
-azscope import --in azscope-collection-20261123-0930.zip --out snapshot.json --vsdx network.vsdx
+azs import --in azscope-collection-20261123-0930.zip --out snapshot.json --vsdx network.vsdx
 ```
 
 The script's options:
@@ -19,7 +19,7 @@ The script's options:
 - `-EffectiveState` also reads effective routes, NSG rules, BGP-learned routes and the Azure Virtual Network Manager security admin rules on each VNet. This needs the Network Effective State Reader role (admin rules need `Microsoft.Network/virtualNetworks/listNetworkManagerEffectiveSecurityAdminRules/action`).
 - `-OutDir <folder>` sets where it writes.
 
-`azscope collect-script --out collect-network.ps1` writes the same script, and the options given to it (`--subscription`, `--subscriptions`, `--effective`, `--follow-references`) become the script's defaults.
+`azs collect-script --out collect-network.ps1` writes the same script, and the options given to it (`--subscription`, `--subscriptions`, `--effective`, `--follow-references`) become the script's defaults.
 
 The script needs PowerShell 7.2 or later. It only reads:
 - `az rest --method get` for ARM reads, including the firewall rules of SQL, PostgreSQL and MySQL servers and Service Bus and Event Hubs namespaces whose public endpoint is on.

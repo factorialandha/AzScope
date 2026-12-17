@@ -198,7 +198,7 @@ public static class OfflineImport
     {
         var manifest = Load(path);
         if (IsAccess(manifest))
-            throw new InvalidDataException("This is an identity (Access) collection, not a network one. Import it in the Identity section (or azscope identity import).");
+            throw new InvalidDataException("This is an identity (Access) collection, not a network one. Import it in the Identity section (or azs identity import).");
         progress?.Report($"Importing {manifest.Calls.Count} recorded reads from {manifest.CollectedAt:dd MMM yyyy HH:mm} UTC");
         var replay = new ReplayHandler(manifest.Calls);
         var options = new ScanOptions

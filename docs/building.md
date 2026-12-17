@@ -4,7 +4,7 @@
 
 Each release on [GitHub Releases](https://github.com/factorialandha/AzScope/releases) has:
 
-- `AzScope-<version>-x64.msi`: per-machine installer with a Start menu shortcut, and `azscope` added to PATH. Upgrades in place; silent install with `msiexec /i AzScope-<version>-x64.msi /qn`.
+- `AzScope-<version>-x64.msi`: per-machine installer with a Start menu shortcut, and `azs` added to PATH. Upgrades in place; silent install with `msiexec /i AzScope-<version>-x64.msi /qn`.
 - `AzScope-<version>-x64-portable.zip`: two signed executables, no install needed. The portable `AzScope.exe` carries WPF's native DLLs inside it. On its first start it unpacks them (about 8 MB) to `%TEMP%\.net\AzScope\<hash>\`, a new folder for each build, and .NET never removes them. Delete old folders there when you like. The installed app keeps those DLLs next to the exe and unpacks nothing.
 
 Releases are built, signed and published by Outpost (`ci/pipeline.yml`) when a maintainer starts a release run on `main`, tagged `v<Version>` from `Directory.Build.props`. Bump the version there before promoting beta to main, or the release step finds the tag already exists.
@@ -38,7 +38,7 @@ To build the MSI locally: `dotnet publish` the app and CLI into `dist/payload` a
 ```
 src/AzScope.Core   model, auth, discovery, analysis, layout, exports (no UI)
 src/AzScope.App    WPF desktop app (AzScope.exe)
-src/AzScope.Cli    headless CLI (azscope.exe)
+src/AzScope.Cli    headless CLI (azs.exe)
 tests/                   xunit tests for Core
 installer/               WiX MSI (built on Windows only)
 ci/pipeline.yml          Outpost CI: tests on Linux, Windows build and MSI, signing and GitHub release on main

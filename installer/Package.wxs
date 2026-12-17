@@ -28,8 +28,8 @@
       <!-- WPF's native DLLs sit next to the exe, so nothing is unpacked to %TEMP% when the app starts. -->
       <Files Include="$(var.PayloadDir)\*.dll" Directory="INSTALLFOLDER" />
       <Component Directory="INSTALLFOLDER" Guid="9E2D4B61-7A3C-4F85-B1D0-6C5E4A3F2B18">
-        <File Id="CliExe" Source="$(var.PayloadDir)\azscope.exe" KeyPath="yes" />
-        <!-- Puts azscope on PATH for every user; removed again on uninstall. -->
+        <File Id="CliExe" Source="$(var.PayloadDir)\azs.exe" KeyPath="yes" />
+        <!-- Puts azs on PATH for every user; removed again on uninstall. -->
         <Environment Id="PathEntry" Name="PATH" Value="[INSTALLFOLDER]" Part="last" Action="set" System="yes" Permanent="no" />
       </Component>
     </Feature>

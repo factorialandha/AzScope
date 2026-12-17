@@ -1,5 +1,5 @@
 <Project Sdk="WixToolset.Sdk/5.0.2">
-  <!-- Windows-only: built by the windows job in ci/pipeline.yml. PayloadDir holds the published AzScope.exe and azscope.exe. -->
+  <!-- Windows-only: built by the windows job in ci/pipeline.yml. PayloadDir holds the published AzScope.exe and azs.exe. -->
   <PropertyGroup>
     <OutputName>AzScope-$(Version)-x64</OutputName>
     <InstallerPlatform>x64</InstallerPlatform>
