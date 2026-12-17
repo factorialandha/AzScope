@@ -19,7 +19,7 @@
     <StandardDirectory Id="ProgramMenuFolder" />
 
     <Feature Id="Main" Title="AzScope" Level="1">
-      <Component Directory="INSTALLFOLDER" Guid="3C7A1F52-0B9E-4D61-8E2A-5F4C3B2A1D07">
+      <Component Directory="INSTALLFOLDER" Guid="040F73A2-B27F-4E50-B619-243B7C2F1F93">
         <File Id="AppExe" Source="$(var.PayloadDir)\AzScope.exe" KeyPath="yes">
           <Shortcut Name="AzScope" Description="Azure network flow analyser" Directory="ProgramMenuFolder"
                     WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="AppIcon.exe" />
@@ -27,9 +27,9 @@
       </Component>
       <!-- WPF's native DLLs sit next to the exe, so nothing is unpacked to %TEMP% when the app starts. -->
       <Files Include="$(var.PayloadDir)\*.dll" Directory="INSTALLFOLDER" />
-      <Component Directory="INSTALLFOLDER" Guid="9E2D4B61-7A3C-4F85-B1D0-6C5E4A3F2B18">
-        <File Id="CliExe" Source="$(var.PayloadDir)\azscope.exe" KeyPath="yes" />
-        <!-- Puts azscope on PATH for every user; removed again on uninstall. -->
+      <Component Directory="INSTALLFOLDER" Guid="14AC4EF9-39D8-472B-8DDE-714111A6C88D">
+        <File Id="CliExe" Source="$(var.PayloadDir)\azs.exe" KeyPath="yes" />
+        <!-- Puts azs on PATH for every user; removed again on uninstall. -->
         <Environment Id="PathEntry" Name="PATH" Value="[INSTALLFOLDER]" Part="last" Action="set" System="yes" Permanent="no" />
       </Component>
     </Feature>

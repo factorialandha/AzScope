@@ -11,7 +11,7 @@ Don't open a public issue or pull request for a vulnerability.
 
 Include what you found, the version (from the release or installer name), and steps to reproduce. Never include
 snapshots, offline collection zips, identity files or screenshots from a real tenant: they describe that tenant's
-network and access. Use the sample estate (`azscope sample`) or a redacted review pack (`azscope pack --redact`).
+network and access. Use the sample estate (`azs sample`) or a redacted review pack (`azs pack --redact`).
 
 ## Supported versions
 

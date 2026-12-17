@@ -22,10 +22,13 @@ public sealed partial record AppVersion(Version Core, UpdateChannel Channel, int
     {
         var m = Pattern().Match(text?.Trim() ?? "");
         if (!m.Success) return null;
-        var core = new Version(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value), int.Parse(m.Groups[3].Value));
+        // A number too big for an int is not a version: one odd tag must not stop the whole release list being read.
+        static bool Num(Group g, out int n) => int.TryParse(g.Value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out n);
+        if (!Num(m.Groups[1], out var major) || !Num(m.Groups[2], out var minor) || !Num(m.Groups[3], out var patch)) return null;
+        var core = new Version(major, minor, patch);
         if (!m.Groups[4].Success) return new(core, UpdateChannel.Stable, 0);
         var channel = m.Groups[4].Value.Equals("beta", StringComparison.OrdinalIgnoreCase) ? UpdateChannel.Beta : UpdateChannel.Preview;
-        return new(core, channel, int.Parse(m.Groups[5].Value));
+        return Num(m.Groups[5], out var build) ? new(core, channel, build) : null;
     }
 
     public bool IsPrerelease => Channel != UpdateChannel.Stable;
@@ -138,7 +141,14 @@ public sealed class UpdateChecker(HttpClient http)
     /// (and GitHub's own digest when it gives one). A file that doesn't match is deleted and this throws, so only a
     /// verified installer is ever returned. Nothing is run.
     /// </summary>
-    public async Task<string> DownloadMsiAsync(UpdateInfo update, string folder, IProgress<double>? progress = null, CancellationToken ct = default)
+    public async Task<string> DownloadMsiAsync(UpdateInfo update, string folder, IProgress<double>? progress = null, CancellationToken ct = default) =>
+        (await DownloadVerifiedMsiAsync(update, folder, progress, ct).ConfigureAwait(false)).Path;
+
+    /// <summary>
+    /// Downloads the MSI and checks its SHA-256, and also returns that SHA-256, so the file can be checked again
+    /// (<see cref="LockedInstaller"/>) just before it runs.
+    /// </summary>
+    public async Task<(string Path, string Sha256)> DownloadVerifiedMsiAsync(UpdateInfo update, string folder, IProgress<double>? progress = null, CancellationToken ct = default)
     {
         if (update.Msi is not { } msi) throw new InvalidOperationException("This release has no installer to download.");
         if (update.MsiChecksum is not { } sumAsset) throw new InvalidOperationException("This release has no .sha256 checksum for its installer, so it isn't downloaded.");
@@ -177,7 +187,7 @@ public sealed class UpdateChecker(HttpClient http)
                     throw new InvalidDataException("The downloaded installer doesn't match the release's SHA-256 checksum, so it was deleted.");
             }
             File.Move(partial, path, overwrite: true);
-            return path;
+            return (path, expected.ToLowerInvariant());
         }
         catch
         {

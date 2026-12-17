@@ -17,7 +17,7 @@ jobs:
       - uses: test-results
         with: { files: "reports/**/*.trx" }
 
-  # Publishes self-contained AzScope.exe and azscope.exe, and builds the MSI unsigned so
+  # Publishes self-contained AzScope.exe and azs.exe, and builds the MSI unsigned so
   # preview proves the installer still builds.
   build:
     needs: [test]
@@ -45,7 +45,7 @@ jobs:
             Where-Object { $_.FullName -match '[\\/]net6\.0[\\/]' } | Select-Object -First 1
           if (-not $dtf) { throw "WixToolset.Dtf.WindowsInstaller.dll was not found under $nuget." }
           Add-Type -Path $dtf.FullName
-          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          $version = @(([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ })[0]   # the first <Version>; a second PropertyGroup (CI version stamping) has none
           $db = [WixToolset.Dtf.WindowsInstaller.Database]::new($msi.FullName, [WixToolset.Dtf.WindowsInstaller.DatabaseOpenMode]::ReadOnly)
           try {
             $files = @{}
@@ -53,7 +53,7 @@ jobs:
             while ($rec = $view.Fetch()) { $files[($rec.GetString(1) -split '\|')[-1]] = @{ Size = $rec.GetInteger(2); Version = $rec.GetString(3) }; $rec.Close() }
             $view.Close()
             Write-Host "Files in the MSI: $($files.Keys -join ', ')"
-            foreach ($exe in 'AzScope.exe', 'azscope.exe') {
+            foreach ($exe in 'AzScope.exe', 'azs.exe') {
               if (-not $files.ContainsKey($exe)) { throw "$exe is missing from the MSI." }
               if (-not $files[$exe].Version.StartsWith($version)) { throw "$exe in the MSI has version $($files[$exe].Version), expected $version." }
             }
@@ -78,8 +78,8 @@ jobs:
             Write-Host "Cabinets embedded: $($cabs -join ', ')"
           } finally { $db.Close() }
           # The CLI that went into the MSI must start.
-          & dist/payload/azscope.exe --help | Select-Object -First 3
-          if ($LASTEXITCODE -ne 0) { throw "azscope --help exited with $LASTEXITCODE." }
+          & dist/payload/azs.exe --help | Select-Object -First 3
+          if ($LASTEXITCODE -ne 0) { throw "azs --help exited with $LASTEXITCODE." }
     # Only the payload (two exes and a few MB of native DLLs): package rebuilds the MSI, and uploading the
     # MSI as well lost the worker mid-upload.
     outputs: [dist/payload/*.exe, dist/payload/*.dll]
@@ -113,7 +113,7 @@ jobs:
         with:
           files: |
             dist/payload/AzScope.exe
-            dist/payload/azscope.exe
+            dist/payload/azs.exe
       # The WiX SDK hard-links the MSI into an -o folder, and the Outpost worker refuses to read a file with more
       # than one name (its service stopped mid-upload and the job showed as lost). So the MSI is built into its own
       # folder and copied into dist/release, which then holds only real files.
@@ -128,15 +128,15 @@ jobs:
       - uses: sign
         with: { files: dist/portable/AzScope.exe }
       - run: |
-          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
-          Compress-Archive -Path dist/portable/AzScope.exe, dist/payload/azscope.exe -DestinationPath "dist/release/AzScope-$version-x64-portable.zip"
+          $version = @(([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ })[0]   # the first <Version>; a second PropertyGroup (CI version stamping) has none
+          Compress-Archive -Path dist/portable/AzScope.exe, dist/payload/azs.exe -DestinationPath "dist/release/AzScope-$version-x64-portable.zip"
           Get-ChildItem dist/release -Exclude *.msi, *.zip | Remove-Item -Recurse -Force
       # The offline collection scripts, one per module, published on their own so they run without AzScope
       # installed (every collected thing must also be collectable by a script run by hand, then imported).
       - run: |
-          dist/payload/azscope.exe collect-script --out dist/release/collect-network.ps1
+          dist/payload/azs.exe collect-script --out dist/release/collect-network.ps1
           if ($LASTEXITCODE -ne 0) { throw "collect-network.ps1 wasn't written." }
-          dist/payload/azscope.exe collect-script --module access --out dist/release/collect-access.ps1
+          dist/payload/azs.exe collect-script --module access --out dist/release/collect-access.ps1
           if ($LASTEXITCODE -ne 0) { throw "collect-access.ps1 wasn't written." }
       # The standalone network report: New-NetworkReport.ps1 collects with collect-network.ps1 and
       # renders the app's HTML report with AzScope.Core.dll from lib\, in PowerShell 7.6, with nothing installed.
@@ -157,7 +157,7 @@ jobs:
             dist/network-report/New-NetworkReport.ps1
             dist/network-report/Render-NetworkReport.ps1
       - run: |
-          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          $version = @(([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ })[0]   # the first <Version>; a second PropertyGroup (CI version stamping) has none
           Copy-Item dist/release/collect-network.ps1 dist/network-report/
           Compress-Archive -Path dist/network-report/* -DestinationPath "dist/release/AzScope-$version-network-report.zip"
       - run: |
@@ -178,6 +178,7 @@ jobs:
     with:
       tag: "v${version}"
       title: "AzScope ${version}"
+      notes: docs/release-notes.md
       assets: [package]
 
   # Every preview and beta build is a GitHub pre-release of the next version, such as v0.2.0-preview.57 or
@@ -193,6 +194,7 @@ jobs:
       tag: "v${version}-${branch}.${needs.package.run}"
       title: "AzScope ${version} ${branch} ${needs.package.run}"
       prerelease: true
+      notes: docs/release-notes.md
       assets: [package]
 
   # Keeps the 5 newest pre-releases of this branch (preview or beta) and deletes older ones with their tags. It touches

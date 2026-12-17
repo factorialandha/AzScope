@@ -63,7 +63,8 @@ public static class ReviewPack
         if (s.Meta.Redacted)
         {
             sb.AppendLine().AppendLine($"> **{SnapshotMeta.RedactedLabel}.** Subscription, tenant, resource group and resource names, the scanning user, FQDNs and IP addresses are replaced consistently, so the shape and the findings match the real estate but the identifiers don't.");
-            sb.AppendLine(">").AppendLine("> Kept as they are, because the analysis needs them or they identify no one: Azure locations and SKUs, Azure service tags, ports and protocols, Azure-owned addresses (168.63.129.16, 169.254.0.0/16, 0.0.0.0/0), the heads of private ranges (10/8, 172.16/12, 192.168/16, 100.64/10) and the first octet of other addresses, reserved subnet names (GatewaySubnet and the like), default NSG rule names, privatelink zone names, and the ExpressRoute provider and peering location.");
+            sb.AppendLine(">").AppendLine("> Kept as they are, because the analysis needs them or they identify no one: Azure locations and SKUs, Azure service tags, ports and protocols, Azure-owned addresses (168.63.129.16, 169.254.0.0/16, 0.0.0.0/0), the heads of private ranges (10/8, 172.16/12, 192.168/16, 100.64/10) and the first octet of other addresses, reserved subnet names (GatewaySubnet and the like), default NSG rule names, the privatelink zone names Azure defines (privatelink.blob.core.windows.net and the like; a custom zone is renamed), and the ExpressRoute provider and peering location.");
+            sb.AppendLine(">").AppendLine("> Scan warnings keep their wording, but anything they quoted from Azure (error messages, sign-in errors, request paths) is left out.");
         }
         sb.AppendLine().AppendLine("Everything here was read from the snapshot. Nothing was sent to or changed in Azure.");
 

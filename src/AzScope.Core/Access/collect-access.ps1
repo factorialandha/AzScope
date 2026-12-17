@@ -8,7 +8,7 @@ AzScope offline collection, Access module (Azure RBAC, Entra roles and Condition
 .DESCRIPTION
 Runs on its own: it doesn't need AzScope installed, and it doesn't need the network collection script. Run it
 where the Azure CLI is signed in (az login), for example Azure Cloud Shell in PowerShell mode, or PowerShell 7 on
-your PC. It writes a zip that you open in AzScope with "Import offline collection" (or: azscope import --in <zip>).
+your PC. It writes a zip that you open in AzScope with "Import offline collection" (or: azs identity import --in <zip> --out name.identity.json).
 AzScope itself never connects to your tenant.
 
 It is read-only. It runs only:
@@ -723,4 +723,4 @@ Write-Host ''
 Write-Host "Done: $($script:Calls.Count) reads, $($sorted.Count) subscriptions, $($principals.Count) principals."
 if ($script:Warnings.Count -gt 0) { Write-Warning "The collection is incomplete ($($script:Warnings.Count) problem(s) above). AzScope shows them on the imported snapshot." }
 Write-Host "The zip holds role assignments and people's names (no secrets). Keep it as safe as a snapshot, and delete it and $OutDir once imported."
-Write-Host "Open $zip in AzScope (Import offline collection), or run: azscope import --in `"$zip`" --out snapshot.json"
+Write-Host "Open $zip in AzScope (Import offline collection), or run: azs identity import --in `"$zip`" --out name.identity.json"
