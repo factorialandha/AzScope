@@ -1,0 +1,1224 @@
+# Microsoft Entra audit log activities: service, category, activity.
+# Source: https://learn.microsoft.com/entra/identity/monitoring-health/reference-audit-activities (read 2026-12-04).
+Microsoft Entra (AAD) Management UX	AdministrativeUnit	Bulk add members to administrative unit - finished (bulk)
+Microsoft Entra (AAD) Management UX	AdministrativeUnit	Bulk remove members to administrative unit - finished (bulk)
+Microsoft Entra (AAD) Management UX	AdministrativeUnit	started (bulk)
+Microsoft Entra (AAD) Management UX	DeviceManagement	Bulk add authentication devices - finished (bulk)
+Microsoft Entra (AAD) Management UX	DeviceManagement	Download devices - finished (bulk)
+Microsoft Entra (AAD) Management UX	DeviceManagement	started (bulk)
+Microsoft Entra (AAD) Management UX	DirectoryManagement	Bulk download hardware tokens - finished (bulk)
+Microsoft Entra (AAD) Management UX	DirectoryManagement	Download registration and reset events - finished (bulk)
+Microsoft Entra (AAD) Management UX	DirectoryManagement	Download role assignments - finished (bulk)
+Microsoft Entra (AAD) Management UX	DirectoryManagement	Download service principals - finished (bulk)
+Microsoft Entra (AAD) Management UX	DirectoryManagement	Download user registration details - finished (bulk)
+Microsoft Entra (AAD) Management UX	DirectoryManagement	Download users - finished (bulk)
+Microsoft Entra (AAD) Management UX	DirectoryManagement	Export summary data - finished (bulk)
+Microsoft Entra (AAD) Management UX	DirectoryManagement	Export summary data new - finished (bulk)
+Microsoft Entra (AAD) Management UX	DirectoryManagement	started (bulk)
+Microsoft Entra (AAD) Management UX	GroupManagement	Bulk import group members - finished (bulk)
+Microsoft Entra (AAD) Management UX	GroupManagement	Bulk remove group members - finished (bulk)
+Microsoft Entra (AAD) Management UX	GroupManagement	Download group members - finished (bulk)
+Microsoft Entra (AAD) Management UX	GroupManagement	Download groups - finished (bulk)
+Microsoft Entra (AAD) Management UX	GroupManagement	started (bulk)
+Microsoft Entra (AAD) Management UX	Policy	Add blocked user
+Microsoft Entra (AAD) Management UX	Policy	Add bypass user
+Microsoft Entra (AAD) Management UX	Policy	Clear block on user
+Microsoft Entra (AAD) Management UX	Policy	Remove bypassed user
+Microsoft Entra (AAD) Management UX	Policy	Update Sign-In Risk Policy
+Microsoft Entra (AAD) Management UX	Policy	Update User Risk and MFA Registration Policy
+Microsoft Entra (AAD) Management UX	UserManagement	Bulk create users - finished (bulk)
+Microsoft Entra (AAD) Management UX	UserManagement	Bulk delete users - finished (bulk)
+Microsoft Entra (AAD) Management UX	UserManagement	Bulk invite users - finished (bulk)
+Microsoft Entra (AAD) Management UX	UserManagement	Bulk restore deleted users - finished (bulk)
+Microsoft Entra (AAD) Management UX	UserManagement	Download users - finished (bulk)
+Microsoft Entra (AAD) Management UX	UserManagement	started (bulk)
+Access reviews	DirectoryManagement	Create program
+Access reviews	DirectoryManagement	Link program control
+Access reviews	DirectoryManagement	Unlink program control
+Access reviews	DirectoryManagement	Update program
+Access reviews	Policy	Access review ended
+Access reviews	Policy	Apply decision
+Access reviews	Policy	Approve decision
+Access reviews	Policy	Bulk Approve decisions
+Access reviews	Policy	Bulk Deny decisions
+Access reviews	Policy	Bulk Reset decisions
+Access reviews	Policy	Bulk mark decisions as don't know
+Access reviews	Policy	Cancel request
+Access reviews	Policy	Create access review
+Access reviews	Policy	Create request
+Access reviews	Policy	Delete access review
+Access reviews	Policy	Delete approvals
+Access reviews	Policy	Deny decision
+Access reviews	Policy	Don't know decision
+Access reviews	Policy	Request expired
+Access reviews	Policy	Reset decision
+Access reviews	Policy	Update access review
+Access reviews	Policy	Update partner directory settings
+Access reviews	Policy	Update request
+Access reviews	UserManagement	Apply review
+Access reviews	UserManagement	Approve all requests in business flow
+Access reviews	UserManagement	Auto review
+Access reviews	UserManagement	Auto apply review
+Access reviews	UserManagement	Create business flow
+Access reviews	UserManagement	Create governance policy template
+Access reviews	UserManagement	Delete access review
+Access reviews	UserManagement	Delete business flow
+Access reviews	UserManagement	Delete governance policy template
+Access reviews	UserManagement	Deny all decisions
+Access reviews	UserManagement	Deny all requests in business flow
+Access reviews	UserManagement	Request approved
+Access reviews	UserManagement	Request denied
+Access reviews	UserManagement	Update business flow
+Access reviews	UserManagement	Update governance policy template
+Account provisioning	ProvisioningManagement	Add provisioning configuration
+Account provisioning	ProvisioningManagement	Delete provisioning configuration
+Account provisioning	ProvisioningManagement	Disable/pause provisioning configuration
+Account provisioning	ProvisioningManagement	Enable/restart provisioning configuration
+Account provisioning	ProvisioningManagement	Enable/start provisioning configuration
+Account provisioning	ProvisioningManagement	Execution
+Account provisioning	ProvisioningManagement	Export
+Account provisioning	ProvisioningManagement	Import
+Account provisioning	ProvisioningManagement	Other
+Account provisioning	ProvisioningManagement	Process escrow
+Account provisioning	ProvisioningManagement	Quarantine
+Account provisioning	ProvisioningManagement	Synchronization rule action
+Account provisioning	ProvisioningManagement	Update attribute mappings or scope
+Account provisioning	ProvisioningManagement	Update provisioning setting or credentials
+Account provisioning	ProvisioningManagement	User Provisioning
+Application proxy	Application Management	Add application
+Application proxy	Application Management	Delete application
+Application proxy	Application Management	Update application
+Application proxy	Authentication	Add a group to feature rollout
+Application proxy	Authentication	Create rollout policy for feature
+Application proxy	Authentication	Delete rollout policy of feature
+Application proxy	Authentication	Remove a group from feature rollout
+Application proxy	Authentication	Remove user from feature rollout
+Application proxy	Authentication	Update rollout policy of feature
+Application proxy	Authorization	User authorization for application access
+Application proxy	DirectoryManagement	Disable Desktop Sso
+Application proxy	DirectoryManagement	Disable Desktop Sso for a specific domain
+Application proxy	DirectoryManagement	Disable application proxy
+Application proxy	DirectoryManagement	Disable passthrough authentication
+Application proxy	DirectoryManagement	Enable Desktop Sso
+Application proxy	DirectoryManagement	Enable Desktop Sso for a specific domain
+Application proxy	DirectoryManagement	Enable application proxy
+Application proxy	DirectoryManagement	Enable passthrough authentication
+Application proxy	ResourceManagement	Add connector Group
+Application proxy	ResourceManagement	Add a Connector to Connector Group
+Application proxy	ResourceManagement	Add application SSL certificate
+Application proxy	ResourceManagement	Delete Connector Group
+Application proxy	ResourceManagement	Delete SSL binding
+Application proxy	ResourceManagement	Register connector
+Application proxy	ResourceManagement	Update Connector Group
+Authentication Methods	ApplicationManagement	Assign Hardware Oath Token
+Authentication Methods	ApplicationManagement	Authentication Methods Policy Reset
+Authentication Methods	ApplicationManagement	Authentication Methods Policy Update
+Authentication Methods	ApplicationManagement	Authentication Strength Combination Configuration Create
+Authentication Methods	ApplicationManagement	Authentication Strength Combination Configuration Delete
+Authentication Methods	ApplicationManagement	Authentication Strength Combination Configuration Update
+Authentication Methods	ApplicationManagement	Authentication Strength Policy Create
+Authentication Methods	ApplicationManagement	Authentication Strength Policy Delete
+Authentication Methods	ApplicationManagement	Authentication Strength Policy Update
+Authentication Methods	ApplicationManagement	Bulk upload Hardware Oath Token
+Authentication Methods	ApplicationManagement	Create Hardware Oath Token
+Authentication Methods	ApplicationManagement	Delete Hardware Oath Token
+Authentication Methods	ApplicationManagement	MFA Service Policy Update
+Authentication Methods	ApplicationManagement	PATCH UserAuthMethod.PatchSignInPreferencesAsync
+Authentication Methods	ApplicationManagement	PATCH UserAuthMethod.ResetQRPinAsync
+Authentication Methods	ApplicationManagement	PATCH UserAuthMethod.UpdateQRPinAsync
+Authentication Methods	ApplicationManagement	POST UserAuthMethod.SoftwareOathProofupRegistration
+Authentication Methods	ApplicationManagement	Update Hardware Oath Token
+Authentication Methods	DirectoryManagement	DELETE Subscription.DeleteProviders
+Authentication Methods	DirectoryManagement	DELETE Tenant.DeleteAgentStatuses
+Authentication Methods	DirectoryManagement	DELETE Tenant.DeleteCaches
+Authentication Methods	DirectoryManagement	DELETE Tenant.DeleteGreetings
+Authentication Methods	DirectoryManagement	PATCH Tenant.Patch
+Authentication Methods	DirectoryManagement	PATCH Tenant.PatchCaches
+Authentication Methods	DirectoryManagement	POST SoundFile.Post
+Authentication Methods	DirectoryManagement	POST Subscription.CreateProvider
+Authentication Methods	DirectoryManagement	POST Subscription.CreateSubscription
+Authentication Methods	DirectoryManagement	POST Tenant.CreateBlockedUser
+Authentication Methods	DirectoryManagement	POST Tenant.CreateBypassedUser
+Authentication Methods	DirectoryManagement	POST Tenant.CreateCacheConfig
+Authentication Methods	DirectoryManagement	POST Tenant.CreateGreeting
+Authentication Methods	DirectoryManagement	POST Tenant.CreateTenant
+Authentication Methods	DirectoryManagement	POST Tenant.GenerateNewActivationCredentials
+Authentication Methods	DirectoryManagement	POST Tenant.RemoveBlockedUser
+Authentication Methods	DirectoryManagement	POST Tenant.RemoveBypassedUser
+Authentication Methods	PolicyManagement	POST UserAuthMethod.SecurityInfoRegistrationCallback
+Authentication Methods	UserManagement	Admin deleted security info
+Authentication Methods	UserManagement	Admin registered security info
+Authentication Methods	UserManagement	Admin started password reset
+Authentication Methods	UserManagement	Admin updated security info
+Authentication Methods	UserManagement	Get passkey creation options
+Authentication Methods	UserManagement	Restore multifactor authentication on all remembered devices
+Authentication Methods	UserManagement	Update per-user multifactor authentication state
+Authentication Methods	UserManagement	User canceled security info registration
+Authentication Methods	UserManagement	User changed default security info
+Authentication Methods	UserManagement	User deleted security info
+Authentication Methods	UserManagement	User registered all required security info
+Authentication Methods	UserManagement	User registered security info
+Authentication Methods	UserManagement	User reviewed security info
+Authentication Methods	UserManagement	User started password change
+Authentication Methods	UserManagement	user started password reset
+Authentication Methods	UserManagement	User started security info registration
+Authentication Methods	UserManagement	User updated security info
+Microsoft Entra (Azure AD) Recommendations	DirectoryManagement	Dismiss recommendation
+Microsoft Entra (Azure AD) Recommendations	DirectoryManagement	Mark recommendation as complete
+Microsoft Entra (Azure AD) Recommendations	DirectoryManagement	Postpone recommendation
+Microsoft Entra (Azure MFA) multifactor authentication	DirectoryManagement	DeleteDataFromBackend
+Microsoft Entra (Azure MFA) multifactor authentication	DirectoryManagement	DeleteDataFromCosmosDb
+Microsoft Entra (Azure MFA) multifactor authentication	DirectoryManagement	ExportDataFromBackend
+Microsoft Entra (Azure MFA) multifactor authentication	DirectoryManagement	ExportDataFromCosmosDb
+Microsoft Entra (Azure MFA) multifactor authentication	UserManagement	Fraud reported - no action taken
+Microsoft Entra (Azure MFA) multifactor authentication	UserManagement	Fraud reported - user is blocked for MFA
+Microsoft Entra (Azure MFA) multifactor authentication	UserManagement	Suspicious activity reported
+Microsoft Entra (Azure MFA) multifactor authentication	UserManagement	User registered security info
+Azure RBAC (Elevated Access)	AzureRBACRoleManagementElevateAccess	The role assignment of User Access Administrator has been removed from the user
+Azure RBAC (Elevated Access)	AzureRBACRoleManagementElevateAccess	User has elevated their access to User Access Administrator for their Azure Resources
+B2B Auth	UserManagement	Redeem extern user invite
+B2C	Authentication	A self-service sign-up request was completed
+B2C	Authentication	An API was called as part of a user flow
+B2C	Authentication	Delete all available strong authentication devices
+B2C	Authentication	Evaluate Conditional Access policies
+B2C	Authentication	Exchange token
+B2C	Authentication	Federate with an identity provider
+B2C	Authentication	Get available strong authentication devices
+B2C	Authentication	Issue a SAML assertion to the application
+B2C	Authentication	Issue an access token to the application
+B2C	Authentication	Issue an authorization code to the application
+B2C	Authentication	Issue an id_token to the application
+B2C	Authentication	Make phone call to verify phone number
+B2C	Authentication	Register TOTP secret
+B2C	Authentication	Remediate user
+B2C	Authentication	Send SMS to verify phone number
+B2C	Authentication	Send verification email
+B2C	Authentication	Validate Client Credentials
+B2C	Authentication	Validate local account credentials
+B2C	Authentication	Validate user authentication
+B2C	Authentication	Verify email address
+B2C	Authentication	verify one time password
+B2C	Authentication	Verify phone number
+B2C	Authorization	Add v2 application permissions
+B2C	Authorization	Check whether the resource name is available
+B2C	Authorization	Create API connector
+B2C	Authorization	Create Identity Provider
+B2C	Authorization	Create authenticationEventListener
+B2C	Authorization	Create authenticationEventsFlow
+B2C	Authorization	Create custom identity provider
+B2C	Authorization	Create custom policy
+B2C	Authorization	Create customAuthenticationExtension
+B2C	Authorization	Create or update a B2C directory resource
+B2C	Authorization	Create or update a B2C directory tenant and resource
+B2C	Authorization	Create or update a CIAM directory tenant and resource
+B2C	Authorization	Create or update a Guest Usages resource
+B2C	Authorization	Create or update localized resource
+B2C	Authorization	Create policy key
+B2C	Authorization	Create starter pack
+B2C	Authorization	Create user attribute
+B2C	Authorization	Create user flow
+B2C	Authorization	Create v2 application
+B2C	Authorization	Delete API connector
+B2C	Authorization	Delete B2C Tenant where the caller is an administrator
+B2C	Authorization	Delete B2C directory resource
+B2C	Authorization	Delete CIAM directory resource
+B2C	Authorization	Delete Guest Usages resource
+B2C	Authorization	Delete Identity Provider
+B2C	Authorization	Delete authenticationEventlistener
+B2C	Authorization	Delete authenticationEventsFlow
+B2C	Authorization	Delete custom policy
+B2C	Authorization	Delete customAuthenticationExtension
+B2C	Authorization	Delete localized resource
+B2C	Authorization	Delete policy key
+B2C	Authorization	Delete user attribute
+B2C	Authorization	Delete user flow
+B2C	Authorization	Delete v2 application
+B2C	Authorization	Delete v2 application permission grant
+B2C	Authorization	Generate key
+B2C	Authorization	Get API connector
+B2C	Authorization	Get API connectors
+B2C	Authorization	Get B2C Tenants where the caller is an administrator
+B2C	Authorization	Get B2C directory resource
+B2C	Authorization	Get B2C directory resources in a resource group
+B2C	Authorization	Get B2C directory resources in a subscription
+B2C	Authorization	Get CIAM directory resource
+B2C	Authorization	Get CIAM directory resources in a resource group
+B2C	Authorization	Get CIAM directory resources in a subscription
+B2C	Authorization	Get Guest Usages resources
+B2C	Authorization	Get Guest Usages resources in a subscription
+B2C	Authorization	Get Identity Provider
+B2C	Authorization	Get Identity Providers
+B2C	Authorization	Get OnAttributeCollectionStartCustomExtension
+B2C	Authorization	Get OnAttributeCollectionSubmitCustomExtension
+B2C	Authorization	Get OnPageRenderStartCustomExtension
+B2C	Authorization	Get active key metadata from policy key
+B2C	Authorization	Get age gating configuration
+B2C	Authorization	Get authentication flows policy
+B2C	Authorization	Get authenticationEventListener
+B2C	Authorization	Get authenticationEventsFlow
+B2C	Authorization	Get authenticationEventsFlows
+B2C	Authorization	Get available output claims
+B2C	Authorization	Get configured custom identity providers
+B2C	Authorization	Get configured identity providers
+B2C	Authorization	Get configured local identity providers
+B2C	Authorization	Get custom domains
+B2C	Authorization	Get custom identity provider
+B2C	Authorization	Get custom policies
+B2C	Authorization	Get custom policy
+B2C	Authorization	Get custom policy metadata
+B2C	Authorization	Get customAuthenticationExtension
+B2C	Authorization	Get customAuthenticationExtensions
+B2C	Authorization	Get identity provider types
+B2C	Authorization	Get list of tenants
+B2C	Authorization	Get localized resource
+B2C	Authorization	Get operation status for an async operation
+B2C	Authorization	Get operations of Microsoft.AzureActiveDirectory resource provider
+B2C	Authorization	Get policy key
+B2C	Authorization	Get policy keys
+B2C	Authorization	Get resource properties of a tenant
+B2C	Authorization	Get supported cultures
+B2C	Authorization	Get supported identity providers
+B2C	Authorization	Get supported page contracts
+B2C	Authorization	Get tenant details
+B2C	Authorization	Get tenant domains
+B2C	Authorization	Get the authenticationEventsPolicy
+B2C	Authorization	Get user attribute
+B2C	Authorization	Get user attributes
+B2C	Authorization	Get user flow
+B2C	Authorization	Get user flows
+B2C	Authorization	Get v1 and v2 applications
+B2C	Authorization	Get v1 applications
+B2C	Authorization	Get v2 application
+B2C	Authorization	Initialize tenant
+B2C	Authorization	Move resources
+B2C	Authorization	Restore policy key
+B2C	Authorization	Retrieve v2 application permissions grants
+B2C	Authorization	Retrieve v2 application service principals
+B2C	Authorization	Update API connector
+B2C	Authorization	Update Identity Provider
+B2C	Authorization	Update OnAttributeCollectionStartCustomExtension
+B2C	Authorization	Update OnAttributeCollectionSubmitCustomExtension
+B2C	Authorization	Update OnPageRenderStartCustomExtension
+B2C	Authorization	Update a B2C directory resource
+B2C	Authorization	Update a CIAM directory resource
+B2C	Authorization	Update a Guest Usages resource
+B2C	Authorization	Update age gating configuration
+B2C	Authorization	Update authentication flows policy
+B2C	Authorization	Update authenticationEventListener
+B2C	Authorization	Update authenticationEventsFlow
+B2C	Authorization	Update authenticationEventsPolicy
+B2C	Authorization	Update custom identity provider
+B2C	Authorization	Update custom policy
+B2C	Authorization	Update customAuthenticationExtension
+B2C	Authorization	Update identity provider
+B2C	Authorization	Update local identity provider
+B2C	Authorization	Update policy key
+B2C	Authorization	Update subscription status
+B2C	Authorization	Update tenant metadata
+B2C	Authorization	Update user attribute
+B2C	Authorization	Update user flow
+B2C	Authorization	Upload certificate to policy key
+B2C	Authorization	Upload key to policy key
+B2C	Authorization	Upload secret into policy key
+B2C	Authorization	Validate customExtension authenticationConfiguration
+B2C	Authorization	Validate move resources
+B2C	Authorization	Verify if tenant is B2C
+B2C	Device	Delete pre-created device
+B2C	Device	Pre-create device
+B2C	Device	Recover device local administrator password
+B2C	Device	Register device
+B2C	Device	Unregister device
+B2C	Device	Update device local administrator password
+B2C	Directory Management	Get age gating configuration
+B2C	Directory Management	Get list of tenants
+B2C	Directory Management	Get resources properties of a tenant
+B2C	Directory Management	Get tenant details
+B2C	Directory Management	Get tenant domains
+B2C	Directory Management	Initialize tenant
+B2C	Directory Management	Update age gating configuration
+B2C	Directory Management	Update tenant metadata
+B2C	Directory Management	Verify if tenant is B2C
+B2C	IdentityProtection	Evaluate Conditional Access policies
+B2C	IdentityProtection	Remediate user
+B2C	KeyManagement	Add BitLocker key
+B2C	KeyManagement	Create policy key
+B2C	KeyManagement	Delete BitLocker key
+B2C	KeyManagement	Delete policy key
+B2C	KeyManagement	Get active key metadata from policy key
+B2C	KeyManagement	Get policy key
+B2C	KeyManagement	Get policy keys
+B2C	KeyManagement	Read BitLocker key
+B2C	KeyManagement	Restore policy key
+B2C	KeyManagement	Update policy key
+B2C	KeyManagement	Upload key to policy key
+B2C	KeyManagement	Upload secret into policy key
+B2C	Other	Generate one time password
+B2C	Other	Verify one time password
+B2C	PolicyManagement	Create authenticationEventListener
+B2C	PolicyManagement	Create authenticationEventsFlow
+B2C	PolicyManagement	Create customAuthenticationExtension
+B2C	PolicyManagement	Delete authenticationEventListener
+B2C	PolicyManagement	Delete authenticationEventsFlow
+B2C	PolicyManagement	Delete customAuthenticationExtension
+B2C	PolicyManagement	Get OnAttributeCollectionStartCustomExtension
+B2C	PolicyManagement	Get OnAttributeCollectionSubmitCustomExtension
+B2C	PolicyManagement	Get OnPageRenderStartCustomExtension
+B2C	PolicyManagement	Get authenticationEventListener
+B2C	PolicyManagement	Get authenticationEventListeners
+B2C	PolicyManagement	Get authenticationEventsFlow
+B2C	PolicyManagement	Get authenticationEventsFlows
+B2C	PolicyManagement	Get customAuthenticationExtension
+B2C	PolicyManagement	Get customAuthenticationExtensions
+B2C	PolicyManagement	Get the authenticationEventsPolicy
+B2C	PolicyManagement	Update OnAttributeCollectionStartCustomExtension
+B2C	PolicyManagement	Update OnAttributeCollectionSubmitCustomExtension
+B2C	PolicyManagement	Update OnPageRenderStartCustomExtension
+B2C	PolicyManagement	Update authenticationEventListener
+B2C	PolicyManagement	Update authenticationEventsFlow
+B2C	PolicyManagement	Update authenticationEventsPolicy
+B2C	PolicyManagement	Update customAuthenticationExtension
+B2C	PolicyManagement	Validate customExtension authenticationConfiguration
+B2C	ResourceManagement	Check whether the resource name is available
+B2C	ResourceManagement	Create API connector
+B2C	ResourceManagement	Create Identity Provider
+B2C	ResourceManagement	Create custom identity provider
+B2C	ResourceManagement	Create custom policy
+B2C	ResourceManagement	Create or update a B2C directory resource
+B2C	ResourceManagement	Create or update a B2C directory tenant and resource
+B2C	ResourceManagement	Create or update a CIAM directory tenant and resource
+B2C	ResourceManagement	Create or update a Guest Usages resource
+B2C	ResourceManagement	Create or update a localized resource
+B2C	ResourceManagement	Create policy key
+B2C	ResourceManagement	Create user attribute
+B2C	ResourceManagement	Create user flow
+B2C	ResourceManagement	Delete API connector
+B2C	ResourceManagement	Delete B2C Tenant where the caller is an administrator
+B2C	ResourceManagement	Delete B2C directory resource
+B2C	ResourceManagement	Delete CIAM directory resource
+B2C	ResourceManagement	Delete Guest Usages resource
+B2C	ResourceManagement	Delete Identity Provider
+B2C	ResourceManagement	Delete custom policy
+B2C	ResourceManagement	Delete localized resource
+B2C	ResourceManagement	Delete policy key
+B2C	ResourceManagement	Delete user attribute
+B2C	ResourceManagement	Delete user flow
+B2C	ResourceManagement	Generate key
+B2C	ResourceManagement	Get API connector
+B2C	ResourceManagement	Get API connectors
+B2C	ResourceManagement	Get B2C Tenant where the caller is an administrator
+B2C	ResourceManagement	Get B2C directory resource
+B2C	ResourceManagement	Get B2C directory resources in a resource group
+B2C	ResourceManagement	Get B2C directory resources in a subscription
+B2C	ResourceManagement	Get CIAM directory resource
+B2C	ResourceManagement	Get CIAM directory resources in a resource group
+B2C	ResourceManagement	Get CIAM directory resources in a subscription
+B2C	ResourceManagement	Get Guest Usages resource
+B2C	ResourceManagement	Get Guest Usages directory resources in a resource group
+B2C	ResourceManagement	Get Guest Usages directory resources in a subscription
+B2C	ResourceManagement	Get Identity Provider
+B2C	ResourceManagement	Get Identity Providers
+B2C	ResourceManagement	Get active key metadata from policy key
+B2C	ResourceManagement	Get authentication flows policy
+B2C	ResourceManagement	Get available output claims
+B2C	ResourceManagement	Get configured custom identity providers
+B2C	ResourceManagement	Get configured identity providers
+B2C	ResourceManagement	Get configured local identity providers
+B2C	ResourceManagement	Get custom identity provider
+B2C	ResourceManagement	Get custom policies
+B2C	ResourceManagement	Get custom policy
+B2C	ResourceManagement	Get custom policy metadata
+B2C	ResourceManagement	Get identity provider
+B2C	ResourceManagement	Get identity provider types
+B2C	ResourceManagement	Get identity providers
+B2C	ResourceManagement	Get localized resource
+B2C	ResourceManagement	Get operation status of an async operation
+B2C	ResourceManagement	Get operations of Microsoft.AzureActiveDirectory resource provider
+B2C	ResourceManagement	Get policy key
+B2C	ResourceManagement	Get policy keys
+B2C	ResourceManagement	Get supported cultures
+B2C	ResourceManagement	Get supported identity providers
+B2C	ResourceManagement	Get supported page contracts
+B2C	ResourceManagement	Get user attribute
+B2C	ResourceManagement	Get user attributes
+B2C	ResourceManagement	Get user flow
+B2C	ResourceManagement	Get user flows
+B2C	ResourceManagement	Move resources
+B2C	ResourceManagement	Update API connector
+B2C	ResourceManagement	Identity Provider
+B2C	ResourceManagement	Update B2C directory resource
+B2C	ResourceManagement	Update CIAM directory resource
+B2C	ResourceManagement	Update Guest Usages resource
+B2C	ResourceManagement	Update authentication flows policy
+B2C	ResourceManagement	Update custom identity provider
+B2C	ResourceManagement	Update custom policy
+B2C	ResourceManagement	Update identity provider
+B2C	ResourceManagement	Update local identity provider
+B2C	ResourceManagement	Update policy key
+B2C	ResourceManagement	Update subscription status
+B2C	ResourceManagement	Update user attribute
+B2C	ResourceManagement	Update user flow
+B2C	ResourceManagement	Update certificate to policy key
+B2C	ResourceManagement	Update secret into policy key
+B2C	ResourceManagement	Validate move resources
+B2C	UserManagement	Add Windows Hello for Business credential
+B2C	UserManagement	Add passwordless phone sign-in credential
+B2C	UserManagement	Delete Windows Hello for Business credential
+B2C	UserManagement	Delete passwordless phone sign-in credential
+Conditional Access	Policy	Add AuthenticationContextClassReference
+Conditional Access	Policy	Add Conditional Access policy
+Conditional Access	Policy	Add named location
+Conditional Access	Policy	Delete AuthenticationContextClassReference
+Conditional Access	Policy	Delete Conditional Access policy
+Conditional Access	Policy	Delete named location
+Conditional Access	Policy	Update AuthenticationContextClassReference
+Conditional Access	Policy	Update Conditional Access policy
+Conditional Access	Policy	Update continuous access evaluation
+Conditional Access	Policy	Update named location
+Conditional Access	Policy	Update security defaults
+Core Directory	AdministrativeUnit	Add administrative unit
+Core Directory	AdministrativeUnit	Add member to administrative unit
+Core Directory	AdministrativeUnit	Add member to restricted management administrative unit
+Core Directory	AdministrativeUnit	Delete administrative unit
+Core Directory	AdministrativeUnit	Hard Delete administrative unit
+Core Directory	AdministrativeUnit	Remove member from administrative unit
+Core Directory	AdministrativeUnit	Remove member from restricted management administrative unit
+Core Directory	AdministrativeUnit	Restore administrative unit
+Core Directory	AdministrativeUnit	Update administrative unit
+Core Directory	Agreement	Add agreement
+Core Directory	Agreement	Delete agreement
+Core Directory	Agreement	Hard delete agreement
+Core Directory	Agreement	Update agreement
+Core Directory	ApplicationManagement	Add app role assignment to service principal
+Core Directory	ApplicationManagement	Add application
+Core Directory	ApplicationManagement	Add delegated permission grant
+Core Directory	ApplicationManagement	Add owner to application
+Core Directory	ApplicationManagement	Add owner to service principal
+Core Directory	ApplicationManagement	Add policy to application
+Core Directory	ApplicationManagement	Add policy to service principal
+Core Directory	ApplicationManagement	Add service principal
+Core Directory	ApplicationManagement	Add service principal credentials
+Core Directory	ApplicationManagement	Cancel application update with safe rollout
+Core Directory	ApplicationManagement	Complete application update after safe rollout
+Core Directory	ApplicationManagement	Consent to application
+Core Directory	ApplicationManagement	Delete application
+Core Directory	ApplicationManagement	Hard Delete application
+Core Directory	ApplicationManagement	Hard delete service principal
+Core Directory	ApplicationManagement	Remove app role assignment from service principal
+Core Directory	ApplicationManagement	Remove delegated permission grant
+Core Directory	ApplicationManagement	Remove owner from application
+Core Directory	ApplicationManagement	Remove owner from service principal
+Core Directory	ApplicationManagement	Remove policy from application
+Core Directory	ApplicationManagement	Remove policy from service principal
+Core Directory	ApplicationManagement	Remove service principal
+Core Directory	ApplicationManagement	Remove service principal credentials
+Core Directory	ApplicationManagement	Restore application
+Core Directory	ApplicationManagement	Restore service principal
+Core Directory	ApplicationManagement	Restore consent
+Core Directory	ApplicationManagement	Set verified publisher
+Core Directory	ApplicationManagement	Unset verified publisher
+Core Directory	ApplicationManagement	Update application
+Core Directory	ApplicationManagement	Update application with safe rollout
+Core Directory	ApplicationManagement	Update application - Certificates and secrets management
+Core Directory	ApplicationManagement	Update external secrets
+Core Directory	ApplicationManagement	Update service principal
+Core Directory	Authentication	Test audit log
+Core Directory	AuthorizationPolicy	Update authorization policy
+Core Directory	CertBasedConfiguration	Add CertBasedAuthConfiguration
+Core Directory	CertBasedConfiguration	Hard delete CertificationBasedAuthConfiguration
+Core Directory	CertificateAuthorityEntity	Create CertificateAuthorityEntity
+Core Directory	CertificateAuthorityEntity	Delete CertificateAuthorityEntity
+Core Directory	CertificateAuthorityEntity	Hard Delete CertificateAuthorityEntity
+Core Directory	CertificateAuthorityEntity	Restore CertificateAuthorityEntity
+Core Directory	CertificateAuthorityEntity	Update CertificateAuthorityEntity
+Core Directory	CertificateBasedAuthConfiguration	Add CertificateBasedAuthConfiguration
+Core Directory	CertificateBasedAuthConfiguration	Delete CertificateBasedAuthConfiguration
+Core Directory	CertificateBasedAuthConfiguration	Update CertificateBasedAuthConfiguration
+Core Directory	CompanyBranding	Create Branding Theme
+Core Directory	CompanyBranding	Delete Branding Theme
+Core Directory	CompanyBranding	Hard Delete Branding Theme
+Core Directory	CompanyBranding	Update Branding Theme
+Core Directory	CompanyBrandingLocale	Create Branding Theme Localization
+Core Directory	CompanyBrandingLocale	Delete Branding Theme Localization
+Core Directory	CompanyBrandingLocale	Hard Delete Branding Theme Localization
+Core Directory	CompanyBrandingLocale	Update Branding Theme Localization
+Core Directory	Contact	Add contact
+Core Directory	Contact	Delete contact
+Core Directory	Contact	Update contact
+Core Directory	CrossTenantAccessSettings	Add a domain-based partner to cross-tenant access setting
+Core Directory	CrossTenantAccessSettings	Add a partner to cross-tenant access setting
+Core Directory	CrossTenantAccessSettings	Delete a domain-based partner to cross-tenant access setting
+Core Directory	CrossTenantAccessSettings	Delete partner specific cross-tenant access setting
+Core Directory	CrossTenantAccessSettings	Migrated partner cross-tenant access settings to the scalable model
+Core Directory	CrossTenantAccessSettings	Reset the cross-tenant access default setting
+Core Directory	CrossTenantAccessSettings	Update a domain-based partner to cross-tenant access setting
+Core Directory	CrossTenantAccessSettings	Update a partner cross-tenant access setting
+Core Directory	CrossTenantAccessSettings	Update the company default cross-tenant access setting
+Core Directory	CrossTenantIdentitySyncSettings	Create a partner cross-tenant identity sync setting
+Core Directory	CrossTenantIdentitySyncSettings	Delete a partner cross-tenant identity sync setting
+Core Directory	CrossTenantIdentitySyncSettings	Update a partner cross-tenant identity sync setting
+Core Directory	DelegatedAdminServiceProviderConstraints	Adding allowed assignable roles
+Core Directory	DelegatedAdminServiceProviderConstraints	Updating allowed assignable roles
+Core Directory	Device	Add device
+Core Directory	Device	Add registered owner to device
+Core Directory	Device	Add registered users to device
+Core Directory	Device	Delete device
+Core Directory	Device	Device no longer compliant
+Core Directory	Device	Device no longer managed
+Core Directory	Device	Hard Delete device
+Core Directory	Device	Remove registered owner from device
+Core Directory	Device	Remove registered users from device
+Core Directory	Device	Restore device
+Core Directory	Device	Update device
+Core Directory	DeviceConfiguration	Add device configuration
+Core Directory	DeviceConfiguration	Delete device configuration
+Core Directory	DeviceConfiguration	Update device configuration
+Core Directory	DeviceTemplate	Add device from DeviceTemplate
+Core Directory	DeviceTemplate	Add DeviceTemplate
+Core Directory	DeviceTemplate	Add owner to DeviceTemplate
+Core Directory	DeviceTemplate	Delete DeviceTemplate
+Core Directory	DirectoryManagement	Add partner to company
+Core Directory	DirectoryManagement	Add sharedEmailDomainInvitation
+Core Directory	DirectoryManagement	Add unverified domain
+Core Directory	DirectoryManagement	Add verified domain
+Core Directory	DirectoryManagement	Create Company
+Core Directory	DirectoryManagement	Create company settings
+Core Directory	DirectoryManagement	Delete company allowed data location
+Core Directory	DirectoryManagement	Delete company settings
+Core Directory	DirectoryManagement	Delete subscription
+Core Directory	DirectoryManagement	Deleting Source Tenant subscriptions
+Core Directory	DirectoryManagement	Demote partner
+Core Directory	DirectoryManagement	Directory deleted
+Core Directory	DirectoryManagement	Directory deleted permanently
+Core Directory	DirectoryManagement	Directory scheduled for deletion (Lifecycle)
+Core Directory	DirectoryManagement	Directory scheduled for deletion (UserRequest)
+Core Directory	DirectoryManagement	Get cross-cloud verification code for domain
+Core Directory	DirectoryManagement	Hard Delete Domain
+Core Directory	DirectoryManagement	Promote company to partner
+Core Directory	DirectoryManagement	Promote sub domain to root domain
+Core Directory	DirectoryManagement	Remove partner from company
+Core Directory	DirectoryManagement	Remove unverified domain
+Core Directory	DirectoryManagement	Remove verified domain
+Core Directory	DirectoryManagement	Schedule Add sharedEmailDomain
+Core Directory	DirectoryManagement	Schedule Remove sharedEmailDomain
+Core Directory	DirectoryManagement	Set Company Information
+Core Directory	DirectoryManagement	Set DirSync feature
+Core Directory	DirectoryManagement	Set DirSyncEnabled flag
+Core Directory	DirectoryManagement	Set Partnership
+Core Directory	DirectoryManagement	Set accidental deletion threshold
+Core Directory	DirectoryManagement	Set company allowed data location
+Core Directory	DirectoryManagement	Set company multinational feature enabled
+Core Directory	DirectoryManagement	Set directory feature on tenant
+Core Directory	DirectoryManagement	Set domain authentication
+Core Directory	DirectoryManagement	Set federation settings on domain
+Core Directory	DirectoryManagement	Set password policy
+Core Directory	DirectoryManagement	Soft Delete Domain
+Core Directory	DirectoryManagement	Suspending Source Tenant Subscriptions
+Core Directory	DirectoryManagement	Update Domain
+Core Directory	DirectoryManagement	Update company
+Core Directory	DirectoryManagement	Update company settings
+Core Directory	DirectoryManagement	Update domain
+Core Directory	DirectoryManagement	Update sharedEmailDomain
+Core Directory	DirectoryManagement	Update sharedEmailDomainInvitation
+Core Directory	DirectoryManagement	Verify domain
+Core Directory	DirectoryManagement	Verify email verified domain
+Core Directory	GroupManagement	Add app role assignment to group
+Core Directory	GroupManagement	Add group
+Core Directory	GroupManagement	Add member to group
+Core Directory	GroupManagement	Add owner to group
+Core Directory	GroupManagement	Assign label to group
+Core Directory	GroupManagement	Create group settings
+Core Directory	GroupManagement	Delete group
+Core Directory	GroupManagement	Delete group settings
+Core Directory	GroupManagement	Finish applying group based license to user
+Core Directory	GroupManagement	Grant contextual consent to application
+Core Directory	GroupManagement	Hard Delete group
+Core Directory	GroupManagement	Remove app role assignment from group
+Core Directory	GroupManagement	Remove eligible member from group
+Core Directory	GroupManagement	Remove eligible owner from group
+Core Directory	GroupManagement	Remove label from group
+Core Directory	GroupManagement	Remove member from group
+Core Directory	GroupManagement	Remove owner from group
+Core Directory	GroupManagement	Restore group
+Core Directory	GroupManagement	Set group license
+Core Directory	GroupManagement	Set group to be managed by user
+Core Directory	GroupManagement	Start applying group based license to users
+Core Directory	GroupManagement	Trigger group license recalculation
+Core Directory	GroupManagement	Update group
+Core Directory	GroupManagement	Update group settings
+Core Directory	KerberosDomain	Add kerberos domain
+Core Directory	KerberosDomain	Delete kerberos domain
+Core Directory	KerberosDomain	Restore kerberos domain
+Core Directory	KerberosDomain	Update kerberos domain
+Core Directory	Label	Add label
+Core Directory	Label	Delete label
+Core Directory	Label	Update label
+Core Directory	MicrosoftSupportAccessManagement	Access approved
+Core Directory	MicrosoftSupportAccessManagement	Access removed
+Core Directory	MicrosoftSupportAccessManagement	Request approved
+Core Directory	MicrosoftSupportAccessManagement	Request canceled
+Core Directory	MicrosoftSupportAccessManagement	Request created
+Core Directory	MicrosoftSupportAccessManagement	Request rejected
+Core Directory	MultiTenantOrg	Create a MultiTenantOrg
+Core Directory	MultiTenantOrg	Hard Delete MultiTenantOrg
+Core Directory	MultiTenantOrg	Update a MultiTenantOrg
+Core Directory	MultiTenantOrgIdentitySyncPolicyUpdate	Reset a multi tenant org identity sync policy template
+Core Directory	MultiTenantOrgIdentitySyncPolicyUpdate	Update a multi tenant org identity sync policy template
+Core Directory	MultiTenantOrgPartnerConfigurationTemplate	Reset a multi tenant org partner configuration template
+Core Directory	MultiTenantOrgPartnerConfigurationTemplate	Update a multi tenant org partner configuration template
+Core Directory	MultiTenantOrgTenant	Add MultiTenantOrg tenant
+Core Directory	MultiTenantOrgTenant	Delete MultiTenantOrg tenant
+Core Directory	MultiTenantOrgTenant	Hard Delete MultiTenantOrg tenant
+Core Directory	MultiTenantOrgTenant	Tenant joining MultiTenantOrg tenant
+Core Directory	MultiTenantOrgTenant	Update MultiTenantOrg tenant
+Core Directory	OrganizationalUnitContainer	Create OrganizationalUnit
+Core Directory	OrganizationalUnitContainer	Delete OrganizationalUnit
+Core Directory	OrganizationalUnitContainer	Update OrganizationalUnit
+Core Directory	PendingExternalUserProfile	Create PendingExternalUserProfile
+Core Directory	PendingExternalUserProfile	Delete PendingExternalUserProfile
+Core Directory	PendingExternalUserProfile	Hard Delete PendingExternalUserProfile
+Core Directory	PermissionGrantPolicy	Add permission grant policy
+Core Directory	PermissionGrantPolicy	Delete permission grant policy
+Core Directory	PermissionGrantPolicy	Update permission grant policy
+Core Directory	Policy	Add owner to policy
+Core Directory	Policy	Add policy
+Core Directory	Policy	Delete policy
+Core Directory	Policy	Hard Delete policy
+Core Directory	Policy	Remove owner from policy
+Core Directory	Policy	Remove policy credentials
+Core Directory	Policy	Restore policy
+Core Directory	Policy	Update policy
+Core Directory	PublicKeyInfrastructure	Create PublicKeyInfrastructure
+Core Directory	PublicKeyInfrastructure	Delete PublicKeyInfrastructure
+Core Directory	PublicKeyInfrastructure	Hard Delete PublicKeyInfrastructure
+Core Directory	PublicKeyInfrastructure	Initiate PublicKeyInfrastructure
+Core Directory	PublicKeyInfrastructure	Restore PublicKeyInfrastructure
+Core Directory	PublicKeyInfrastructure	Update PublicKeyInfrastructure
+Core Directory	RoleManagement	Add EligibleRoleAssignment to RoleDefinition
+Core Directory	RoleManagement	Add eligible member to role
+Core Directory	RoleManagement	Add member to role
+Core Directory	RoleManagement	Add member to role scoped over Restricted Management Administrative Unit
+Core Directory	RoleManagement	Add role assignment to role definition
+Core Directory	RoleManagement	Add role definition
+Core Directory	RoleManagement	Add role from template
+Core Directory	RoleManagement	Add scoped member to role
+Core Directory	RoleManagement	Delete role definition
+Core Directory	RoleManagement	Remove EligibleRoleAssignment from RoleDefinition
+Core Directory	RoleManagement	Remove eligible member from role
+Core Directory	RoleManagement	Remove member from role
+Core Directory	RoleManagement	Remove member from role scoped over Restricted Management Administrative Unit
+Core Directory	RoleManagement	Remove role assignment from role definition
+Core Directory	RoleManagement	Remove scoped member from role
+Core Directory	RoleManagement	Update role
+Core Directory	RoleManagement	Update role definition
+Core Directory	UserManagement	Add app role assignment to group
+Core Directory	UserManagement	Add user
+Core Directory	UserManagement	Add user sponsor
+Core Directory	UserManagement	Change user license
+Core Directory	UserManagement	Change user password
+Core Directory	UserManagement	Convert federated user to managed
+Core Directory	UserManagement	Create application password for user
+Core Directory	UserManagement	Delete application password for user
+Core Directory	UserManagement	Delete user
+Core Directory	UserManagement	Disable Strong Authentication
+Core Directory	UserManagement	Disable account
+Core Directory	UserManagement	Enable Strong Authentication
+Core Directory	UserManagement	Enable account
+Core Directory	UserManagement	Hard Delete user
+Core Directory	UserManagement	Remove OrganizationalUnit assigned to a user
+Core Directory	UserManagement	Remove app role assignment from user
+Core Directory	UserManagement	Remove user sponsor
+Core Directory	UserManagement	Reset password
+Core Directory	UserManagement	Restore user
+Core Directory	UserManagement	Set force change user password
+Core Directory	UserManagement	Set user manager
+Core Directory	UserManagement	Takeover user cloned
+Core Directory	UserManagement	Update OrganizationalUnit assigned to a user
+Core Directory	UserManagement	Update StsRefreshTokenValidFrom Timestamp
+Core Directory	UserManagement	Update external secrets
+Core Directory	UserManagement	Update user
+Device Registration Service	Device	Delete pre-created device
+Device Registration Service	Device	Pre-create device
+Device Registration Service	Device	Recover device local administrator password
+Device Registration Service	Device	Register device
+Device Registration Service	Device	Unregister device
+Device Registration Service	Device	Update local administrator password
+Device Registration Service	KeyManagement	Add BitLocker key
+Device Registration Service	KeyManagement	Delete BitLocker key
+Device Registration Service	KeyManagement	Read BitLocker key
+Device Registration Service	Policy	Set device registration policies
+Device Registration Service	UserManagement	Add Passkey (device-bound)
+Device Registration Service	UserManagement	Add Windows Hello for Business credential
+Device Registration Service	UserManagement	Add passwordless phone sign-in credential
+Device Registration Service	UserManagement	Add platform credential
+Device Registration Service	UserManagement	Delete Passkey (device-bound)
+Device Registration Service	UserManagement	Delete Windows Hello for Business credential
+Device Registration Service	UserManagement	Delete passwordless phone sign-in credential
+Device Registration Service	UserManagement	Delete platform credential
+Entitlement Management	EntitlementManagement	Add Entitlement Management role assignment
+Entitlement Management	EntitlementManagement	Administrator directly assigns user to access package
+Entitlement Management	EntitlementManagement	Administrator directly removes user access package assignment
+Entitlement Management	EntitlementManagement	Approval stage completed for access package assignment request
+Entitlement Management	EntitlementManagement	Approve access package assignment request
+Entitlement Management	EntitlementManagement	Assign user as external sponsor
+Entitlement Management	EntitlementManagement	Assign user as internal sponsor
+Entitlement Management	EntitlementManagement	Auto approve access package assignment request
+Entitlement Management	EntitlementManagement	Cancel access package assignment request
+Entitlement Management	EntitlementManagement	Create access package
+Entitlement Management	EntitlementManagement	Create access package assignment policy
+Entitlement Management	EntitlementManagement	Create access package assignment user update request
+Entitlement Management	EntitlementManagement	Create access package catalog
+Entitlement Management	EntitlementManagement	Create connected organization
+Entitlement Management	EntitlementManagement	Create custom extension
+Entitlement Management	EntitlementManagement	Create incompatible access package
+Entitlement Management	EntitlementManagement	Create incompatible group
+Entitlement Management	EntitlementManagement	Create resource environment
+Entitlement Management	EntitlementManagement	Create resource remove request
+Entitlement Management	EntitlementManagement	Create resource request
+Entitlement Management	EntitlementManagement	Delete access package
+Entitlement Management	EntitlementManagement	Delete access package assignment policy
+Entitlement Management	EntitlementManagement	Delete access package assignment request
+Entitlement Management	EntitlementManagement	Delete access package assignment policy for a deleted user
+Entitlement Management	EntitlementManagement	Delete access package catalog
+Entitlement Management	EntitlementManagement	Delete connected organization
+Entitlement Management	EntitlementManagement	Delete custom extension
+Entitlement Management	EntitlementManagement	Delete incompatible access package
+Entitlement Management	EntitlementManagement	Delete incompatible group
+Entitlement Management	EntitlementManagement	Deny access package assignment request
+Entitlement Management	EntitlementManagement	Entitlement Management creates access package assignment request for user
+Entitlement Management	EntitlementManagement	Entitlement Management removes access package assignment request for user
+Entitlement Management	EntitlementManagement	Execute custom extension
+Entitlement Management	EntitlementManagement	Extend access package assignment
+Entitlement Management	EntitlementManagement	Failed access package assignment request
+Entitlement Management	EntitlementManagement	Fulfill access package assignment request
+Entitlement Management	EntitlementManagement	Fulfill access package resource assignment
+Entitlement Management	EntitlementManagement	Partially fulfill access package assignment request
+Entitlement Management	EntitlementManagement	Ready to fulfill access package assignment request
+Entitlement Management	EntitlementManagement	Remove Entitlement Management role assignment
+Entitlement Management	EntitlementManagement	Remove access package resource assignment
+Entitlement Management	EntitlementManagement	Remove user as external sponsor
+Entitlement Management	EntitlementManagement	Remove user as internal sponsor
+Entitlement Management	EntitlementManagement	Schedule a future access package assignment
+Entitlement Management	EntitlementManagement	Update access package
+Entitlement Management	EntitlementManagement	Update access package assignment policy
+Entitlement Management	EntitlementManagement	Update access package assignment request
+Entitlement Management	EntitlementManagement	Update access package catalog
+Entitlement Management	EntitlementManagement	Update access package catalog resource
+Entitlement Management	EntitlementManagement	Update connected organization
+Entitlement Management	EntitlementManagement	Update custom extension
+Entitlement Management	EntitlementManagement	Update request answers by approver
+Entitlement Management	EntitlementManagement	Update tenant setting
+Entitlement Management	EntitlementManagement	User requests access package assignment
+Entitlement Management	EntitlementManagement	User requests an access package assignment on behalf of service principal
+Entitlement Management	EntitlementManagement	User requests to extend access package assignment
+Entitlement Management	EntitlementManagement	User requests to remove access package assignment
+Global Secure Access	ApplicationManagement	Create Certificate
+Global Secure Access	ApplicationManagement	Delete Certificate
+Global Secure Access	ApplicationManagement	Update Certificate
+Global Secure Access	ObjectManagement	Offboarding Process Started
+Global Secure Access	ObjectManagement	Onboarding Process Started
+Global Secure Access	ObjectManagement	Update Adaptive Access Policy
+Global Secure Access	ObjectManagement	Update Enriched Audit Logs Settings
+Global Secure Access	ObjectManagement	Update Forwarding Options Policy
+Global Secure Access	PolicyManagement	Create Filtering Policy
+Global Secure Access	PolicyManagement	Create Filtering Policy Profile
+Global Secure Access	PolicyManagement	Create Remote Network
+Global Secure Access	PolicyManagement	Create Security Provider Policy
+Global Secure Access	PolicyManagement	Delete Filtering Policy
+Global Secure Access	PolicyManagement	Delete Filtering Policy Profile
+Global Secure Access	PolicyManagement	Delete Forwarding Policy
+Global Secure Access	PolicyManagement	Delete Private Access Policy
+Global Secure Access	PolicyManagement	Delete Remote Network
+Global Secure Access	PolicyManagement	Delete Security Provider Policy
+Global Secure Access	PolicyManagement	Update Filtering Policy
+Global Secure Access	PolicyManagement	Update Filtering Policy Profile
+Global Secure Access	PolicyManagement	Update Filtering Profile
+Global Secure Access	PolicyManagement	Update Forwarding Options Policy
+Global Secure Access	PolicyManagement	Update Forwarding Policy
+Global Secure Access	PolicyManagement	Update Forwarding Profile
+Global Secure Access	PolicyManagement	Update Forwarding Rule
+Global Secure Access	PolicyManagement	Update Private Access Policy
+Global Secure Access	PolicyManagement	Update Remote Network
+Global Secure Access	PolicyManagement	Update Security Provider Policy
+Global Secure Access	ResourceManagement	Create Registration of Security Provider
+Hybrid Authentication	Authentication	Add user to feature rollout
+Hybrid Authentication	Authentication	Remove user from feature rollout
+Microsoft Entra ID Protection (Identity Protection)	IdentityProtection	Update IdentityProtectionPolicy
+Microsoft Entra ID Protection (Identity Protection)	IdentityProtection	Update NotificationSettings
+Microsoft Entra ID Protection (Identity Protection)	Other	ConfirmAccountCompromised
+Microsoft Entra ID Protection (Identity Protection)	Other	ConfirmAccountSafe
+Microsoft Entra ID Protection (Identity Protection)	Other	ConfirmCompromised
+Microsoft Entra ID Protection (Identity Protection)	Other	ConfirmSafe
+Microsoft Entra ID Protection (Identity Protection)	Other	DismissRisk
+Microsoft Entra ID Protection (Identity Protection)	Other	DismissUser
+Microsoft Entra ID Protection (Identity Protection)	Other	confirmServicePrincipalCompromised
+Microsoft Entra ID Protection (Identity Protection)	Other	DismissServicePrincipal
+Invited users	UserManagement	Delete external user
+Invited users	UserManagement	Email not sent, user unsubscribed
+Invited users	UserManagement	Invitation Email
+Invited users	UserManagement	Invite external user
+Invited users	UserManagement	Invite external user with reset invitation status
+Invited users	UserManagement	Invite internal user to B2B collaboration
+Invited users	UserManagement	Redeem external user invite
+Lifecycle Workflows	Other	Create custom task extension
+Lifecycle Workflows	Other	Delete custom task extension
+Lifecycle Workflows	Other	Update custom task extension
+Lifecycle Workflows	TaskManagement	Add task to workflow
+Lifecycle Workflows	TaskManagement	Disable task
+Lifecycle Workflows	TaskManagement	Enable task
+Lifecycle Workflows	TaskManagement	Remove task from workflow
+Lifecycle Workflows	TaskManagement	Update task
+Lifecycle Workflows	WorkflowManagement	Add execution conditions
+Lifecycle Workflows	WorkflowManagement	Add workflow version
+Lifecycle Workflows	WorkflowManagement	Create workflow
+Lifecycle Workflows	WorkflowManagement	Delete workflow
+Lifecycle Workflows	WorkflowManagement	Disable workflow
+Lifecycle Workflows	WorkflowManagement	Disable workflow schedule
+Lifecycle Workflows	WorkflowManagement	Enable workflow
+Lifecycle Workflows	WorkflowManagement	Enable workflow schedule
+Lifecycle Workflows	WorkflowManagement	Hard delete workflow
+Lifecycle Workflows	WorkflowManagement	On-demand workflow execution completed
+Lifecycle Workflows	WorkflowManagement	Restore workflow
+Lifecycle Workflows	WorkflowManagement	Schedule workflow execution completed
+Lifecycle Workflows	WorkflowManagement	Schedule workflow execution started
+Lifecycle Workflows	WorkflowManagement	Set workflow for on-demand execution
+Lifecycle Workflows	WorkflowManagement	Update execution conditions
+Lifecycle Workflows	WorkflowManagement	Update tenant settings
+Lifecycle Workflows	WorkflowManagement	Update workflow
+Microsoft Identity Manager (MIM) Service	GroupManagement	Add group
+Microsoft Identity Manager (MIM) Service	GroupManagement	Add member to group
+Microsoft Identity Manager (MIM) Service	GroupManagement	Add owner to group
+Microsoft Identity Manager (MIM) Service	GroupManagement	Delete group
+Microsoft Identity Manager (MIM) Service	GroupManagement	Remove member from group
+Microsoft Identity Manager (MIM) Service	GroupManagement	Remove owner from group
+Microsoft Identity Manager (MIM) Service	GroupManagement	Update group
+Microsoft Identity Manager (MIM) Service	UserManagement	User Password Registration
+Microsoft Identity Manager (MIM) Service	UserManagement	User Password Reset
+Mobility Management	Authentication	User confirmed unusual sign-in event as legitimate
+Mobility Management	Authentication	User reported unusual sign-in event as not legitimate
+Mobility Management	UserManagement	User changed default security info
+Mobility Management	UserManagement	User deleted security info
+Mobility Management	UserManagement	User registered security info
+Mobility Management	UserManagement	User started security info registration
+MyAccess	ApplicationManagement	Create application collection
+MyApps	ApplicationManagement	Create application collection
+MyApps	ApplicationManagement	Delete application collection
+MyApps	ApplicationManagement	Update application collection
+MyApps	ApplicationManagement	Update application collection order
+MyApps	ApplicationManagement	Update preview settings
+Privileged Identity Management (PIM)	ApplicationManagement	Add member to role approval requested (PIM activation)
+Privileged Identity Management (PIM)	ApplicationManagement	Add member to role in PIM completed (timebound)
+Privileged Identity Management (PIM)	ApplicationManagement	Add member to role in PIM requested (timebound)
+Privileged Identity Management (PIM)	ApplicationManagement	Approve request - direct role assignment
+Privileged Identity Management (PIM)	ApplicationManagement	PIM activation request expired
+Privileged Identity Management (PIM)	ApplicationManagement	PIM policy removed
+Privileged Identity Management (PIM)	ApplicationManagement	Remove member from role in PIM completed (timebound)
+Privileged Identity Management (PIM)	ApplicationManagement	Remove request
+Privileged Identity Management (PIM)	ApplicationManagement	Role definition created
+Privileged Identity Management (PIM)	ApplicationManagement	Update role setting in PIM
+Privileged Identity Management (PIM)	GroupManagement	Add eligible member to role in PIM canceled (renew)
+Privileged Identity Management (PIM)	GroupManagement	Add eligible member to role in PIM canceled (timebound)
+Privileged Identity Management (PIM)	GroupManagement	Add eligible member to role in PIM completed (permanent)
+Privileged Identity Management (PIM)	GroupManagement	Add eligible member to role in PIM completed (timebound)
+Privileged Identity Management (PIM)	GroupManagement	Add eligible member to role in PIM requested (permanent)
+Privileged Identity Management (PIM)	GroupManagement	Add eligible member to role in PIM requested (renew)
+Privileged Identity Management (PIM)	GroupManagement	Add eligible member to role in PIM requested (timebound)
+Privileged Identity Management (PIM)	GroupManagement	Add member to role approval requested (PIM activation)
+Privileged Identity Management (PIM)	GroupManagement	Add member to role canceled (PIM activation)
+Privileged Identity Management (PIM)	GroupManagement	Add member to role completed (PIM activation)
+Privileged Identity Management (PIM)	GroupManagement	Add member to role in PIM canceled (permanent)
+Privileged Identity Management (PIM)	GroupManagement	Add member to role in PIM canceled (renew)
+Privileged Identity Management (PIM)	GroupManagement	Add member to role in PIM canceled (timebound)
+Privileged Identity Management (PIM)	GroupManagement	Add member to role in PIM completed (permanent)
+Privileged Identity Management (PIM)	GroupManagement	Add member to role in PIM completed (timebound)
+Privileged Identity Management (PIM)	GroupManagement	Add member to role in PIM requested (permanent)
+Privileged Identity Management (PIM)	GroupManagement	Add member to role in PIM requested (renew)
+Privileged Identity Management (PIM)	GroupManagement	Add member to role in PIM requested (timebound)
+Privileged Identity Management (PIM)	GroupManagement	Add member to role request approved (PIM activation)
+Privileged Identity Management (PIM)	GroupManagement	Add member to role request denied (PIM activation)
+Privileged Identity Management (PIM)	GroupManagement	Add member to role requested (PIM activation)
+Privileged Identity Management (PIM)	GroupManagement	Cancel request
+Privileged Identity Management (PIM)	GroupManagement	Cancel request for role removal
+Privileged Identity Management (PIM)	GroupManagement	Cancel request for role update
+Privileged Identity Management (PIM)	GroupManagement	Offboarded resource from PIM
+Privileged Identity Management (PIM)	GroupManagement	Onboarded resource to PIM
+Privileged Identity Management (PIM)	GroupManagement	PIM activation request expired
+Privileged Identity Management (PIM)	GroupManagement	PIM policy removed
+Privileged Identity Management (PIM)	GroupManagement	Process request
+Privileged Identity Management (PIM)	GroupManagement	Process role removal request
+Privileged Identity Management (PIM)	GroupManagement	Remove eligible member from role in PIM completed (permanent)
+Privileged Identity Management (PIM)	GroupManagement	Remove eligible member from role in PIM completed (timebound)
+Privileged Identity Management (PIM)	GroupManagement	Remove eligible member from role in PIM requested (permanent)
+Privileged Identity Management (PIM)	GroupManagement	Remove eligible member from role in PIM requested (timebound)
+Privileged Identity Management (PIM)	GroupManagement	Remove member from role (PIM activation expired)
+Privileged Identity Management (PIM)	GroupManagement	Remove member from role completed (PIM deactivate)
+Privileged Identity Management (PIM)	GroupManagement	Remove member from role in PIM completed (permanent)
+Privileged Identity Management (PIM)	GroupManagement	Remove member from role in PIM completed (timebound)
+Privileged Identity Management (PIM)	GroupManagement	Remove member from role in PIM requested (permanent)
+Privileged Identity Management (PIM)	GroupManagement	Remove member from role in PIM requested (timebound)
+Privileged Identity Management (PIM)	GroupManagement	Remove member from role requested (PIM deactivate)
+Privileged Identity Management (PIM)	GroupManagement	Remove permanent direct role assignment
+Privileged Identity Management (PIM)	GroupManagement	Remove permanent eligible role assignment
+Privileged Identity Management (PIM)	GroupManagement	Remove request
+Privileged Identity Management (PIM)	GroupManagement	Resource updated
+Privileged Identity Management (PIM)	GroupManagement	Restore eligible member from role in PIM completed
+Privileged Identity Management (PIM)	GroupManagement	Restore member from role
+Privileged Identity Management (PIM)	GroupManagement	Restore member from role in PIM completed
+Privileged Identity Management (PIM)	GroupManagement	Restore permanent direct role assignment
+Privileged Identity Management (PIM)	GroupManagement	Update eligible member in PIM canceled (extend)
+Privileged Identity Management (PIM)	GroupManagement	Update eligible member in PIM requested (extend)
+Privileged Identity Management (PIM)	GroupManagement	Update member in PIM approved by admin (extend/renew)
+Privileged Identity Management (PIM)	GroupManagement	Update member in PIM canceled (extend)
+Privileged Identity Management (PIM)	GroupManagement	Update member in PIM denied by admin (extend/renew)
+Privileged Identity Management (PIM)	GroupManagement	Update member in PIM requested (extend)
+Privileged Identity Management (PIM)	GroupManagement	Update role setting in PIM
+Privileged Identity Management (PIM)	ResourceManagement	Add eligible member to role in PIM canceled (permanent)
+Privileged Identity Management (PIM)	ResourceManagement	Add eligible member to role in PIM canceled (renew)
+Privileged Identity Management (PIM)	ResourceManagement	Add eligible member to role in PIM canceled (timebound)
+Privileged Identity Management (PIM)	ResourceManagement	Add eligible member to role in PIM completed (permanent)
+Privileged Identity Management (PIM)	ResourceManagement	Add eligible member to role in PIM completed (timebound)
+Privileged Identity Management (PIM)	ResourceManagement	Add eligible member to role in PIM requested (permanent)
+Privileged Identity Management (PIM)	ResourceManagement	Add eligible member to role in PIM requested (renew)
+Privileged Identity Management (PIM)	ResourceManagement	Add eligible member to role in PIM requested (timebound)
+Privileged Identity Management (PIM)	ResourceManagement	Add member to role approval requested (PIM activation)
+Privileged Identity Management (PIM)	ResourceManagement	Add member to role canceled (PIM activation)
+Privileged Identity Management (PIM)	ResourceManagement	Add member to role completed (PIM activation)
+Privileged Identity Management (PIM)	ResourceManagement	Add member to role in PIM canceled (renew)
+Privileged Identity Management (PIM)	ResourceManagement	Add member to role in PIM canceled (timebound)
+Privileged Identity Management (PIM)	ResourceManagement	Add member to role in PIM completed (permanent)
+Privileged Identity Management (PIM)	ResourceManagement	Add member to role in PIM completed (timebound)
+Privileged Identity Management (PIM)	ResourceManagement	Add member to role in PIM requested (permanent)
+Privileged Identity Management (PIM)	ResourceManagement	Add member to role in PIM requested (renew)
+Privileged Identity Management (PIM)	ResourceManagement	Add member to role in PIM requested (timebound)
+Privileged Identity Management (PIM)	ResourceManagement	Add member to role outside of PIM (permanent)
+Privileged Identity Management (PIM)	ResourceManagement	Add member to role request approved (PIM activation)
+Privileged Identity Management (PIM)	ResourceManagement	Add member to role request denied (PIM activation)
+Privileged Identity Management (PIM)	ResourceManagement	Add member to role requested (PIM activation)
+Privileged Identity Management (PIM)	ResourceManagement	Cancel request
+Privileged Identity Management (PIM)	ResourceManagement	Cancel request for role removal
+Privileged Identity Management (PIM)	ResourceManagement	Cancel request for role update
+Privileged Identity Management (PIM)	ResourceManagement	Deactivate PIM alert
+Privileged Identity Management (PIM)	ResourceManagement	Disable PIM alert
+Privileged Identity Management (PIM)	ResourceManagement	Enable PIM alert
+Privileged Identity Management (PIM)	ResourceManagement	Offboarded resource from PIM
+Privileged Identity Management (PIM)	ResourceManagement	Onboarded resource from PIM
+Privileged Identity Management (PIM)	ResourceManagement	PIM activation request expired
+Privileged Identity Management (PIM)	ResourceManagement	PIM policy removed
+Privileged Identity Management (PIM)	ResourceManagement	Process request
+Privileged Identity Management (PIM)	ResourceManagement	Process role removal request
+Privileged Identity Management (PIM)	ResourceManagement	Process role update request
+Privileged Identity Management (PIM)	ResourceManagement	Remove eligible member from role in PIM completed (permanent)
+Privileged Identity Management (PIM)	ResourceManagement	Remove eligible member from role in PIM completed (timebound)
+Privileged Identity Management (PIM)	ResourceManagement	Remove eligible member from role in PIM requested (permanent)
+Privileged Identity Management (PIM)	ResourceManagement	Remove eligible member from role in PIM requested (timebound)
+Privileged Identity Management (PIM)	ResourceManagement	Remove member from role (PIM activation expired)
+Privileged Identity Management (PIM)	ResourceManagement	Remove member from role completed (PIM deactivate)
+Privileged Identity Management (PIM)	ResourceManagement	Remove member from role in PIM completed (permanent)
+Privileged Identity Management (PIM)	ResourceManagement	Remove member from role in PIM completed (timebound)
+Privileged Identity Management (PIM)	ResourceManagement	Remove member from role in PIM requested (permanent)
+Privileged Identity Management (PIM)	ResourceManagement	Remove member from role in PIM requested (timebound)
+Privileged Identity Management (PIM)	ResourceManagement	Remove member from role requested (PIM deactivate)
+Privileged Identity Management (PIM)	ResourceManagement	Remove permanent direct role assignment
+Privileged Identity Management (PIM)	ResourceManagement	Remove permanent eligible role assignment
+Privileged Identity Management (PIM)	ResourceManagement	Remove request
+Privileged Identity Management (PIM)	ResourceManagement	Resolve PIM alert
+Privileged Identity Management (PIM)	ResourceManagement	Resource updated
+Privileged Identity Management (PIM)	ResourceManagement	Restore eligible member from role in PIM completed
+Privileged Identity Management (PIM)	ResourceManagement	Restore member from role
+Privileged Identity Management (PIM)	ResourceManagement	Restore member from role in PIM completed
+Privileged Identity Management (PIM)	ResourceManagement	Restore permanent direct role assignment
+Privileged Identity Management (PIM)	ResourceManagement	Restore permanent eligible role assignment
+Privileged Identity Management (PIM)	ResourceManagement	Tenant offboarded from PIM
+Privileged Identity Management (PIM)	ResourceManagement	Triggered PIM alert
+Privileged Identity Management (PIM)	ResourceManagement	Update eligible member in PIM canceled (extend)
+Privileged Identity Management (PIM)	ResourceManagement	Update eligible member in PIM requested (extend)
+Privileged Identity Management (PIM)	ResourceManagement	Update member in PIM approved by admin (extend/renew)
+Privileged Identity Management (PIM)	ResourceManagement	Update member in PIM canceled (extend)
+Privileged Identity Management (PIM)	ResourceManagement	Update member in PIM denied by admin (extend/renew)
+Privileged Identity Management (PIM)	ResourceManagement	Update member in PIM requested (extend)
+Privileged Identity Management (PIM)	ResourceManagement	Update role setting in PIM
+Privileged Identity Management (PIM)	RoleManagement	Add eligible member to role in PIM canceled (permanent)
+Privileged Identity Management (PIM)	RoleManagement	Add eligible member to role in PIM canceled (renew)
+Privileged Identity Management (PIM)	RoleManagement	Add eligible member to role in PIM canceled (timebound)
+Privileged Identity Management (PIM)	RoleManagement	Add eligible member to role in PIM completed (permanent)
+Privileged Identity Management (PIM)	RoleManagement	Add eligible member to role in PIM completed (timebound)
+Privileged Identity Management (PIM)	RoleManagement	Add eligible member to role in PIM requested (permanent)
+Privileged Identity Management (PIM)	RoleManagement	Add eligible member to role in PIM requested (renew)
+Privileged Identity Management (PIM)	RoleManagement	Add eligible member to role in PIM requested (timebound)
+Privileged Identity Management (PIM)	RoleManagement	Add member to role approval requested (PIM activation)
+Privileged Identity Management (PIM)	RoleManagement	Add member to role canceled (PIM activation)
+Privileged Identity Management (PIM)	RoleManagement	Add member to role completed (PIM activation)
+Privileged Identity Management (PIM)	RoleManagement	Add member to role in PIM canceled (renew)
+Privileged Identity Management (PIM)	RoleManagement	Add member to role in PIM canceled (timebound)
+Privileged Identity Management (PIM)	RoleManagement	Add member to role in PIM completed (permanent)
+Privileged Identity Management (PIM)	RoleManagement	Add member to role in PIM completed (timebound)
+Privileged Identity Management (PIM)	RoleManagement	Add member to role in PIM requested (permanent)
+Privileged Identity Management (PIM)	RoleManagement	Add member to role in PIM requested (renew)
+Privileged Identity Management (PIM)	RoleManagement	Add member to role in PIM requested (timebound)
+Privileged Identity Management (PIM)	RoleManagement	Add member to role outside of PIM (permanent)
+Privileged Identity Management (PIM)	RoleManagement	Add member to role request approved (PIM activation)
+Privileged Identity Management (PIM)	RoleManagement	Add member to role request denied (PIM activation)
+Privileged Identity Management (PIM)	RoleManagement	Add member to role requested (PIM activation)
+Privileged Identity Management (PIM)	RoleManagement	Cancel request for role removal
+Privileged Identity Management (PIM)	RoleManagement	Cancel request for role update
+Privileged Identity Management (PIM)	RoleManagement	Deactivate PIM alert
+Privileged Identity Management (PIM)	RoleManagement	Disable PIM alert
+Privileged Identity Management (PIM)	RoleManagement	Enable PIM alert
+Privileged Identity Management (PIM)	RoleManagement	Offboarded resource from PIM
+Privileged Identity Management (PIM)	RoleManagement	Onboarded resource from PIM
+Privileged Identity Management (PIM)	RoleManagement	PIM activation request expired
+Privileged Identity Management (PIM)	RoleManagement	PIM policy removed
+Privileged Identity Management (PIM)	RoleManagement	Process request
+Privileged Identity Management (PIM)	RoleManagement	Process role removal request
+Privileged Identity Management (PIM)	RoleManagement	Process role update request
+Privileged Identity Management (PIM)	RoleManagement	Refresh PIM alert
+Privileged Identity Management (PIM)	RoleManagement	Remove eligible member from role in PIM completed (permanent)
+Privileged Identity Management (PIM)	RoleManagement	Remove eligible member from role in PIM completed (timebound)
+Privileged Identity Management (PIM)	RoleManagement	Remove eligible member from role in PIM requested (permanent)
+Privileged Identity Management (PIM)	RoleManagement	Remove eligible member from role in PIM requested (timebound)
+Privileged Identity Management (PIM)	RoleManagement	Remove member from role (PIM activation expired)
+Privileged Identity Management (PIM)	RoleManagement	Remove member from role completed (PIM deactivate)
+Privileged Identity Management (PIM)	RoleManagement	Remove member from role in PIM completed (permanent)
+Privileged Identity Management (PIM)	RoleManagement	Remove member from role in PIM completed (timebound)
+Privileged Identity Management (PIM)	RoleManagement	Remove member from role in PIM requested (permanent)
+Privileged Identity Management (PIM)	RoleManagement	Remove member from role in PIM requested (timebound)
+Privileged Identity Management (PIM)	RoleManagement	Remove member from role requested (PIM deactivate)
+Privileged Identity Management (PIM)	RoleManagement	Remove permanent direct role assignment
+Privileged Identity Management (PIM)	RoleManagement	Remove permanent eligible role assignment
+Privileged Identity Management (PIM)	RoleManagement	Remove request
+Privileged Identity Management (PIM)	RoleManagement	Resolve PIM alert
+Privileged Identity Management (PIM)	RoleManagement	Restore eligible member from role in PIM completed
+Privileged Identity Management (PIM)	RoleManagement	Restore member from role
+Privileged Identity Management (PIM)	RoleManagement	Restore member from role in PIM completed
+Privileged Identity Management (PIM)	RoleManagement	Restore permanent direct role assignment
+Privileged Identity Management (PIM)	RoleManagement	Restore permanent eligible role assignment
+Privileged Identity Management (PIM)	RoleManagement	Tenant offboarded from PIM
+Privileged Identity Management (PIM)	RoleManagement	Triggered PIM alert
+Privileged Identity Management (PIM)	RoleManagement	Update PIM alert setting
+Privileged Identity Management (PIM)	RoleManagement	Update eligible member in PIM canceled (extend)
+Privileged Identity Management (PIM)	RoleManagement	Update eligible member in PIM requested (extend)
+Privileged Identity Management (PIM)	RoleManagement	Update member in PIM approved by admin (extend/renew)
+Privileged Identity Management (PIM)	RoleManagement	Update member in PIM canceled (extend)
+Privileged Identity Management (PIM)	RoleManagement	Update member in PIM denied by admin (extend/renew)
+Privileged Identity Management (PIM)	RoleManagement	Update member in PIM requested (extend)
+Privileged Identity Management (PIM)	RoleManagement	Update role setting in PIM
+Resource policy	ResourcePolicy	Create resource policy assignment
+Resource policy	ResourcePolicy	Create resource policy definition
+Resource policy	ResourcePolicy	Delete resource policy assignment
+Resource policy	ResourcePolicy	Delete resource policy definition
+Resource policy	ResourcePolicy	Delete resource policy definition version
+Resource policy	ResourcePolicy	Permanently delete resource policy assignment
+Resource policy	ResourcePolicy	Permanently delete resource policy definition
+Resource policy	ResourcePolicy	Restore resource policy assignment
+Resource policy	ResourcePolicy	Restore resource policy definition
+Resource policy	ResourcePolicy	Update resource policy assignment
+Resource policy	ResourcePolicy	Update resource policy configuration
+Resource policy	ResourcePolicy	Update resource policy definition
+Self-service group management	GroupManagement	ApprovalNotification_Create
+Self-service group management	GroupManagement	Approval_Act
+Self-service group management	GroupManagement	Approval_Get
+Self-service group management	GroupManagement	Approval_GetAll
+Self-service group management	GroupManagement	Approvals_Post
+Self-service group management	GroupManagement	Approve a pending request to join a group
+Self-service group management	GroupManagement	Cancel a pending request to join a group
+Self-service group management	GroupManagement	Create lifecycle management policy
+Self-service group management	GroupManagement	Delete a pending request to join a group
+Self-service group management	GroupManagement	Delete lifecycle management policy
+Self-service group management	GroupManagement	Device_Create
+Self-service group management	GroupManagement	Device_Delete
+Self-service group management	GroupManagement	Device_Get
+Self-service group management	GroupManagement	Device_GetAll
+Self-service group management	GroupManagement	Features_GetFeaturesAsync
+Self-service group management	GroupManagement	Features_IsFeatureEnabledAsync
+Self-service group management	GroupManagement	Features_UpdateFeaturesAsync
+Self-service group management	GroupManagement	GroupLifecyclePolicies_Get
+Self-service group management	GroupManagement	GroupLifecyclePolicies_addGroup
+Self-service group management	GroupManagement	GroupLifecyclePolicies_removeGroup
+Self-service group management	GroupManagement	Group_AddMember
+Self-service group management	GroupManagement	Group_AddOwner
+Self-service group management	GroupManagement	Group_BatchValidateDynamicMembership
+Self-service group management	GroupManagement	Group_Create
+Self-service group management	GroupManagement	Group_Delete
+Self-service group management	GroupManagement	Group_Get
+Self-service group management	GroupManagement	Group_GetAll
+Self-service group management	GroupManagement	Group_GetDynamicGroupProperties
+Self-service group management	GroupManagement	Group_GetDynamicMembershipDeviceAttributes
+Self-service group management	GroupManagement	Group_GetDynamicMembershipOperators
+Self-service group management	GroupManagement	Group_GetDynamicMembershipUserBaseAttributes
+Self-service group management	GroupManagement	Group_GetExpiryNotificationDate
+Self-service group management	GroupManagement	Group_GetMembers
+Self-service group management	GroupManagement	Group_GetOwners
+Self-service group management	GroupManagement	Group_RemoveMember
+Self-service group management	GroupManagement	Group_RemoveOwner
+Self-service group management	GroupManagement	Group_Restore
+Self-service group management	GroupManagement	Group_Update
+Self-service group management	GroupManagement	Group_ValidateDynamicMembership
+Self-service group management	GroupManagement	GroupsODataV4_Get
+Self-service group management	GroupManagement	GroupsODataV4_GetgroupLifecyclePolicies
+Self-service group management	GroupManagement	GroupsODataV4_evaluateDynamicMembership
+Self-service group management	GroupManagement	Groups_CreateLink
+Self-service group management	GroupManagement	Groups_Get
+Self-service group management	GroupManagement	LcmPolicy_Get
+Self-service group management	GroupManagement	LcmPolicy_RenewGroup
+Self-service group management	GroupManagement	Reject a pending request to join a group
+Self-service group management	GroupManagement	Renew group
+Self-service group management	GroupManagement	Request to join a group
+Self-service group management	GroupManagement	set dynamic group properties
+Self-service group management	GroupManagement	Settings_GetSettingsAsync
+Self-service group management	GroupManagement	Update lifecycle management policy
+Self-service group management	GroupManagement	User_Create
+Self-service group management	GroupManagement	User_Delete
+Self-service group management	GroupManagement	User_Get
+Self-service group management	GroupManagement	User_GetAll
+Self-service group management	GroupManagement	User_GetMemberOf
+Self-service group management	GroupManagement	User_GetOwnedObjects
+Self-service group management	Other	ApprovalNotification_Create
+Self-service group management	UserManagement	Updated ConvergedUXV2 feature value
+Self-service group management	UserManagement	Updated MyApps feature value
+Self-service group management	UserManagement	Update MyStaff feature value
+Self-service group management	UserManagement	Updated SSPRConvergence feature value
+Self-service group management	UserManagement	Updated SignInReports feature value
+Self-service password management	DirectoryManagement	Disable password writeback for directory
+Self-service password management	DirectoryManagement	Enable password writeback for directory
+Self-service password management	UserManagement	Blocked from self-service password reset
+Self-service password management	UserManagement	Change password (self-service)
+Self-service password management	UserManagement	Reset password (by admin)
+Self-service password management	UserManagement	Reset password (self-service)
+Self-service password management	UserManagement	Security info saved for self-service password reset
+Self-service password management	UserManagement	Self-service password reset flow activity progress
+Self-service password management	UserManagement	Unlock user account (self-service)
+Terms of use	Policy	Accept Terms Of Use
+Terms of use	Policy	Create Terms Of Use
+Terms of use	Policy	Decline Terms Of Use
+Terms of use	Policy	Delete Consent
+Terms of use	Policy	Delete Terms Of Use
+Terms of use	Policy	Edit Terms Of Use
+Terms of use	Policy	Publish Terms Of Use
+Verified ID	RequestManagement	Account recovery completed
+Verified ID	RequestManagement	Account recovery failed
+Verified ID	RequestManagement	Account recovery initiated
+Verified ID	RequestManagement	Verified ID issuance requested
+Verified ID	RequestManagement	Verified ID onboarding completed
+Verified ID	RequestManagement	Verified ID onboarding failed
+Verified ID	RequestManagement	Verified ID onboarding initiated
+Verified ID	RequestManagement	Verified ID verification completed
+Verified ID	RequestManagement	Verified ID verification initiated
+Verified ID	ResourceManagement	Certified Partner validation and billing completed successfully
+Verified ID	ResourceManagement	Create authority
+Verified ID	ResourceManagement	Create authorization policy
+Verified ID	ResourceManagement	Create contract
+Verified ID	ResourceManagement	Create issuance policy
+Verified ID	ResourceManagement	Delete issuance policy
+Verified ID	ResourceManagement	Process POST /authorities/:issuerId/didInfo/signingKeys/rotate request
+Verified ID	ResourceManagement	Process POST /authorities/:issuerId/didInfo/signingKeys/synchronizeWithDidDocument request
+Verified ID	ResourceManagement	Revoke credential
+Verified ID	ResourceManagement	Rotate signing key
+Verified ID	ResourceManagement	Tenant onboarding
+Verified ID	ResourceManagement	Tenant opt-out
+Verified ID	ResourceManagement	Update MyAccount settings
+Verified ID	ResourceManagement	Update authority
+Verified ID	ResourceManagement	Update contract
+Verified ID	ResourceManagement	Update issuance policy
+Verified ID	ResourceManagement	Update linked domains
+Verified ID	ResourceManagement	Verifiable Credential Issued
+Verified ID	ResourceManagement	Verifiable Credential Presentation Failed
+Verified ID	ResourceManagement	Verifiable Credential Presented

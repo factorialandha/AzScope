@@ -1,0 +1,81 @@
+<Window x:Class="AzScope.App.Views.ScanEntraWindow" Icon="/AzScope;component/app.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Scan Entra" Width="580" Height="600" MinHeight="440" ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Style="{StaticResource {x:Type Window}}">
+  <Grid Margin="24">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel>
+      <TextBlock Text="Scan Entra" Style="{StaticResource SectionTitle}"/>
+      <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,16"
+                 Text="Reads Entra roles, PIM settings, Conditional Access and authentication methods for each tenant you tick, as you. Each tenant is kept apart, with its own findings; switch between them at the top of the Entra and Resource access pages. Nothing in the directory changes."/>
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel>
+        <TextBlock Text="Tenants" FontWeight="SemiBold" Margin="0,0,0,6"/>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBox x:Name="SearchBox" Tag="Search by name, domain or ID" AutomationProperties.Name="Search tenants" TextChanged="Search_Changed"/>
+          <Button Grid.Column="1" x:Name="LoadButton" Content="Load list" Margin="8,0,0,0" Click="Load_Click"
+                  ToolTip="Sign in as you and list the tenants your account belongs to (read-only)"/>
+        </Grid>
+        <Border Style="{StaticResource PanelBorder}" Height="220" Padding="0" Margin="0,6,0,0">
+          <ListBox x:Name="TenantList" BorderThickness="0" Background="Transparent" AutomationProperties.Name="Tenants"
+                   KeyboardNavigation.TabNavigation="Continue">
+            <ListBox.ItemContainerStyle>
+              <!-- One Tab stop per tenant: focus goes straight to the checkbox, so Space ticks it. -->
+              <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="IsTabStop" Value="False"/>
+              </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <CheckBox IsChecked="{Binding Selected, Mode=TwoWay}" AutomationProperties.Name="{Binding Label}" Checked="Pick_Changed" Unchecked="Pick_Changed">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Label}"/>
+                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Mono}" Foreground="{DynamicResource Text2}"/>
+                  </StackPanel>
+                </CheckBox>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
+        <TextBlock x:Name="ListHint" Style="{StaticResource MutedText}" Margin="0,4,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                   Text="Listing the tenants your account belongs to…"/>
+
+        <TextBlock Text="Another tenant" FontWeight="SemiBold" Margin="0,16,0,6"/>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <TextBox x:Name="AddBox" Tag="Tenant ID or domain, for example contoso.onmicrosoft.com" FontFamily="{DynamicResource Font.Mono}"
+                   AutomationProperties.Name="Tenant ID or domain to add" KeyDown="AddBox_KeyDown"/>
+          <Button Grid.Column="1" Content="Add" Margin="8,0,0,0" Click="Add_Click" ToolTip="Add a tenant that isn't listed, such as one you're a guest in"/>
+        </Grid>
+        <TextBlock Style="{StaticResource MutedText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                   Text="A tenant can ask you to sign in again or complete its own MFA. A tenant that can't be read is skipped, and the others carry on."/>
+
+        <Border Style="{StaticResource PanelBorder}" Margin="0,18,0,0" Padding="16">
+          <StackPanel>
+            <TextBlock Text="Can't sign in from this PC?" FontWeight="SemiBold"/>
+            <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Text2}"
+                       Text="Save the standalone, read-only collection script and run it once per tenant with -TenantOnly -Tenant &lt;id&gt;, then import each zip with Open, Import offline collection."/>
+            <Button Content="Save collection _script…" HorizontalAlignment="Left" Margin="0,10,0,0" Click="SaveScript_Click"/>
+          </StackPanel>
+        </Border>
+
+        <TextBlock x:Name="ErrorText" AutomationProperties.LiveSetting="Assertive" Foreground="{DynamicResource Bad}" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed"/>
+      </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+      <Button Content="Cancel" IsCancel="True"/>
+      <Button x:Name="StartButton" Content="Scan Entra" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" IsDefault="True" Click="Start_Click"/>
+    </StackPanel>
+  </Grid>
+</Window>

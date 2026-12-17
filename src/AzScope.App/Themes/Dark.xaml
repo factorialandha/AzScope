@@ -1,0 +1,60 @@
+<!-- Dark theme colour tokens. Components only reference these keys (DynamicResource), so a brand or theme
+     change never touches a component. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Color x:Key="C.Bg">#0E1724</Color>
+  <Color x:Key="C.Panel">#152234</Color>
+  <Color x:Key="C.Muted">#1D3046</Color>
+  <Color x:Key="C.Border">#2E4159</Color>
+  <Color x:Key="C.Text">#EDF5FF</Color>
+  <Color x:Key="C.Text2">#AEC0D6</Color>
+  <Color x:Key="C.Primary">#0761CE</Color>
+  <Color x:Key="C.OnPrimary">#FFFFFF</Color>
+  <Color x:Key="C.Internet">#FB923C</Color>
+  <Color x:Key="C.InternetSoft">#2A1709</Color>
+  <Color x:Key="C.OnPrem">#60A5FA</Color>
+  <Color x:Key="C.OnPremSoft">#0F1B33</Color>
+  <Color x:Key="C.EastWest">#2DD4BF</Color>
+  <Color x:Key="C.EastWestSoft">#0B2522</Color>
+  <Color x:Key="C.Warn">#FACC15</Color>
+  <Color x:Key="C.WarnSoft">#2A2306</Color>
+  <Color x:Key="C.Bad">#F87171</Color>
+  <Color x:Key="C.BadSoft">#2D1111</Color>
+  <Color x:Key="C.Ok">#4ADE80</Color>
+  <Color x:Key="C.OkSoft">#0D2616</Color>
+  <Color x:Key="C.Ring">#80BBFF</Color>
+  <Color x:Key="C.Selection">#17395F</Color>
+  <Color x:Key="C.Inbound">#A78BFA</Color>
+  <Color x:Key="C.Peering">#A1A1AA</Color>
+
+  <SolidColorBrush x:Key="ControlOutline" Color="#728AA5"/>
+  <SolidColorBrush x:Key="Bg" Color="{StaticResource C.Bg}"/>
+  <SolidColorBrush x:Key="Panel" Color="{StaticResource C.Panel}"/>
+  <SolidColorBrush x:Key="Muted" Color="{StaticResource C.Muted}"/>
+  <SolidColorBrush x:Key="Border" Color="{StaticResource C.Border}"/>
+  <SolidColorBrush x:Key="Text" Color="{StaticResource C.Text}"/>
+  <SolidColorBrush x:Key="Text2" Color="{StaticResource C.Text2}"/>
+  <SolidColorBrush x:Key="Primary" Color="{StaticResource C.Primary}"/>
+  <SolidColorBrush x:Key="OnPrimary" Color="{StaticResource C.OnPrimary}"/>
+  <SolidColorBrush x:Key="Internet" Color="{StaticResource C.Internet}"/>
+  <SolidColorBrush x:Key="InternetSoft" Color="{StaticResource C.InternetSoft}"/>
+  <SolidColorBrush x:Key="OnPrem" Color="{StaticResource C.OnPrem}"/>
+  <SolidColorBrush x:Key="OnPremSoft" Color="{StaticResource C.OnPremSoft}"/>
+  <SolidColorBrush x:Key="EastWest" Color="{StaticResource C.EastWest}"/>
+  <SolidColorBrush x:Key="EastWestSoft" Color="{StaticResource C.EastWestSoft}"/>
+  <SolidColorBrush x:Key="Warn" Color="{StaticResource C.Warn}"/>
+  <SolidColorBrush x:Key="WarnSoft" Color="{StaticResource C.WarnSoft}"/>
+  <SolidColorBrush x:Key="Bad" Color="{StaticResource C.Bad}"/>
+  <SolidColorBrush x:Key="BadSoft" Color="{StaticResource C.BadSoft}"/>
+  <SolidColorBrush x:Key="Ok" Color="{StaticResource C.Ok}"/>
+  <SolidColorBrush x:Key="OkSoft" Color="{StaticResource C.OkSoft}"/>
+  <SolidColorBrush x:Key="Ring" Color="{StaticResource C.Ring}"/>
+  <SolidColorBrush x:Key="Selection" Color="{StaticResource C.Selection}"/>
+  <SolidColorBrush x:Key="Peering" Color="{StaticResource C.Peering}"/>
+  <SolidColorBrush x:Key="Inbound" Color="{StaticResource C.Inbound}"/>
+
+  <!-- Stock WPF templates (the corner between two scrollbars, DataGrid filler) read these system keys. -->
+  <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="{StaticResource C.Panel}"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="{StaticResource C.Text}"/>
+  <SolidColorBrush x:Key="{x:Static SystemColors.GrayTextBrushKey}" Color="{StaticResource C.Text2}"/>
+</ResourceDictionary>

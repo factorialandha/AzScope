@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AzScope.App/AzScope.App.csproj" />
+    <Project Path="src/AzScope.Cli/AzScope.Cli.csproj" />
+    <Project Path="src/AzScope.Core/AzScope.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AzScope.Core.Tests/AzScope.Core.Tests.csproj" />
+  </Folder>
+</Solution>

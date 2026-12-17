@@ -1,0 +1,11 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!-- Windows-only: built by the windows job in ci/pipeline.yml. PayloadDir holds the published AzScope.exe and azscope.exe. -->
+  <PropertyGroup>
+    <OutputName>AzScope-$(Version)-x64</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <PayloadDir Condition="'$(PayloadDir)' == ''">..\dist\payload</PayloadDir>
+    <DefineConstants>Version=$(Version);PayloadDir=$(PayloadDir)</DefineConstants>
+    <!-- ICE validation needs the Windows Installer service, which CI slot users (standard users) cannot reach. -->
+    <SuppressValidation>true</SuppressValidation>
+  </PropertyGroup>
+</Project>

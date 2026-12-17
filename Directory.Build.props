@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <Version>0.2.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Company>AzScope</Company>
+    <Product>AzScope</Product>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <!-- CI stamps preview and beta builds as <version>-<branch>.<run>, the same as their GitHub pre-release tag, so the
+       app's update check knows its channel and build. Main and local builds stay plain <version>. -->
+  <PropertyGroup Condition="('$(AzScopeBranch)' == 'preview' Or '$(AzScopeBranch)' == 'beta') And '$(AzScopeRun)' != ''">
+    <InformationalVersion>$(Version)-$(AzScopeBranch).$(AzScopeRun)</InformationalVersion>
+  </PropertyGroup>
+</Project>

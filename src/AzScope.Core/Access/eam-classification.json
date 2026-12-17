@@ -1,0 +1,2845 @@
+{
+"_source": "Cloud-Architekt/AzurePrivilegedIAM EntraOps_Classification/Classification_AadResources.json (MIT License, Copyright (c) 2024 Thomas Naunheim), read 2026-12-04",
+"actions": {
+"microsoft.directory/agentidentities/approleassignedto/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentities/authentication/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentities/basic/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentities/create": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentities/delete": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentities/disable": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentities/enable": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentities/idjagconfiguration/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentities/owners/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentities/tag/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprintprincipals/approleassignedto/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprintprincipals/authentication/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprintprincipals/basic/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprintprincipals/create": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprintprincipals/delete": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprintprincipals/disable": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprintprincipals/enable": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprintprincipals/idjagconfiguration/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprintprincipals/owners/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprintprincipals/tag/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprints/allproperties/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprints/approles/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprints/audience/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprints/authentication/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprints/basic/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprints/create": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprints/credentials/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprints/delete": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprints/owners/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprints/permissions/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprints/tag/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/deleteditems.agentidentities/delete": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/deleteditems.agentidentities/restore": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.agentregistry/allentities/allproperties/alltasks": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/deleteditems.agentidentityblueprintprincipals/delete": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/deleteditems.agentidentityblueprintprincipals/restore": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/deleteditems.agentidentityblueprints/delete": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/deleteditems.agentidentityblueprints/restore": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/agentidentityblueprints/verification/update": [
+"ControlPlane",
+"Agent Identity"
+],
+"microsoft.directory/resourcepolicy/assignments/basic/update": [
+"ControlPlane",
+"Resource Policy"
+],
+"microsoft.directory/resourcepolicy/assignments/create": [
+"ControlPlane",
+"Resource Policy"
+],
+"microsoft.directory/resourcepolicy/assignments/delete": [
+"ControlPlane",
+"Resource Policy"
+],
+"microsoft.directory/resourcepolicy/configuration/basic/update": [
+"ControlPlane",
+"Resource Policy"
+],
+"microsoft.directory/resourcepolicy/definitions/basic/update": [
+"ControlPlane",
+"Resource Policy"
+],
+"microsoft.directory/resourcepolicy/definitions/create": [
+"ControlPlane",
+"Resource Policy"
+],
+"microsoft.directory/resourcepolicy/definitions/delete": [
+"ControlPlane",
+"Resource Policy"
+],
+"microsoft.directory/tenantgovernance/invitations/create": [
+"ControlPlane",
+"Tenant Governance"
+],
+"microsoft.directory/tenantgovernance/invitations/delete": [
+"ControlPlane",
+"Tenant Governance"
+],
+"microsoft.directory/tenantgovernance/policytemplates/allproperties/update": [
+"ControlPlane",
+"Tenant Governance"
+],
+"microsoft.directory/tenantgovernance/policytemplates/create": [
+"ControlPlane",
+"Tenant Governance"
+],
+"microsoft.directory/tenantgovernance/policytemplates/delete": [
+"ControlPlane",
+"Tenant Governance"
+],
+"microsoft.directory/tenantgovernance/relatedtenants/refresh": [
+"ControlPlane",
+"Tenant Governance"
+],
+"microsoft.directory/tenantgovernance/relationships/allproperties/update": [
+"ControlPlane",
+"Tenant Governance"
+],
+"microsoft.directory/tenantgovernance/relationships/create": [
+"ControlPlane",
+"Tenant Governance"
+],
+"microsoft.directory/tenantgovernance/requests/allproperties/update": [
+"ControlPlane",
+"Tenant Governance"
+],
+"microsoft.directory/tenantgovernance/requests/create": [
+"ControlPlane",
+"Tenant Governance"
+],
+"microsoft.directory/tenantgovernance/settings/allproperties/update": [
+"ControlPlane",
+"Tenant Governance"
+],
+"microsoft.directory/adminconsentrequestpolicy/allproperties/alltasks": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applicationpolicies/basic/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applicationpolicies/create": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applicationpolicies/delete": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applicationpolicies/owners/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/allproperties/alltasks": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/applicationproxy/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/applicationproxyauthentication/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/applicationproxysslcertificate/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/applicationproxyurlsettings/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/approles/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/audience/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/authentication/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/create": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/credentials/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/delete": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/disablement/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/extensionproperties/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/notes/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/owners/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/permissions/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/tag/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/verification/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applicationtemplates/instantiate": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/deleteditems.applications/delete": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/deleteditems.applications/restore": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/oauth2permissiongrants/allproperties/alltasks": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/oauth2permissiongrants/basic/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/oauth2permissiongrants/create": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/permissiongrantpolicies/allproperties/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/permissiongrantpolicies/basic/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/permissiongrantpolicies/create": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/permissiongrantpolicies/delete": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/allproperties/alltasks": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/approleassignedto/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/audience/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/authentication/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/create": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/credentials/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/customsecurityattributes/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/synchronization.customsecurityattributes/schema/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/delete": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/enable": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/getpasswordsinglesignoncredentials": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/managepasswordsinglesignoncredentials": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/managepermissiongrantsforall.microsoft-application-admin": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/managepermissiongrantsforall.microsoft-company-admin": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/notes/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/owners/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/permissions/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/policies/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/synchronizationcredentials/manage": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/synchronizationjobs/manage": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/synchronizationschema/manage": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/tag/update": [
+"ControlPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/customauthenticationextensions/allproperties/alltasks": [
+"ControlPlane",
+"Authentication"
+],
+"microsoft.directory/domains/federation/update": [
+"ControlPlane",
+"Authentication"
+],
+"microsoft.directory/domains/federationconfiguration/basic/update": [
+"ControlPlane",
+"Authentication"
+],
+"microsoft.directory/domains/federationconfiguration/create": [
+"ControlPlane",
+"Authentication"
+],
+"microsoft.directory/domains/federationconfiguration/delete": [
+"ControlPlane",
+"Authentication"
+],
+"microsoft.directory/hybridauthenticationpolicy/allproperties/alltasks": [
+"ControlPlane",
+"Authentication"
+],
+"microsoft.directory/onpasswordsubmitcustomauthenticationextension/allproperties/alltasks": [
+"ControlPlane",
+"Authentication"
+],
+"microsoft.directory/onpasswordupdatecustomauthenticationextension/allproperties/alltasks": [
+"ControlPlane",
+"Authentication"
+],
+"microsoft.directory/organization/strongauthentication/alltasks": [
+"ControlPlane",
+"Authentication"
+],
+"microsoft.directory/passwordhashsync/allproperties/alltasks": [
+"ControlPlane",
+"Authentication"
+],
+"microsoft.directory/usercredentialpolicies/basic/update": [
+"ControlPlane",
+"Authentication"
+],
+"microsoft.directory/usercredentialpolicies/create": [
+"ControlPlane",
+"Authentication"
+],
+"microsoft.directory/usercredentialpolicies/delete": [
+"ControlPlane",
+"Authentication"
+],
+"microsoft.directory/usercredentialpolicies/owners/update": [
+"ControlPlane",
+"Authentication"
+],
+"microsoft.directory/usercredentialpolicies/tenantdefault/update": [
+"ControlPlane",
+"Authentication"
+],
+"microsoft.directory/backup/preview/cancel": [
+"ControlPlane",
+"Backup and Recovery"
+],
+"microsoft.directory/backup/preview/create": [
+"ControlPlane",
+"Backup and Recovery"
+],
+"microsoft.directory/backup/recovery/cancel": [
+"ControlPlane",
+"Backup and Recovery"
+],
+"microsoft.directory/backup/recovery/create": [
+"ControlPlane",
+"Backup and Recovery"
+],
+"microsoft.directory/backup/standard/read": [
+"ControlPlane",
+"Backup and Recovery"
+],
+"microsoft.directory/cloudappsecurity/allproperties/alltasks": [
+"ControlPlane",
+"Cloud Access Security Broker"
+],
+"microsoft.permissionsmanagement/allentities/allproperties/alltasks": [
+"ControlPlane",
+"Cloud Infrastructure Entitlement Management"
+],
+"microsoft.directory/conditionalaccesspolicies/allproperties/alltasks": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/conditionalaccesspolicies/basic/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/conditionalaccesspolicies/create": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/conditionalaccesspolicies/delete": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/conditionalaccesspolicies/owners/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/conditionalaccesspolicies/tenantdefault/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/conditionalaccesspolicyplans/basic/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/conditionalaccesspolicyplans/create": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/conditionalaccesspolicyplans/delete": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/crosstenantaccesspolicy/basic/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/crosstenantaccesspolicy/default/b2bcollaboration/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/crosstenantaccesspolicy/default/b2bdirectconnect/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/crosstenantaccesspolicy/default/tenantrestrictions/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/b2bcollaboration/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/b2bdirectconnect/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/delete": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/identitysynchronization/basic/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/identitysynchronization/create": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/templates/multitenantorganizationidentitysynchronization/basic/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/templates/multitenantorganizationidentitysynchronization/resettodefaultsettings": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/templates/multitenantorganizationpartnerconfiguration/basic/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/templates/multitenantorganizationpartnerconfiguration/resettodefaultsettings": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/tenantrestrictions/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/namedlocations/basic/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/namedlocations/create": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/namedlocations/delete": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/policies/allproperties/alltasks": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.directory/resourcenamespaces/resourceactions/authenticationcontext/update": [
+"ControlPlane",
+"Conditional Access"
+],
+"microsoft.commerce.tenantrelationships/customerdelegatedadminprivileges/allproperties/alltasks": [
+"ControlPlane",
+"Cross Tenant Management"
+],
+"microsoft.directory/accessreviews/allproperties/alltasks": [
+"ControlPlane",
+"Entitlement Management"
+],
+"microsoft.directory/accessreviews/definitions.applications/allproperties/alltasks": [
+"ControlPlane",
+"Entitlement Management"
+],
+"microsoft.directory/accessreviews/definitions.directoryroles/allproperties/alltasks": [
+"ControlPlane",
+"Entitlement Management"
+],
+"microsoft.directory/accessreviews/definitions.entitlementmanagement/allproperties/alltasks": [
+"ControlPlane",
+"Entitlement Management"
+],
+"microsoft.directory/accessreviews/definitions.groups/allproperties/update": [
+"ControlPlane",
+"Entitlement Management"
+],
+"microsoft.directory/accessreviews/definitions.groups/create": [
+"ControlPlane",
+"Entitlement Management"
+],
+"microsoft.directory/accessreviews/definitions.groups/delete": [
+"ControlPlane",
+"Entitlement Management"
+],
+"microsoft.directory/accessreviews/definitions.groupsassignabletoroles/allproperties/update": [
+"ControlPlane",
+"Entitlement Management"
+],
+"microsoft.directory/accessreviews/definitions.groupsassignabletoroles/create": [
+"ControlPlane",
+"Entitlement Management"
+],
+"microsoft.directory/accessreviews/definitions.groupsassignabletoroles/delete": [
+"ControlPlane",
+"Entitlement Management"
+],
+"microsoft.directory/accessreviews/definitions/allproperties/alltasks": [
+"ControlPlane",
+"Entitlement Management"
+],
+"microsoft.directory/entitlementmanagement/allproperties/alltasks": [
+"ControlPlane",
+"Entitlement Management"
+],
+"microsoft.directory/b2ctrustframeworkkeyset/allproperties/alltasks": [
+"ControlPlane",
+"External Identities"
+],
+"microsoft.directory/b2ctrustframeworkpolicy/allproperties/alltasks": [
+"ControlPlane",
+"External Identities"
+],
+"microsoft.directory/b2cuserattribute/allproperties/alltasks": [
+"ControlPlane",
+"External Identities"
+],
+"microsoft.directory/b2cuserflow/allproperties/alltasks": [
+"ControlPlane",
+"External Identities"
+],
+"microsoft.directory/identityproviders/allproperties/alltasks": [
+"ControlPlane",
+"External Identities"
+],
+"microsoft.directory/bitlockerkeys/key/read": [
+"ControlPlane",
+"Global Endpoint Bitlocker Recovery"
+],
+"microsoft.directory/devicelocalcredentials/password/read": [
+"ControlPlane",
+"Global Endpoint Local Admin"
+],
+"microsoft.directory/certificatebaseddeviceauthconfigurations/create": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/certificatebaseddeviceauthconfigurations/credentials/update": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/certificatebaseddeviceauthconfigurations/delete": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/certificatebaseddeviceauthconfigurations/standard/read": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/deleteditems.devices/delete": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/deleteditems.devices/restore": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devicemanagementpolicies/basic/update": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/deviceregistrationpolicy/basic/update": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devices/allproperties/alltasks": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devices/basic/update": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devices/create": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devices/delete": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devices/disable": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devices/enable": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devices/extensionattributeset1/update": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devices/extensionattributeset2/update": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devices/extensionattributeset3/update": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devices/permissions/update": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devices/registeredowners/update": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devices/registeredusers/update": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devicetemplates/create": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devicetemplates/createdevicefromtemplate": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devicetemplates/delete": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devicetemplates/deviceinstances/read": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devicetemplates/owners/read": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.directory/devicetemplates/owners/update": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.intune/allentities/alltasks": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.intune/allentities/read": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.windows.updatesdeployments/allentities/allproperties/alltasks": [
+"ControlPlane",
+"Global Endpoint Management"
+],
+"microsoft.networkaccess/allentities/allproperties/alltasks": [
+"ControlPlane",
+"Global Secure Access Management"
+],
+"microsoft.azure.customsecurityattributediagnosticsettings/allentities/allproperties/alltasks": [
+"ControlPlane",
+"Global Security and Compliance Management"
+],
+"microsoft.office365.protectioncenter/allentities/allproperties/alltasks": [
+"ControlPlane",
+"Global Security and Compliance Management"
+],
+"microsoft.office365.protectioncenter/allentities/basic/update": [
+"ControlPlane",
+"Global Security and Compliance Management"
+],
+"microsoft.office365.securitycompliancecenter/allentities/alltasks": [
+"ControlPlane",
+"Global Security and Compliance Management"
+],
+"microsoft.windows.defenderadvancedthreatprotection/allentities/alltasks": [
+"ControlPlane",
+"Global Security and Compliance Management"
+],
+"microsoft.directory/agentusers/assignlicense": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/basic/update": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/create": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/delete": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/disable": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/enable": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/invalidateallrefreshtokens": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/lifecycleinfo/read": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/lifecycleinfo/update": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/manager/update": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/photo/update": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/reprocesslicenseassignment": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/restore": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/revokesigninsessions": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/sponsors/update": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/usagelocation/update": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/agentusers/userprincipalname/update": [
+"ControlPlane",
+"Global Agent User Management"
+],
+"microsoft.directory/contacts/allproperties/alltasks": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/deleteditems.users/restore": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/allproperties/alltasks": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/authenticationmethods/basic/update": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/authenticationmethods/create": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/authenticationmethods/delete": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/authorizationinfo/update": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/basic/update": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/convertexternaltointernalmemberuser": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/create": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/customsecurityattributes/update": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/delete": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/disable": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/enable": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/invalidateallrefreshtokens": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/manager/update": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/password/update": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/photo/update": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/restore": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/sponsors/update": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/usagelocation/update": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/users/userprincipalname/update": [
+"ControlPlane",
+"Global User Management"
+],
+"microsoft.directory/bulkjobs.groups/basic/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/bulkjobs.groups/create": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/bulkjobs.groups/standard/read": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/deleteditems.groups/delete": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/deleteditems.groups/restore": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups.security/assignedlabels/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups.security/basic/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups.security/classification/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups.security/create": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups.security/delete": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups.security/dynamicmembershiprule/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups.security/members/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups.security/owners/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups.security/visibility/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups/assignedlabels/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups/basic/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups/classification/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups/create": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups/delete": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups/dynamicmembershiprule/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups/grouptype/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups/members/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups/onpremwriteback/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups/owners/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups/restore": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups/settings/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groups/visibility/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groupsettings/allproperties/alltasks": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groupsettings/basic/update": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groupsettings/create": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groupsettings/delete": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/groupsettingtemplates/allproperties/alltasks": [
+"ControlPlane",
+"Group Management"
+],
+"microsoft.directory/onpremisessynchronization/basic/update": [
+"ControlPlane",
+"Hybrid Identity Synchronization"
+],
+"microsoft.azure.advancedthreatprotection/allentities/alltasks": [
+"ControlPlane",
+"Identity Threat Detection and Response"
+],
+"microsoft.directory/identityprotection/allproperties/alltasks": [
+"ControlPlane",
+"Identity Threat Detection and Response"
+],
+"microsoft.directory/identityprotection/allproperties/update": [
+"ControlPlane",
+"Identity Threat Detection and Response"
+],
+"microsoft.directory/groups/assignlicense": [
+"ControlPlane",
+"License Management"
+],
+"microsoft.directory/groups/reprocesslicenseassignment": [
+"ControlPlane",
+"License Management"
+],
+"microsoft.directory/groupsassignabletoroles/assignlicense": [
+"ControlPlane",
+"License Management"
+],
+"microsoft.directory/groupsassignabletoroles/reprocesslicenseassignment": [
+"ControlPlane",
+"License Management"
+],
+"microsoft.directory/users/assignlicense": [
+"ControlPlane",
+"License Management"
+],
+"microsoft.directory/users/reprocesslicenseassignment": [
+"ControlPlane",
+"License Management"
+],
+"microsoft.directory/multitenantorganization/basic/update": [
+"ControlPlane",
+"Multi Tenant Management"
+],
+"microsoft.directory/multitenantorganization/create": [
+"ControlPlane",
+"Multi Tenant Management"
+],
+"microsoft.directory/multitenantorganization/joinrequest/organizationdetails/update": [
+"ControlPlane",
+"Multi Tenant Management"
+],
+"microsoft.directory/multitenantorganization/tenants/create": [
+"ControlPlane",
+"Multi Tenant Management"
+],
+"microsoft.directory/multitenantorganization/tenants/delete": [
+"ControlPlane",
+"Multi Tenant Management"
+],
+"microsoft.directory/multitenantorganization/tenants/organizationdetails/update": [
+"ControlPlane",
+"Multi Tenant Management"
+],
+"microsoft.directory/connectorgroups/allproperties/update": [
+"ControlPlane",
+"Private Secure Access"
+],
+"microsoft.directory/connectorgroups/create": [
+"ControlPlane",
+"Private Secure Access"
+],
+"microsoft.directory/connectorgroups/delete": [
+"ControlPlane",
+"Private Secure Access"
+],
+"microsoft.directory/connectors/create": [
+"ControlPlane",
+"Private Secure Access"
+],
+"microsoft.directory/attributesets/allproperties/alltasks": [
+"ControlPlane",
+"Privileged ABAC"
+],
+"microsoft.directory/azuremanagedidentities/customsecurityattributes/update": [
+"ControlPlane",
+"Privileged ABAC"
+],
+"microsoft.directory/customsecurityattributedefinitions/allproperties/alltasks": [
+"ControlPlane",
+"Privileged ABAC"
+],
+"microsoft.directory/devices/customsecurityattributes/update": [
+"ControlPlane",
+"Privileged ABAC"
+],
+"microsoft.directory/contracts/allproperties/alltasks": [
+"ControlPlane",
+"Privileged IAM"
+],
+"microsoft.directory/directoryroles/allproperties/alltasks": [
+"ControlPlane",
+"Privileged IAM"
+],
+"microsoft.directory/directoryroletemplates/allproperties/alltasks": [
+"ControlPlane",
+"Privileged IAM"
+],
+"microsoft.directory/groups/allproperties/alltasks": [
+"ControlPlane",
+"Privileged IAM"
+],
+"microsoft.directory/groupsassignabletoroles/allproperties/update": [
+"ControlPlane",
+"Privileged IAM"
+],
+"microsoft.directory/groupsassignabletoroles/create": [
+"ControlPlane",
+"Privileged IAM"
+],
+"microsoft.directory/groupsassignabletoroles/delete": [
+"ControlPlane",
+"Privileged IAM"
+],
+"microsoft.directory/groupsassignabletoroles/restore": [
+"ControlPlane",
+"Privileged IAM"
+],
+"microsoft.directory/privilegedidentitymanagement/allproperties/alltasks": [
+"ControlPlane",
+"Privileged IAM"
+],
+"microsoft.directory/roleassignments/allproperties/alltasks": [
+"ControlPlane",
+"Privileged IAM"
+],
+"microsoft.directory/roledefinitions/allproperties/alltasks": [
+"ControlPlane",
+"Privileged IAM"
+],
+"microsoft.directory/scopedrolememberships/allproperties/alltasks": [
+"ControlPlane",
+"Privileged IAM"
+],
+"microsoft.directory/administrativeunits/allproperties/alltasks": [
+"ControlPlane",
+"Tenant Management"
+],
+"microsoft.directory/authorizationpolicy/allproperties/alltasks": [
+"ControlPlane",
+"Tenant Management"
+],
+"microsoft.directory/bulkjobs/basic/update": [
+"ControlPlane",
+"Tenant Management"
+],
+"microsoft.directory/bulkjobs/create": [
+"ControlPlane",
+"Tenant Management"
+],
+"microsoft.directory/deleteditems/delete": [
+"ControlPlane",
+"Tenant Management"
+],
+"microsoft.directory/deleteditems/restore": [
+"ControlPlane",
+"Tenant Management"
+],
+"microsoft.directory/domains/allproperties/alltasks": [
+"ControlPlane",
+"Tenant Management"
+],
+"microsoft.directory/lockbox/requests/update": [
+"ControlPlane",
+"Tenant Management"
+],
+"microsoft.directory/loginorganizationbranding/allproperties/alltasks": [
+"ControlPlane",
+"Tenant Management"
+],
+"microsoft.directory/organization/allproperties/alltasks": [
+"ControlPlane",
+"Tenant Management"
+],
+"microsoft.directory/organization/basic/update": [
+"ControlPlane",
+"Tenant Management"
+],
+"microsoft.directory/serviceaction/activateservice": [
+"ControlPlane",
+"Tenant Management"
+],
+"microsoft.directory/serviceaction/disabledirectoryfeature": [
+"ControlPlane",
+"Tenant Management"
+],
+"microsoft.directory/serviceaction/enabledirectoryfeature": [
+"ControlPlane",
+"Tenant Management"
+],
+"microsoft.directory/applications/policies/update": [
+"ControlPlane",
+"Tenant Policy Management"
+],
+"microsoft.directory/policies/basic/update": [
+"ControlPlane",
+"Tenant Policy Management"
+],
+"microsoft.directory/policies/create": [
+"ControlPlane",
+"Tenant Policy Management"
+],
+"microsoft.directory/policies/delete": [
+"ControlPlane",
+"Tenant Policy Management"
+],
+"microsoft.directory/policies/owners/update": [
+"ControlPlane",
+"Tenant Policy Management"
+],
+"microsoft.directory/policies/tenantdefault/update": [
+"ControlPlane",
+"Tenant Policy Management"
+],
+"microsoft.directory/serviceprincipalcreationpolicies/basic/update": [
+"ControlPlane",
+"Tenant Policy Management"
+],
+"microsoft.directory/serviceprincipalcreationpolicies/create": [
+"ControlPlane",
+"Tenant Policy Management"
+],
+"microsoft.directory/serviceprincipalcreationpolicies/delete": [
+"ControlPlane",
+"Tenant Policy Management"
+],
+"microsoft.directory/cloudprovisioning/allproperties/alltasks": [
+"ControlPlane",
+"User Lifecycle and Provisioning Management"
+],
+"microsoft.directory/lifecycleworkflows/workflows/allproperties/alltasks": [
+"ControlPlane",
+"User Lifecycle and Provisioning Management"
+],
+"microsoft.directory/organization/dirsync/update": [
+"ControlPlane",
+"User Lifecycle and Provisioning Management"
+],
+"microsoft.directory/serviceprincipals/synchronization.cloudtenanttocloudtenant/credentials/manage": [
+"ControlPlane",
+"User Lifecycle and Provisioning Management"
+],
+"microsoft.directory/serviceprincipals/synchronization.cloudtenanttocloudtenant/jobs/manage": [
+"ControlPlane",
+"User Lifecycle and Provisioning Management"
+],
+"microsoft.directory/serviceprincipals/synchronization.cloudtenanttocloudtenant/schema/manage": [
+"ControlPlane",
+"User Lifecycle and Provisioning Management"
+],
+"microsoft.directory/serviceprincipals/synchronization.cloudtenanttoexternalsystem/credentials/manage": [
+"ControlPlane",
+"User Lifecycle and Provisioning Management"
+],
+"microsoft.directory/serviceprincipals/synchronization.cloudtenanttoexternalsystem/jobs/manage": [
+"ControlPlane",
+"User Lifecycle and Provisioning Management"
+],
+"microsoft.directory/serviceprincipals/synchronization.cloudtenanttoexternalsystem/schema/manage": [
+"ControlPlane",
+"User Lifecycle and Provisioning Management"
+],
+"microsoft.directory/verifiablecredentials/configuration/allproperties/update": [
+"ControlPlane",
+"Verified ID"
+],
+"microsoft.directory/verifiablecredentials/configuration/contracts/allproperties/update": [
+"ControlPlane",
+"Verified ID"
+],
+"microsoft.directory/verifiablecredentials/configuration/contracts/cards/revoke": [
+"ControlPlane",
+"Verified ID"
+],
+"microsoft.directory/verifiablecredentials/configuration/contracts/create": [
+"ControlPlane",
+"Verified ID"
+],
+"microsoft.directory/verifiablecredentials/configuration/create": [
+"ControlPlane",
+"Verified ID"
+],
+"microsoft.directory/verifiablecredentials/configuration/delete": [
+"ControlPlane",
+"Verified ID"
+],
+"microsoft.directory/agentidentityblueprints/createasowner": [
+"ManagementPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/allproperties/read": [
+"ManagementPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/applications/basic/update": [
+"ManagementPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/oauth2permissiongrants/createasowner": [
+"ManagementPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/allproperties/read": [
+"ManagementPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/basic/update": [
+"ManagementPlane",
+"Application and Workload Identity"
+],
+"microsoft.directory/serviceprincipals/disable": [
+"ManagementPlane",
+"Application and Workload Identity"
+],
+"microsoft.azure.devops/allentities/alltasks": [
+"ManagementPlane",
+"Azure DevOps"
+],
+"microsoft.flow/allentities/alltasks": [
+"ManagementPlane",
+"Business Apps Management"
+],
+"microsoft.powerapps/allentities/alltasks": [
+"ManagementPlane",
+"Business Apps Management"
+],
+"microsoft.powerapps.powerbi/allentities/alltasks": [
+"ManagementPlane",
+"Business Apps Management"
+],
+"microsoft.permissionsmanagement/allentities/allproperties/read": [
+"ManagementPlane",
+"Cloud Infrastructure Entitlement Management"
+],
+"microsoft.directory/crosstenantaccesspolicy/allowedcloudendpoints/update": [
+"ManagementPlane",
+"Cross Tenant Partner Management"
+],
+"microsoft.directory/crosstenantaccesspolicy/default/crosscloudmeetings/update": [
+"ManagementPlane",
+"Cross Tenant Partner Management"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/crosscloudmeetings/update": [
+"ManagementPlane",
+"Cross Tenant Partner Management"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/create": [
+"ManagementPlane",
+"Cross Tenant Partner Management"
+],
+"microsoft.dynamics365/allentities/alltasks": [
+"ManagementPlane",
+"Dynamics 365"
+],
+"microsoft.dynamics365.businesscentral/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Dynamics 365"
+],
+"microsoft.backup/exchangeprotectionpolicies/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/exchangerestoresessions/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/restorepoints/usermailboxes/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/usermailboxprotectionunits/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/usermailboxrestoreartifacts/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/onedriveforbusinessprotectionpolicies/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/onedriveforbusinessrestoresessions/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/restorepoints/sites/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/restorepoints/userdrives/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/sharepointprotectionpolicies/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/sharepointrestoresessions/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/siteprotectionunits/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/siterestoreartifacts/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/userdriveprotectionunits/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/userdriverestoreartifacts/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.backup/allentities/allproperties/read": [
+"ManagementPlane",
+"Microsoft 365 Backup"
+],
+"microsoft.commerce.billing/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Billing Management"
+],
+"microsoft.commerce.billing/allentities/allproperties/read": [
+"ManagementPlane",
+"Microsoft 365 Billing Management"
+],
+"microsoft.commerce.billing/purchases/standard/read": [
+"ManagementPlane",
+"Microsoft 365 Billing Management"
+],
+"microsoft.directory/subscribedskus/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Billing Management"
+],
+"microsoft.directory/groups.unified/assignedlabels/update": [
+"ManagementPlane",
+"Microsoft 365 Group Management"
+],
+"microsoft.directory/groups.unified/basic/update": [
+"ManagementPlane",
+"Microsoft 365 Group Management"
+],
+"microsoft.directory/groups.unified/create": [
+"ManagementPlane",
+"Microsoft 365 Group Management"
+],
+"microsoft.directory/groups.unified/delete": [
+"ManagementPlane",
+"Microsoft 365 Group Management"
+],
+"microsoft.directory/groups.unified/members/update": [
+"ManagementPlane",
+"Microsoft 365 Group Management"
+],
+"microsoft.directory/groups.unified/owners/update": [
+"ManagementPlane",
+"Microsoft 365 Group Management"
+],
+"microsoft.directory/groups.unified/restore": [
+"ManagementPlane",
+"Microsoft 365 Group Management"
+],
+"microsoft.graph.dataconnect/allentities/allproperties/read": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.graph.dataconnect/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.office365.copilot/allentities/allproperties/read": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.office365.knowledge/contentunderstanding/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.office365.knowledge/contentunderstanding/analytics/allproperties/read": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.office365.knowledge/knowledgenetwork/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.office365.knowledge/knowledgenetwork/topicvisibility/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.office365.knowledge/learningsources/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.office365.migrations/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.office365.network/locations/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.microsoft365.organizationaldata/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.microsoft365.organizationaldata/allentities/allproperties/read": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.office365.organizationalmessages/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.office365.organizationalmessages/allentities/allproperties/read": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.office365.organizationalmessages/allentities/allproperties/update": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.office365.usagereports/allentities/standard/read": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.office365.usercommunication/allentities/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Platform Operations"
+],
+"microsoft.office365.desktopanalytics/allentities/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Support Operations"
+],
+"microsoft.office365.messagecenter/messages/read": [
+"ManagementPlane",
+"Microsoft 365 Support Operations"
+],
+"microsoft.office365.network/performance/allproperties/read": [
+"ManagementPlane",
+"Microsoft 365 Support Operations"
+],
+"microsoft.office365.search/content/manage": [
+"ManagementPlane",
+"Microsoft 365 Support Operations"
+],
+"microsoft.office365.servicehealth/allentities/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Support Operations"
+],
+"microsoft.office365.supporttickets/allentities/alltasks": [
+"ManagementPlane",
+"Microsoft 365 Support Operations"
+],
+"microsoft.office365.usagereports/allentities/allproperties/read": [
+"ManagementPlane",
+"Microsoft 365 Support Operations"
+],
+"microsoft.office365.webportal/allentities/standard/read": [
+"ManagementPlane",
+"Microsoft 365 Support Operations"
+],
+"microsoft.office365.copilot/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft Copilot"
+],
+"microsoft.healthplatform/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft Dragon"
+],
+"microsoft.healthplatform/allentities/allproperties/read": [
+"ManagementPlane",
+"Microsoft Dragon"
+],
+"microsoft.directory/contacts/basic/update": [
+"ManagementPlane",
+"Microsoft Exchange Online"
+],
+"microsoft.directory/contacts/create": [
+"ManagementPlane",
+"Microsoft Exchange Online"
+],
+"microsoft.directory/contacts/delete": [
+"ManagementPlane",
+"Microsoft Exchange Online"
+],
+"microsoft.office365.exchange/allentities/basic/alltasks": [
+"ManagementPlane",
+"Microsoft Exchange Online"
+],
+"microsoft.office365.exchange/migration/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft Exchange Online"
+],
+"microsoft.office365.exchange/recipients/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft Exchange Online"
+],
+"microsoft.azure.informationprotection/allentities/alltasks": [
+"ManagementPlane",
+"Microsoft Information Protection"
+],
+"microsoft.peopleadmin/organization/allproperties/update": [
+"ManagementPlane",
+"Microsoft People"
+],
+"microsoft.places/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft Places"
+],
+"microsoft.azure.print/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Printer Management"
+],
+"microsoft.azure.print/connectors/allproperties/read": [
+"ManagementPlane",
+"Printer Management"
+],
+"microsoft.azure.print/printers/allproperties/read": [
+"ManagementPlane",
+"Printer Management"
+],
+"microsoft.azure.print/printers/basic/update": [
+"ManagementPlane",
+"Printer Management"
+],
+"microsoft.azure.print/printers/register": [
+"ManagementPlane",
+"Printer Management"
+],
+"microsoft.azure.print/printers/unregister": [
+"ManagementPlane",
+"Printer Management"
+],
+"microsoft.directory/auditlogs/allproperties/read": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.directory/auditlogs/standard/read": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.directory/customsecurityattributeauditlogs/allproperties/read": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.directory/identityprotection/allproperties/read": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.directory/provisioninglogs/allproperties/read": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.directory/signinreports/allproperties/read": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.networkaccess/trafficlogs/standard/read": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.office365.compliancemanager/allentities/alltasks": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.office365.lockbox/allentities/alltasks": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.office365.protectioncenter/allentities/allproperties/read": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.office365.protectioncenter/allentities/standard/read": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.office365.protectioncenter/attacksimulator/payload/allproperties/alltasks": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.office365.protectioncenter/attacksimulator/payload/allproperties/read": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.office365.protectioncenter/attacksimulator/reports/allproperties/read": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.office365.protectioncenter/attacksimulator/simulation/allproperties/alltasks": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.office365.protectioncenter/attacksimulator/simulation/allproperties/read": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.office365.protectioncenter/sensitivitylabels/allproperties/read": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.office365.securitycompliancecenter/allentities/read": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.windows.updatesdeployments/allentities/allproperties/read": [
+"ManagementPlane",
+"Security and Compliance"
+],
+"microsoft.office365.sharepoint/allentities/alltasks": [
+"ManagementPlane",
+"Microsoft SharePoint"
+],
+"microsoft.office365.sharepointadvancedmanagement/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft SharePoint"
+],
+"microsoft.office365.filestoragecontainers/allentities/allproperties/read": [
+"ManagementPlane",
+"Microsoft SharePoint"
+],
+"microsoft.office365.filestoragecontainers/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft SharePoint"
+],
+"microsoft.azure.servicehealth/allentities/alltasks": [
+"ManagementPlane",
+"Support and Service Health"
+],
+"microsoft.azure.supporttickets/allentities/alltasks": [
+"ManagementPlane",
+"Support and Service Health"
+],
+"microsoft.office365.messagecenter/securitymessages/read": [
+"ManagementPlane",
+"Support and Service Health"
+],
+"microsoft.hardware.support/shippingaddress/allproperties/alltasks": [
+"ManagementPlane",
+"User Hardware Management"
+],
+"microsoft.hardware.support/shippingaddress/allproperties/read": [
+"ManagementPlane",
+"User Hardware Management"
+],
+"microsoft.hardware.support/shippingstatus/allproperties/read": [
+"ManagementPlane",
+"User Hardware Management"
+],
+"microsoft.hardware.support/warrantyclaims/allproperties/alltasks": [
+"ManagementPlane",
+"User Hardware Management"
+],
+"microsoft.hardware.support/warrantyclaims/allproperties/read": [
+"ManagementPlane",
+"User Hardware Management"
+],
+"microsoft.hardware.support/warrantyclaims/createasowner": [
+"ManagementPlane",
+"User Hardware Management"
+],
+"microsoft.cloudpc/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"User Virtual Endpoint Management"
+],
+"microsoft.cloudpc/allentities/allproperties/read": [
+"ManagementPlane",
+"User Virtual Endpoint Management"
+],
+"microsoft.edge/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"User Virtual Endpoint Management"
+],
+"microsoft.office365.skypeforbusiness/allentities/alltasks": [
+"ManagementPlane",
+"Teams"
+],
+"microsoft.teams/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Teams"
+],
+"microsoft.teams/allentities/allproperties/read": [
+"ManagementPlane",
+"Teams"
+],
+"microsoft.directory/externaluserprofiles/basic/update": [
+"ManagementPlane",
+"Teams"
+],
+"microsoft.directory/externaluserprofiles/delete": [
+"ManagementPlane",
+"Teams"
+],
+"microsoft.teams/callquality/allproperties/read": [
+"ManagementPlane",
+"Teams"
+],
+"microsoft.teams/callquality/standard/read": [
+"ManagementPlane",
+"Teams"
+],
+"microsoft.teams/devices/standard/read": [
+"ManagementPlane",
+"Teams"
+],
+"microsoft.teams/meetings/allproperties/alltasks": [
+"ManagementPlane",
+"Teams"
+],
+"microsoft.teams/policies/externalaccesspolicy/alltasks": [
+"ManagementPlane",
+"Teams"
+],
+"microsoft.teams/voice/allproperties/alltasks": [
+"ManagementPlane",
+"Teams"
+],
+"microsoft.directory/pendingexternaluserprofiles/basic/update": [
+"ManagementPlane",
+"Teams"
+],
+"microsoft.directory/pendingexternaluserprofiles/create": [
+"ManagementPlane",
+"Teams"
+],
+"microsoft.directory/pendingexternaluserprofiles/delete": [
+"ManagementPlane",
+"Teams"
+],
+"microsoft.directory/attributesets/allproperties/read": [
+"ManagementPlane",
+"ABAC (Reader)"
+],
+"microsoft.directory/customsecurityattributedefinitions/allproperties/read": [
+"ManagementPlane",
+"ABAC (Reader)"
+],
+"microsoft.directory/devices/customsecurityattributes/read": [
+"ManagementPlane",
+"ABAC (Reader)"
+],
+"microsoft.directory/serviceprincipals/customsecurityattributes/read": [
+"ManagementPlane",
+"ABAC (Reader)"
+],
+"microsoft.directory/serviceprincipals/synchronization.customsecurityattributes/schema/read": [
+"ManagementPlane",
+"ABAC (Reader)"
+],
+"microsoft.directory/users/customsecurityattributes/read": [
+"ManagementPlane",
+"ABAC (Reader)"
+],
+"microsoft.agentregistry/allentities/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/accessreviews/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/accessreviews/definitions.applications/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/accessreviews/definitions.directoryroles/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/accessreviews/definitions.groups/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/accessreviews/definitions/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/adminconsentrequestpolicy/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/administrativeunits/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/appconsent/appconsentrequests/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/applicationpolicies/owners/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/applicationpolicies/policyappliedto/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/applications/applicationproxy/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/applications/synchronization/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/azuremanagedidentities/customsecurityattributes/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/bulkjobs/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/cloudappsecurity/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/conditionalaccesspolicies/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/conditionalaccesspolicies/owners/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/conditionalaccesspolicies/policyappliedto/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/conditionalaccesspolicies/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/connectorgroups/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/connectors/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/contacts/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/crosstenantaccesspolicy/default/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/identitysynchronization/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/templates/multitenantorganizationidentitysynchronization/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/crosstenantaccesspolicy/partners/templates/multitenantorganizationpartnerconfiguration/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/crosstenantaccesspolicy/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/customauthenticationextensions/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/devicelocalcredentials/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/devicemanagementpolicies/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/deviceregistrationpolicy/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/devices/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/directoryroles/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/domains/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/domains/federationconfiguration/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/entitlementmanagement/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/externaluserprofiles/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/groups/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/groups/hiddenmembers/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/groups/settings/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/groupsettings/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/groupsettings/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/groupsettingtemplates/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/groupsettingtemplates/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/lifecycleworkflows/workflows/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/loginorganizationbranding/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/multitenantorganization/joinrequest/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/multitenantorganization/tenants/organizationdetails/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/namedlocations/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/oauth2permissiongrants/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/onpremisessynchronization/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/organization/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/organization/strongauthentication/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/organization/trustedcasforpasswordlessauth/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/pendingexternaluserprofiles/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/permissiongrantpolicies/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/permissiongrantpolicies/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/policies/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/privilegedidentitymanagement/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/resourcepolicy/assignments/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/resourcepolicy/configuration/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/resourcepolicy/definitions/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/resourcepolicy/evaluateassignedpolicies": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/resourcepolicy/evaluatepolicy": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/roleassignments/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/roledefinitions/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/scopedrolememberships/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/serviceaction/getavailableextentionproperties": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/serviceprincipalcreationpolicies/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/serviceprincipals/synchronization/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/subscribedskus/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/usercredentialpolicies/owners/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/usercredentialpolicies/policyappliedto/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/usercredentialpolicies/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/users/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/users/authenticationmethods/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/users/authenticationmethods/standard/restrictedread": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/users/lifecycleinfo/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/verifiablecredentials/configuration/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/verifiablecredentials/configuration/contracts/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/verifiablecredentials/configuration/contracts/cards/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.edge/allentities/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.insights/allentities/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.insights/reports/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.networkaccess/allentities/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/agentidentities/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/agentidentityblueprintprincipals/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/agentidentityblueprints/allproperties/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/tenantgovernance/invitations/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/tenantgovernance/policytemplates/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/tenantgovernance/relatedtenants/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/tenantgovernance/relationships/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/tenantgovernance/requests/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.directory/tenantgovernance/settings/standard/read": [
+"ManagementPlane",
+"Tenant Configuration (Reader)"
+],
+"microsoft.virtualvisits/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Virtual Visits"
+],
+"microsoft.virtualvisits/allentities/allproperties/read": [
+"ManagementPlane",
+"Virtual Visits"
+],
+"microsoft.insights/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft Viva"
+],
+"microsoft.insights/programs/allproperties/update": [
+"ManagementPlane",
+"Microsoft Viva"
+],
+"microsoft.insights/queries/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft Viva"
+],
+"microsoft.viva.glint/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft Viva"
+],
+"microsoft.viva.glint/allentities/allproperties/read": [
+"ManagementPlane",
+"Microsoft Viva"
+],
+"microsoft.viva.goals/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft Viva"
+],
+"microsoft.viva.goals/allentities/allproperties/read": [
+"ManagementPlane",
+"Microsoft Viva"
+],
+"microsoft.viva.pulse/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Microsoft Viva"
+],
+"microsoft.viva.pulse/allentities/allproperties/read": [
+"ManagementPlane",
+"Microsoft Viva"
+],
+"microsoft.office365.yammer/allentities/allproperties/alltasks": [
+"ManagementPlane",
+"Yammer"
+],
+"microsoft.office365.yammer/allentities/allproperties/read": [
+"ManagementPlane",
+"Yammer"
+],
+"microsoft.directory/administrativeunits/members/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/administrativeunits/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/agentidentities/createasowner": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/agentidentities/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/agentidentityblueprintprincipals/createasowner": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/agentidentityblueprintprincipals/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/agentidentityblueprints/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/applicationpolicies/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/applications/owners/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/applications/policies/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/applications/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/authorizationpolicy/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/contacts/memberof/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/contacts/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/contracts/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/devices/memberof/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/devices/registeredowners/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/devices/registeredusers/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/devices/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/directoryroles/eligiblemembers/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/directoryroles/members/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/directoryroles/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/directoryroletemplates/allproperties/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/domains/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/groups/approleassignments/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/groups/memberof/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/groups/members/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/groups/owners/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/groups/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/multitenantorganization/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/multitenantorganization/tenants/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/oauth2permissiongrants/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/organization/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/policies/owners/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/policies/policyappliedto/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/policies/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/roleassignments/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/roledefinitions/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/serviceprincipals/approleassignedto/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/serviceprincipals/approleassignments/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/serviceprincipals/authentication/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/serviceprincipals/memberof/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/serviceprincipals/oauth2permissiongrants/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/serviceprincipals/ownedobjects/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/serviceprincipals/owners/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/serviceprincipals/policies/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/serviceprincipals/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/subscribedskus/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/tenantmanagement/tenants/create": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/activateserviceplan": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/approleassignments/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/deviceforresourceaccount/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/directreports/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/invitedby/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/licensedetails/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/manager/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/memberof/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/oauth2permissiongrants/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/owneddevices/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/ownedobjects/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/photo/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/registereddevices/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/scopedrolememberof/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/sponsorof/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/sponsors/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/users/standard/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.people/users/photo/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.people/users/photo/update": [
+"UserAccess",
+"Default member"
+],
+"microsoft.peopleadmin/organization/allproperties/read": [
+"UserAccess",
+"Default member"
+],
+"microsoft.directory/applicationpolicies/createasowner": [
+"UserAccess",
+"Extended member"
+],
+"microsoft.directory/applications/createasowner": [
+"UserAccess",
+"Extended member"
+],
+"microsoft.directory/groups.security/createasowner": [
+"UserAccess",
+"Extended member"
+],
+"microsoft.directory/groups.unified/createasowner": [
+"UserAccess",
+"Extended member"
+],
+"microsoft.directory/groups/createasowner": [
+"UserAccess",
+"Extended member"
+],
+"microsoft.directory/serviceprincipals/createasowner": [
+"UserAccess",
+"Extended member"
+],
+"microsoft.directory/users/inviteguest": [
+"UserAccess",
+"External Identities"
+],
+"microsoft.directory/applications/owners/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/applications/policies/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/applications/standard/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/groups/approleassignments/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/groups/memberof/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/groups/members/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/groups/owners/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/groups/settings/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/groups/standard/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/organization/basicprofile/read": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/serviceprincipals/approleassignedto/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/serviceprincipals/approleassignments/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/serviceprincipals/memberof/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/serviceprincipals/oauth2permissiongrants/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/serviceprincipals/ownedobjects/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/serviceprincipals/owners/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/serviceprincipals/policies/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/serviceprincipals/standard/limitedread": [
+"UserAccess",
+"Guest user"
+],
+"microsoft.directory/users/guestbasicprofile/limitedread": [
+"UserAccess",
+"Guest user"
+]
+}
+}

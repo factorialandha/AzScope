@@ -1,0 +1,230 @@
+<Window x:Class="AzScope.App.Views.ScanWindow" Icon="/AzScope;component/app.ico"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Scan" MinWidth="560" Width="760" Height="780" MinHeight="540" ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Style="{StaticResource {x:Type Window}}">
+  <Grid Margin="24">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel>
+      <DockPanel>
+        <!-- Two ways to get a snapshot: sign in here now, or save a script to run elsewhere and import its zip. -->
+        <Border x:Name="ModeSwitch" DockPanel.Dock="Right" Style="{StaticResource SectionSwitchTrack}" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" KeyboardNavigation.DirectionalNavigation="Cycle" AutomationProperties.Name="How to scan">
+            <RadioButton x:Name="ModeNow" Content="Scan now" GroupName="ScanMode" Style="{StaticResource SectionSwitch}" IsChecked="True" Checked="Mode_Changed"
+                         ToolTip="Sign in from this PC and read Azure now"/>
+            <RadioButton x:Name="ModeOffline" Content="Collect offline" GroupName="ScanMode" Style="{StaticResource SectionSwitch}" Checked="Mode_Changed"
+                         ToolTip="Save a read-only Azure CLI script, run it where you can sign in, and import the zip it writes"/>
+          </StackPanel>
+        </Border>
+        <TextBlock x:Name="Heading" Text="New scan · 1 of 2" Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+      </DockPanel>
+      <TextBlock x:Name="ModeText" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,16"
+                 Text="Signs in as you, with your own delegated access. Read-only: nothing is written to Azure, and VPN shared keys are never read."/>
+    </StackPanel>
+
+    <ScrollViewer x:Name="Setup" Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel>
+        <StackPanel x:Name="NowPanel">
+          <!-- One dialog for all three reads. Each ticked one runs in turn with the same sign-in. -->
+          <TextBlock Text="What to read" FontWeight="SemiBold" Margin="0,0,0,6"/>
+          <UniformGrid Columns="3">
+            <CheckBox x:Name="NetworkCheck" Checked="What_Changed" Unchecked="What_Changed" Margin="0,0,12,0" VerticalAlignment="Top">
+              <StackPanel>
+                <TextBlock Text="Network" FontWeight="Medium"/>
+                <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Text="VNets, routes, NSGs, firewalls and gateways."/>
+              </StackPanel>
+            </CheckBox>
+            <CheckBox x:Name="AccessCheck" Checked="What_Changed" Unchecked="What_Changed" Margin="0,0,12,0" VerticalAlignment="Top">
+              <StackPanel>
+                <TextBlock Text="Resource access" FontWeight="Medium"/>
+                <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Text="Azure role assignments, including PIM-eligible ones."/>
+              </StackPanel>
+            </CheckBox>
+            <CheckBox x:Name="EntraCheck" Checked="What_Changed" Unchecked="What_Changed" VerticalAlignment="Top">
+              <StackPanel>
+                <TextBlock Text="Entra" FontWeight="Medium"/>
+                <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Text="Roles, PIM, Conditional Access and sign-in methods. No subscription needed."/>
+              </StackPanel>
+            </CheckBox>
+          </UniformGrid>
+
+          <Grid Margin="0,18,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock Text="Sign in with" FontWeight="SemiBold" Margin="0,0,0,6"/>
+              <ComboBox x:Name="AuthCombo" AutomationProperties.Name="Sign in with" DisplayMemberPath="Label" SelectedValuePath="Mode"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Text="Tenant (optional)" FontWeight="SemiBold" Margin="0,0,0,6"/>
+              <TextBox x:Name="TenantBox" Tag="Home tenant, or a domain or tenant ID" AutomationProperties.Name="Tenant ID or domain, optional"
+                       ToolTip="Leave blank to use your home tenant"/>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+
+        <StackPanel x:Name="SubscriptionSection">
+        <TextBlock Text="Subscriptions" FontWeight="SemiBold" Margin="0,18,0,6"/>
+        <WrapPanel>
+          <RadioButton x:Name="SingleRadio" GroupName="Scope" Content="One subscription" Checked="Scope_Changed" Margin="0,0,20,4"
+                       ToolTip="Reads one subscription by ID, without listing the tenant's subscriptions"/>
+          <RadioButton x:Name="AllRadio" GroupName="Scope" Content="Every subscription I can see" Checked="Scope_Changed" Margin="0,0,20,4"/>
+          <RadioButton x:Name="ChooseRadio" GroupName="Scope" Content="Choose" Checked="Scope_Changed" Margin="0,0,0,4"
+                       AutomationProperties.Name="Choose from the subscriptions I can see"/>
+        </WrapPanel>
+        <TextBox x:Name="SubscriptionBox" Tag="00000000-0000-0000-0000-000000000000" FontFamily="{DynamicResource Font.Mono}" Margin="0,6,0,0" AutomationProperties.Name="Subscription ID"/>
+        <TextBlock x:Name="SubscriptionHint" Style="{StaticResource MutedText}" Margin="0,4,0,0" TextWrapping="Wrap"
+                   Text="Subscription ID (a GUID). Run az account show to find it."/>
+
+        <StackPanel x:Name="ChoosePanel" Margin="0,6,0,0">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBox x:Name="SearchBox" Tag="Search by name or ID" AutomationProperties.Name="Search subscriptions" TextChanged="Search_Changed"/>
+            <Button Grid.Column="1" x:Name="LoadButton" Content="Load list" Margin="8,0,0,0" Click="Load_Click"/>
+          </Grid>
+          <TextBlock x:Name="ListHint" Style="{StaticResource MutedText}" Margin="0,4,0,6" TextWrapping="Wrap"
+                     Text="Load the list and choose at least one subscription."/>
+          <Border Style="{StaticResource PanelBorder}" Height="190" Padding="0">
+            <ListBox x:Name="SubList" BorderThickness="0" Background="Transparent" AutomationProperties.Name="Subscriptions"
+                     KeyboardNavigation.TabNavigation="Continue">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <CheckBox IsChecked="{Binding Selected, Mode=TwoWay}" AutomationProperties.Name="{Binding Name}">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}"/>
+                      <TextBlock Text="{Binding Detail}" Style="{StaticResource Mono}" Foreground="{DynamicResource Text2}"/>
+                    </StackPanel>
+                  </CheckBox>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Border>
+        </StackPanel>
+
+        </StackPanel>
+
+
+        <StackPanel x:Name="NetworkOptions">
+        <TextBlock Text="Network options" FontWeight="SemiBold" Margin="0,18,0,6"/>
+        <CheckBox x:Name="EffectiveCheck" Content="Read effective routes and BGP-learned routes (needs the custom role)"/>
+        <CheckBox x:Name="FollowCheck" Margin="0,8,0,0" Content="Read referenced resources outside the scope by ID"/>
+        </StackPanel>
+
+        <!-- Collect offline: three steps. The script carries the scope and options above as its defaults. -->
+        <StackPanel x:Name="OfflinePanel" Visibility="Collapsed" Margin="0,18,0,0">
+          <Border Style="{StaticResource PanelBorder}" Padding="16" Margin="0,0,0,10">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,6">
+                <Border DockPanel.Dock="Left" Width="22" Height="22" CornerRadius="11" Background="{DynamicResource Selection}" Margin="0,0,10,0" VerticalAlignment="Top">
+                  <TextBlock Text="1" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Ring}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="Save the collection script" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              </DockPanel>
+              <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Text2}" Margin="32,0,0,0"
+                         Text="It covers the subscriptions and options above, and runs only read-only Azure CLI commands."/>
+              <Button x:Name="ScriptButton" Content="Save collection _script…" HorizontalAlignment="Left" Margin="32,10,0,0" Click="SaveScript_Click"/>
+              <TextBlock x:Name="ScriptSaved" TextWrapping="Wrap" Margin="32,8,0,0" Foreground="{DynamicResource Ok}" Visibility="Collapsed"
+                         AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource PanelBorder}" Padding="16" Margin="0,0,0,10">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,6">
+                <Border DockPanel.Dock="Left" Width="22" Height="22" CornerRadius="11" Background="{DynamicResource Selection}" Margin="0,0,10,0" VerticalAlignment="Top">
+                  <TextBlock Text="2" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Ring}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="Run it where you can sign in" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              </DockPanel>
+              <StackPanel Margin="32,0,0,0">
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Text2}"
+                           Text="Run it with PowerShell 7 on any PC where az login works. AzScope doesn't need to be installed there: the same script, collect-network.ps1, is signed and attached to every GitHub Release. Any default can be changed when you run it:"/>
+                  <Grid Margin="0,8,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                  <TextBlock Grid.Row="0" Text="-Subscription &lt;id&gt;" FontFamily="{DynamicResource Font.Mono}" Margin="0,2,16,0"/>
+                  <TextBlock Grid.Row="0" Grid.Column="1" Text="One subscription only." TextWrapping="Wrap" Foreground="{DynamicResource Text2}" Margin="0,2,0,0"/>
+                  <TextBlock Grid.Row="1" Text="-Subscriptions &lt;id&gt;,&lt;id&gt;" FontFamily="{DynamicResource Font.Mono}" Margin="0,2,16,0"/>
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="Several subscriptions. With neither, every subscription the Azure CLI can see." TextWrapping="Wrap" Foreground="{DynamicResource Text2}" Margin="0,2,0,0"/>
+                  <TextBlock Grid.Row="2" Text="-EffectiveState" FontFamily="{DynamicResource Font.Mono}" Margin="0,2,16,0"/>
+                  <TextBlock Grid.Row="2" Grid.Column="1" Text="Also read effective routes and NSG rules." TextWrapping="Wrap" Foreground="{DynamicResource Text2}" Margin="0,2,0,0"/>
+                  <TextBlock Grid.Row="3" Text="-FollowReferences" FontFamily="{DynamicResource Font.Mono}" Margin="0,2,16,0"/>
+                  <TextBlock Grid.Row="3" Grid.Column="1" Text="Also read resources outside the scope that it points at." TextWrapping="Wrap" Foreground="{DynamicResource Text2}" Margin="0,2,0,0"/>
+                  <TextBlock Grid.Row="4" Text="-OutDir &lt;folder&gt;" FontFamily="{DynamicResource Font.Mono}" Margin="0,2,16,0"/>
+                  <TextBlock Grid.Row="4" Grid.Column="1" Text="Where to write the collection and its zip." TextWrapping="Wrap" Foreground="{DynamicResource Text2}" Margin="0,2,0,0"/>
+                </Grid>
+                  <TextBlock Text="pwsh ./collect-network.ps1 -Subscription 00000000-0000-0000-0000-000000000000 -EffectiveState" FontFamily="{DynamicResource Font.Mono}"
+                           TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{DynamicResource Text2}"/>
+                <TextBlock Text="What an offline collection can't capture" FontWeight="Medium" Margin="0,12,0,0"/>
+              <ItemsControl x:Name="LimitsList" Margin="0,8,0,0" Focusable="False" AutomationProperties.Name="What an offline collection can't capture">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <BulletDecorator Margin="0,2,0,0">
+                    <BulletDecorator.Bullet><Ellipse Width="4" Height="4" Fill="{DynamicResource Text2}" Margin="2,0,8,0"/></BulletDecorator.Bullet>
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource Text2}" FontSize="12.5"/>
+                  </BulletDecorator>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource PanelBorder}" Padding="16">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,6">
+                <Border DockPanel.Dock="Left" Width="22" Height="22" CornerRadius="11" Background="{DynamicResource Selection}" Margin="0,0,10,0" VerticalAlignment="Top">
+                  <TextBlock Text="3" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Ring}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="Import the zip it writes" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              </DockPanel>
+              <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Text2}" Margin="32,0,0,0"
+                         Text="Nothing connects to Azure when you import. The zip opens as a snapshot, the same as a live scan."/>
+              <Button Content="_Import offline collection…" HorizontalAlignment="Left" Margin="32,10,0,0" Click="Import_Click"/>
+              <TextBlock TextWrapping="Wrap" Style="{StaticResource MutedText}" Margin="32,10,0,0"
+                         Text="For resource access, save collect-access.ps1 from the Resource access page instead."/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <Border x:Name="DeviceCodePanel" Style="{StaticResource PanelBorder}" Margin="0,18,0,0" Visibility="Collapsed">
+          <StackPanel>
+            <TextBlock Text="Finish signing in" FontWeight="SemiBold"/>
+            <TextBlock x:Name="DeviceCodeText" TextWrapping="Wrap" Margin="0,6,0,0"/>
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+              <TextBox x:Name="DeviceCodeBox" IsReadOnly="True" MinWidth="160" FontFamily="{DynamicResource Font.Mono}" AutomationProperties.Name="Device code"/>
+              <Button Content="Copy code" Margin="8,0,0,0" Click="CopyCode_Click"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <StackPanel x:Name="LinksPanel">
+          <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,18,0,0">
+            <Run Text="Need resource access for a whole management group, or Entra for several tenants?"/>
+            <Hyperlink Click="MgScan_Click">Resource access by management group</Hyperlink><Run Text=" · "/>
+            <Hyperlink Click="TenantsScan_Click">Entra for several tenants</Hyperlink>
+          </TextBlock>
+
+        </StackPanel>
+
+        <TextBlock x:Name="ErrorText" AutomationProperties.LiveSetting="Assertive" Foreground="{DynamicResource Bad}" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed"/>
+      </StackPanel>
+    </ScrollViewer>
+
+    <ScrollViewer x:Name="Review" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <TextBlock Text="Scan scope" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+        <Border Style="{StaticResource PanelBorder}" Padding="16">
+          <TextBlock x:Name="Summary" TextWrapping="Wrap" LineHeight="22" AutomationProperties.LiveSetting="Polite"/>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+      <Button x:Name="CancelButton" Content="Cancel" IsCancel="True" Click="Cancel_Click"/>
+      <Button x:Name="BackButton" Content="_Back" Margin="8,0,0,0" Visibility="Collapsed" Click="Back_Click"/>
+      <Button x:Name="StartButton" Content="Review scope" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" IsDefault="True" Click="Start_Click"/>
+    </StackPanel>
+  </Grid>
+</Window>

@@ -1,0 +1,23 @@
+bin/
+obj/
+dist/
+reports/
+*.user
+.vs/
+*.suo
+TestResults/
+out/
+
+# Tenant data: never commit scans, offline collections or exports from a real tenant.
+*.identity.json
+*.zip
+*.vsdx
+*.drawio
+/snapshots/
+/samples-local/
+
+# Local secrets and signing material
+.env
+*.pfx
+*.p12
+*.snk

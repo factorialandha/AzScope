@@ -1,0 +1,37 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- UpgradeCode never changes, so a newer MSI replaces an older install in place. -->
+  <Package Name="AzScope" Manufacturer="AzScope" Version="$(var.Version)"
+           UpgradeCode="6B1E2C4A-8F3D-4E5B-9A7C-2D1F0E3B4A51" Scope="perMachine" Compressed="yes">
+    <SummaryInformation Description="AzScope: read-only Azure network flow analyser" />
+    <!-- Preview and beta builds share their version number with each other and with the release, so a build of the same
+         version must also replace the one installed (the app's update check offers them as newer). -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of AzScope is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon.exe" SourceFile="..\src\AzScope.App\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.exe" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/factorialandha/AzScope" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="AzScope" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="AzScope" Level="1">
+      <Component Directory="INSTALLFOLDER" Guid="3C7A1F52-0B9E-4D61-8E2A-5F4C3B2A1D07">
+        <File Id="AppExe" Source="$(var.PayloadDir)\AzScope.exe" KeyPath="yes">
+          <Shortcut Name="AzScope" Description="Azure network flow analyser" Directory="ProgramMenuFolder"
+                    WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="AppIcon.exe" />
+        </File>
+      </Component>
+      <!-- WPF's native DLLs sit next to the exe, so nothing is unpacked to %TEMP% when the app starts. -->
+      <Files Include="$(var.PayloadDir)\*.dll" Directory="INSTALLFOLDER" />
+      <Component Directory="INSTALLFOLDER" Guid="9E2D4B61-7A3C-4F85-B1D0-6C5E4A3F2B18">
+        <File Id="CliExe" Source="$(var.PayloadDir)\azscope.exe" KeyPath="yes" />
+        <!-- Puts azscope on PATH for every user; removed again on uninstall. -->
+        <Environment Id="PathEntry" Name="PATH" Value="[INSTALLFOLDER]" Part="last" Action="set" System="yes" Permanent="no" />
+      </Component>
+    </Feature>
+  </Package>
+</Wix>

@@ -1,0 +1,226 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/factorialandha/github-ci/main/schemas/pipeline.schema.json
+when: { branch: [main, beta, preview], paths-ignore: ["**/*.md", docs/**] }
+
+jobs:
+  test:
+    runs-on: linux
+    timeout: 20m
+    steps:
+      - uses: setup-dotnet
+        with: { dotnet-version: 10.0.x, cache: true }
+      # PowerShell 7.6, so the offline-collection tests run the generated script against a fake az CLI, and the
+      # standalone network report loads AzScope.Core (.NET 10) as it needs to on users' machines.
+      - run: |
+          dotnet tool install --tool-path "$PWD/.tools/pwsh" PowerShell --version 7.6.10
+          echo "$PWD/.tools/pwsh" >> "$GITHUB_PATH"
+      - run: dotnet test tests/AzScope.Core.Tests -c Release --logger trx --results-directory reports
+      - uses: test-results
+        with: { files: "reports/**/*.trx" }
+
+  # Publishes self-contained AzScope.exe and azscope.exe, and builds the MSI unsigned so
+  # preview proves the installer still builds.
+  build:
+    needs: [test]
+    runs-on: windows
+    timeout: 30m
+    steps:
+      - uses: setup-dotnet
+        with: { dotnet-version: 10.0.x, cache: true }
+      # The installed app is single-file but keeps WPF's native DLLs beside the exe, so nothing is unpacked to
+      # %TEMP%\.net at start-up. Only the portable build (package job) folds them into the exe.
+      - run: dotnet publish src/AzScope.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -p:DebugType=none -o dist/payload
+      - run: dotnet publish src/AzScope.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:DebugType=none -o dist/payload
+      - run: dotnet build installer -c Release -o dist/msi
+      # MSI smoke test without installing anything: CI must never install onto the worker, which is a person's own
+      # PC. The MSI is opened read-only as a database with WiX's DTF library (no Windows Installer service, which a
+      # job's standard user can't reach, and no admin rights). Its File table must list both exes with the size and
+      # version of the published ones, and every cabinet it names must be embedded. Install, upgrade and uninstall
+      # stay a manual check before releases (P0-5).
+      - name: MSI contents smoke test
+        run: |
+          $msi = Get-ChildItem dist/msi -Filter *.msi | Select-Object -First 1
+          if (-not $msi) { throw "No MSI was built." }
+          $nuget = ((dotnet nuget locals global-packages --list) -replace '^global-packages:\s*', '').Trim()
+          $dtf = Get-ChildItem (Join-Path $nuget 'wixtoolset.sdk') -Recurse -Filter WixToolset.Dtf.WindowsInstaller.dll |
+            Where-Object { $_.FullName -match '[\\/]net6\.0[\\/]' } | Select-Object -First 1
+          if (-not $dtf) { throw "WixToolset.Dtf.WindowsInstaller.dll was not found under $nuget." }
+          Add-Type -Path $dtf.FullName
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          $db = [WixToolset.Dtf.WindowsInstaller.Database]::new($msi.FullName, [WixToolset.Dtf.WindowsInstaller.DatabaseOpenMode]::ReadOnly)
+          try {
+            $files = @{}
+            $view = $db.OpenView('SELECT `FileName`, `FileSize`, `Version` FROM `File`'); $view.Execute()
+            while ($rec = $view.Fetch()) { $files[($rec.GetString(1) -split '\|')[-1]] = @{ Size = $rec.GetInteger(2); Version = $rec.GetString(3) }; $rec.Close() }
+            $view.Close()
+            Write-Host "Files in the MSI: $($files.Keys -join ', ')"
+            foreach ($exe in 'AzScope.exe', 'azscope.exe') {
+              if (-not $files.ContainsKey($exe)) { throw "$exe is missing from the MSI." }
+              if (-not $files[$exe].Version.StartsWith($version)) { throw "$exe in the MSI has version $($files[$exe].Version), expected $version." }
+            }
+            # Every published file (the two exes and WPF's native DLLs) must be in the MSI at the published size.
+            $published = @(Get-ChildItem dist/payload -File)
+            if (-not ($published.Name -like '*.dll')) { throw "No native DLLs next to AzScope.exe: the app would unpack them to %TEMP% at start-up." }
+            foreach ($f in $published) {
+              if (-not $files.ContainsKey($f.Name)) { throw "$($f.Name) is missing from the MSI." }
+              if ($files[$f.Name].Size -ne $f.Length) { throw "$($f.Name) in the MSI ($($files[$f.Name].Size) bytes) differs from the published one ($($f.Length) bytes)." }
+              Write-Host "$($f.Name) OK: $($f.Length) bytes $($files[$f.Name].Version)"
+            }
+            if ($files.Count -ne $published.Count) { throw "The MSI holds $($files.Count) files but $($published.Count) were published." }
+            $view = $db.OpenView('SELECT `Cabinet` FROM `Media`'); $view.Execute()
+            $cabs = @(); while ($rec = $view.Fetch()) { $cabs += $rec.GetString(1); $rec.Close() }
+            $view.Close()
+            foreach ($cab in $cabs) {
+              if (-not $cab.StartsWith('#')) { throw "Cabinet $cab isn't embedded in the MSI." }
+              $view = $db.OpenView("SELECT ``Name`` FROM ``_Streams`` WHERE ``Name`` = '$($cab.Substring(1))'"); $view.Execute()
+              $rec = $view.Fetch(); if (-not $rec) { throw "Cabinet $cab is named in the Media table but isn't in the MSI." }
+              $rec.Close(); $view.Close()
+            }
+            Write-Host "Cabinets embedded: $($cabs -join ', ')"
+          } finally { $db.Close() }
+          # The CLI that went into the MSI must start.
+          & dist/payload/azscope.exe --help | Select-Object -First 3
+          if ($LASTEXITCODE -ne 0) { throw "azscope --help exited with $LASTEXITCODE." }
+    # Only the payload (two exes and a few MB of native DLLs): package rebuilds the MSI, and uploading the
+    # MSI as well lost the worker mid-upload.
+    outputs: [dist/payload/*.exe, dist/payload/*.dll]
+    reusable: true
+
+  # main, beta and preview: sign the executables, wrap them in the MSI, sign the MSI, and add a portable zip.
+  # Changes flow preview -> beta -> main. Preview and beta builds go out as GitHub pre-releases; main is the release.
+  package:
+    needs: [build]
+    inputs: [build]
+    runs-on: windows
+    # Signing and publishing never run on a push: only a run started by hand (Run pipeline in Outpost) packages, signs
+    # and publishes. Pushes and merges get the test and build checks alone.
+    when: { branch: [main, beta, preview], event: manual }
+    timeout: 30m
+    steps:
+      - uses: setup-dotnet
+        with: { dotnet-version: 10.0.x, cache: true }
+      # Stamps the app with its channel and build (informational version <version>-<branch>.<run> on preview and beta,
+      # matching the pre-release tag) so its update check knows what it is. Done here and not in build, because build
+      # is reused as changes move preview -> beta -> main, and main's exe must say it is the stable release.
+      # The run number is written to this job's outputs too, and the prerelease tag uses that same value, so the
+      # build number inside the exe always equals the one in its tag.
+      - run: |
+          $run = "${{ github.run_number }}"
+          if ($run -notmatch '^\d+$') { throw "No run number for the build stamp: '$run'." }
+          "run=$run" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
+          dotnet publish src/AzScope.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -p:DebugType=none -p:AzScopeBranch=$env:OUTPOST_BRANCH -p:AzScopeRun=$run -o dist/payload
+          Write-Host "AzScope.exe build: $((Get-Item dist/payload/AzScope.exe).VersionInfo.ProductVersion)"
+      - uses: sign
+        with:
+          files: |
+            dist/payload/AzScope.exe
+            dist/payload/azscope.exe
+      # The WiX SDK hard-links the MSI into an -o folder, and the Outpost worker refuses to read a file with more
+      # than one name (its service stopped mid-upload and the job showed as lost). So the MSI is built into its own
+      # folder and copied into dist/release, which then holds only real files.
+      - run: |
+          dotnet build installer -c Release -o dist/msi
+          New-Item -ItemType Directory -Force dist/release | Out-Null
+          Copy-Item dist/msi/*.msi dist/release/
+      - uses: sign
+        with: { files: "dist/release/*.msi" }
+      # Portable build: one exe with WPF's native DLLs folded in (unpacked to %TEMP%\.net on first start).
+      - run: dotnet publish src/AzScope.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:AzScopeBranch=$env:OUTPOST_BRANCH -p:AzScopeRun=${{ github.run_number }} -o dist/portable
+      - uses: sign
+        with: { files: dist/portable/AzScope.exe }
+      - run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          Compress-Archive -Path dist/portable/AzScope.exe, dist/payload/azscope.exe -DestinationPath "dist/release/AzScope-$version-x64-portable.zip"
+          Get-ChildItem dist/release -Exclude *.msi, *.zip | Remove-Item -Recurse -Force
+      # The offline collection scripts, one per module, published on their own so they run without AzScope
+      # installed (every collected thing must also be collectable by a script run by hand, then imported).
+      - run: |
+          dist/payload/azscope.exe collect-script --out dist/release/collect-network.ps1
+          if ($LASTEXITCODE -ne 0) { throw "collect-network.ps1 wasn't written." }
+          dist/payload/azscope.exe collect-script --module access --out dist/release/collect-access.ps1
+          if ($LASTEXITCODE -ne 0) { throw "collect-access.ps1 wasn't written." }
+      # The standalone network report: New-NetworkReport.ps1 collects with collect-network.ps1 and
+      # renders the app's HTML report with AzScope.Core.dll from lib\, in PowerShell 7.6, with nothing installed.
+      - run: |
+          dotnet publish src/AzScope.Core -c Release -p:DebugType=none -o dist/network-report/lib
+          if ($LASTEXITCODE -ne 0) { throw "AzScope.Core wasn't published for the network report." }
+          Copy-Item scripts/network-report/*.ps1 dist/network-report/
+      # The engine is loaded with Add-Type, so it must be signed for AppLocker and WDAC policies that allow signed code.
+      - uses: sign
+        with: { files: dist/network-report/lib/AzScope.Core.dll }
+      # Signed so PowerShell's RemoteSigned policy runs them once downloaded. An unsigned script still beats no release.
+      - uses: sign
+        continue-on-error: true
+        with:
+          files: |
+            dist/release/collect-network.ps1
+            dist/release/collect-access.ps1
+            dist/network-report/New-NetworkReport.ps1
+            dist/network-report/Render-NetworkReport.ps1
+      - run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          Copy-Item dist/release/collect-network.ps1 dist/network-report/
+          Compress-Archive -Path dist/network-report/* -DestinationPath "dist/release/AzScope-$version-network-report.zip"
+      - run: |
+          # Every release file must have exactly one name, or the worker can't upload it.
+          foreach ($f in Get-ChildItem dist/release -File) {
+            $names = @(fsutil hardlink list $f.FullName 2>&1)
+            if ($LASTEXITCODE -ne 0) { Write-Warning "Couldn't count the names of $($f.Name): $names"; continue }
+            if ($names.Count -ne 1) { throw "$($f.Name) has $($names.Count) names (a hard link); the worker can't upload it." }
+            Write-Host "$($f.Name): $([Math]::Round($f.Length / 1MB, 1)) MB, one name"
+          }
+    outputs: [dist/release/**]
+
+  release:
+    needs: [package]
+    runs-on: controller
+    when: { branch: main, event: manual }
+    uses: github-release
+    with:
+      tag: "v${version}"
+      title: "AzScope ${version}"
+      assets: [package]
+
+  # Every preview and beta build is a GitHub pre-release of the next version, such as v0.2.0-preview.57 or
+  # v0.2.0-beta.61 (the Outpost run number). A pre-release is never marked as the latest release, so main's releases
+  # stay the stable "latest".
+  prerelease:
+    needs: [package]
+    runs-on: controller
+    when: { branch: [preview, beta], event: manual }
+    uses: github-release
+    with:
+      # needs.package.run is the run number stamped into AzScope.exe, so the app can tell this build from newer ones.
+      tag: "v${version}-${branch}.${needs.package.run}"
+      title: "AzScope ${version} ${branch} ${needs.package.run}"
+      prerelease: true
+      assets: [package]
+
+  # Keeps the 5 newest pre-releases of this branch (preview or beta) and deletes older ones with their tags. It touches
+  # only pre-releases whose tag ends in -<branch>.<n>; main's releases are never deleted.
+  prune-prereleases:
+    needs: [prerelease]
+    runs-on: linux
+    when: { branch: [preview, beta], event: manual }
+    timeout: 10m
+    permissions: { contents: write }
+    env: { CHANNEL: "${{ github.ref_name }}" }
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const keep = 5;
+            const channel = process.env.CHANNEL;
+            if (!/^(preview|beta)$/.test(channel)) { core.info('Not a pre-release branch: ' + channel); return; }
+            const { owner, repo } = context.repo;
+            const all = await github.paginate(github.rest.repos.listReleases, { owner, repo, per_page: 100 });
+            const pattern = new RegExp('^v\\d+\\.\\d+\\.\\d+-' + channel + '\\.\\d+$');
+            const old = all
+              .filter(r => r.prerelease && pattern.test(r.tag_name))
+              .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            for (const r of old.slice(keep)) {
+              core.info('Deleting old pre-release ' + r.tag_name);
+              await github.rest.repos.deleteRelease({ owner, repo, release_id: r.id });
+              try { await github.rest.git.deleteRef({ owner, repo, ref: 'tags/' + r.tag_name }); }
+              catch (e) { core.warning('Tag ' + r.tag_name + ' was not deleted: ' + e.message); }
+            }
+            core.info(Math.min(old.length, keep) + ' ' + channel + ' pre-release(s) kept.');

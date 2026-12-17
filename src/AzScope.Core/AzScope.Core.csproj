@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AzScope.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\Icons\*.png" LogicalName="icons/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\network-effective-state-reader.json" LogicalName="roles/network-effective-state-reader.json" />
+    <EmbeddedResource Include="Offline\collect.ps1" LogicalName="offline/collect.ps1" />
+    <EmbeddedResource Include="Access\collect-access.ps1" LogicalName="offline/collect-access.ps1" />
+    <EmbeddedResource Include="Access\eam-classification.json" LogicalName="access/eam-classification.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AzScope.Core.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+  </ItemGroup>
+</Project>

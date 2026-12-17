@@ -1,0 +1,2109 @@
+<Window x:Class="AzScope.App.Views.MainWindow" Icon="/AzScope;component/app.ico" x:Name="Root"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+        xmlns:v="clr-namespace:AzScope.App.Views"
+        xmlns:vm="clr-namespace:AzScope.App.ViewModels"
+        Title="{DynamicResource ProductName}" Width="1440" Height="920" MinWidth="980" MinHeight="620"
+        WindowStartupLocation="CenterScreen" Style="{StaticResource {x:Type Window}}">
+  <Window.Resources>
+    <v:BoolToVisibility x:Key="Visible"/>
+    <v:BoolToVisibility x:Key="Hidden" Invert="True"/>
+    <v:NonEmptyToVisibility x:Key="IfAny"/>
+    <v:PercentConverter x:Key="Percent"/>
+
+    <DataTemplate x:Key="StepTemplate">
+      <Grid Margin="0,0,0,10">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Ellipse Width="10" Height="10" StrokeThickness="2" VerticalAlignment="Top" Margin="0,4,0,0" HorizontalAlignment="Left"
+                 Stroke="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+        <StackPanel Grid.Column="1">
+          <TextBlock Text="{Binding Label}" FontWeight="Medium" Foreground="{DynamicResource Text}" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding Detail}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Visibility="{Binding Detail, Converter={StaticResource IfAny}}"/>
+          <TextBlock Text="outside scan scope" Foreground="{DynamicResource Warn}" FontSize="12" Visibility="{Binding External, Converter={StaticResource Visible}}"/>
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+
+    <!-- One hop of a path, shared by the Reachability and Internet exposure tabs -->
+    <DataTemplate x:Key="HopTemplate">
+      <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="14,12">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <Border Width="24" Height="24" CornerRadius="12" BorderThickness="1.5" BorderBrush="{DynamicResource Text2}" VerticalAlignment="Top" HorizontalAlignment="Left">
+            <TextBlock Text="{Binding Number}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Text2}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel Grid.Column="1" Margin="0,0,12,0">
+            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Text2}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+            <TextBlock Text="{Binding Reference}" Style="{StaticResource Mono}" Foreground="{DynamicResource Text2}" Margin="0,2,0,0"
+                       Visibility="{Binding HasReference, Converter={StaticResource Visible}}"/>
+            <Button Content="Show on diagram" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Padding="0" MinHeight="24" Margin="0,4,0,0"
+                    Tag="{Binding ResourceId}" Click="HopShow_Click" Visibility="{Binding CanShow, Converter={StaticResource Visible}}"
+                    AutomationProperties.Name="{Binding Title, StringFormat=Show {0} on the diagram}"/>
+          </StackPanel>
+          <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+            <Border HorizontalAlignment="Right" Margin="0">
+              <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource Badge}">
+                  <Setter Property="Background" Value="{DynamicResource Muted}"/>
+                  <Setter Property="Margin" Value="0"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding VerdictKind}" Value="Allow"><Setter Property="Background" Value="{DynamicResource OkSoft}"/></DataTrigger>
+                    <DataTrigger Binding="{Binding VerdictKind}" Value="Reached"><Setter Property="Background" Value="{DynamicResource OkSoft}"/></DataTrigger>
+                    <DataTrigger Binding="{Binding VerdictKind}" Value="Bypass"><Setter Property="Background" Value="{DynamicResource WarnSoft}"/></DataTrigger>
+                    <DataTrigger Binding="{Binding VerdictKind}" Value="Deny"><Setter Property="Background" Value="{DynamicResource BadSoft}"/></DataTrigger>
+                    <DataTrigger Binding="{Binding VerdictKind}" Value="Drop"><Setter Property="Background" Value="{DynamicResource BadSoft}"/></DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Border.Style>
+              <TextBlock Text="{Binding Verdict}" FontSize="12" FontWeight="SemiBold">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource Text2}"/>
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding VerdictKind}" Value="Allow"><Setter Property="Foreground" Value="{DynamicResource Ok}"/></DataTrigger>
+                      <DataTrigger Binding="{Binding VerdictKind}" Value="Reached"><Setter Property="Foreground" Value="{DynamicResource Ok}"/></DataTrigger>
+                      <DataTrigger Binding="{Binding VerdictKind}" Value="Bypass"><Setter Property="Foreground" Value="{DynamicResource Warn}"/></DataTrigger>
+                      <DataTrigger Binding="{Binding VerdictKind}" Value="Deny"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger>
+                      <DataTrigger Binding="{Binding VerdictKind}" Value="Drop"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+            </Border>
+            <Border HorizontalAlignment="Right" Margin="0,6,0,0">
+              <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource Badge}">
+                  <Setter Property="Background" Value="{DynamicResource Muted}"/>
+                  <Setter Property="Margin" Value="0,6,0,0"/>
+                  <Setter Property="ToolTip" Value="Worked out from configuration in the snapshot"/>
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Confirmed}" Value="True">
+                      <Setter Property="Background" Value="{DynamicResource OkSoft}"/>
+                      <Setter Property="ToolTip" Value="Read from Azure's effective routes or effective security rules"/>
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Border.Style>
+              <TextBlock Text="{Binding Evidence}" FontSize="12">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource Text2}"/>
+                    <Style.Triggers><DataTrigger Binding="{Binding Confirmed}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Ok}"/></DataTrigger></Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+    <!-- The one Risk badge for every table: High red, Medium amber, Low and anything else neutral. Hidden when a row has no risk. -->
+    <DataTemplate x:Key="RiskCell">
+      <Border HorizontalAlignment="Left" VerticalAlignment="Top" AutomationProperties.Name="{Binding Risk, StringFormat={}{0} risk}">
+        <Border.Style>
+          <Style TargetType="Border" BasedOn="{StaticResource Badge}">
+            <Setter Property="Background" Value="{DynamicResource Muted}"/>
+            <Setter Property="Margin" Value="0"/>
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Risk}" Value="High"><Setter Property="Background" Value="{DynamicResource BadSoft}"/></DataTrigger>
+              <DataTrigger Binding="{Binding Risk}" Value="Medium"><Setter Property="Background" Value="{DynamicResource WarnSoft}"/></DataTrigger>
+              <DataTrigger Binding="{Binding Risk}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+              <DataTrigger Binding="{Binding Risk}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
+        <TextBlock Text="{Binding Risk}" FontSize="12" FontWeight="SemiBold">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Setter Property="Foreground" Value="{DynamicResource Text2}"/>
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding Risk}" Value="High"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Risk}" Value="Medium"><Setter Property="Foreground" Value="{DynamicResource Warn}"/></DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+      </Border>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- Keep primary commands independent of long tenant and snapshot names. -->
+    <Border Grid.ColumnSpan="2" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="14,10">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+          <Button Content="&#xE700;" FontFamily="Segoe MDL2 Assets" Click="ToggleRail_Click" AutomationProperties.Name="Toggle navigation" ToolTip="Toggle navigation"/>
+          <Border Background="{DynamicResource Primary}" CornerRadius="6" Width="32" Height="32" Margin="12,0,8,0">
+            <!-- The AzScope mark (breach ring): an open ring and the point that breaks out of it. -->
+            <Viewbox Width="26" Height="26" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <Canvas Width="64" Height="64">
+                <Path Stroke="{DynamicResource OnPrimary}" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M46.42,29.6 A17,17 0 1 1 34.4,17.58"/>
+                <Ellipse Canvas.Left="41" Canvas.Top="9" Width="14" Height="14" Fill="#FF9A4D"/>
+              </Canvas>
+            </Viewbox>
+          </Border>
+          <TextBlock Text="{DynamicResource ProductName}" FontFamily="{DynamicResource Font.Display}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Click="Open_Click" Margin="0,0,8,0" ToolTip="Open a snapshot, the sample or an offline collection" AutomationProperties.Name="Open">
+            <StackPanel Orientation="Horizontal"><AccessText Text="_Open"/><TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Margin="8,1,0,0" VerticalAlignment="Center"/></StackPanel>
+            <Button.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="Snapshot file…" ToolTip="A .json snapshot saved earlier" Click="OpenFile_Click"/>
+                <MenuItem Header="Sample estate" ToolTip="Fictional hub and spoke, for a look around" Click="OpenSample_Click"/>
+                <MenuItem Header="Import offline collection (.zip)…" ToolTip="The zip the offline collection script wrote. Nothing connects to Azure." Click="ImportCollection_Click"/>
+                <Separator/>
+                <MenuItem Header="Compare with earlier snapshot…" ToolTip="Show what changed since an earlier .json snapshot" Click="Compare_Click" IsEnabled="{Binding HasSnapshot}"/>
+              </ContextMenu>
+            </Button.ContextMenu>
+          </Button>
+          <Button x:Name="ExportButton" Click="Export_Click" Margin="0,0,8,0" IsEnabled="{Binding HasSnapshot}" AutomationProperties.Name="Export">
+            <StackPanel Orientation="Horizontal"><AccessText Text="_Export"/><TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Margin="8,1,0,0" VerticalAlignment="Center"/></StackPanel>
+            <Button.ContextMenu>
+              <ContextMenu>
+                <MenuItem Header="Visio diagram (.vsdx)" ToolTip="Resource icons, a page per subscription, a layer per path type. &quot;N more resources&quot; groups export folded." Tag="vsdx" Click="ExportItem_Click"/>
+                <MenuItem Header="draw.io (.drawio)" ToolTip="Same layout, opens in diagrams.net. &quot;N more resources&quot; groups export folded." Tag="drawio" Click="ExportItem_Click"/>
+                <MenuItem Header="SVG or PNG image" ToolTip="The diagram as shown, with the current layers and any groups you opened" Tag="image" Click="ExportItem_Click"/>
+                <MenuItem Header="Interactive HTML" ToolTip="One file that opens offline in a browser: layer toggles, click a subnet to trace it, egress, findings and rules" Tag="html" Click="ExportItem_Click"/>
+                <MenuItem Header="Snapshot JSON and CSV tables" ToolTip="For diffing and spreadsheets" Tag="data" Click="ExportItem_Click"/>
+                <Separator/>
+                <MenuItem Header="Review pack (.zip)…" ToolTip="Diagrams, every CSV and a summary in one zip, for a design review" Tag="review" Click="ExportItem_Click"/>
+              </ContextMenu>
+            </Button.ContextMenu>
+          </Button>
+          <Button x:Name="ScanButton" Content="_Scan…" Style="{StaticResource PrimaryButton}" Click="ScanOpen_Click" IsEnabled="{Binding IsBusy, Converter={x:Static v:Not.Instance}}"
+                  AutomationProperties.Name="Scan" ToolTip="Sign in as you and read Network, Resource access, Entra, or any of them together. Read-only: nothing changes in Azure."/>
+          <Button x:Name="ThemeButton" Content="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="8,0,0,0" Click="Theme_Click" HorizontalAlignment="Stretch" AutomationProperties.Name="Settings: theme, snapshot encryption and redaction">
+            <Button.ContextMenu>
+              <ContextMenu>
+                <MenuItem x:Name="ThemeSystemItem" Header="Match Windows" Tag="System" IsCheckable="True" Click="ThemeItem_Click" ToolTip="Follows the Windows app theme, and changes with it"/>
+                <MenuItem x:Name="ThemeLightItem" Header="Light" Tag="Light" IsCheckable="True" Click="ThemeItem_Click"/>
+                <MenuItem x:Name="ThemeDarkItem" Header="Dark" Tag="Dark" IsCheckable="True" Click="ThemeItem_Click"/>
+                <Separator/>
+                <MenuItem Header="Encrypt saved snapshots" IsCheckable="True" IsChecked="{Binding EncryptSnapshots}" IsEnabled="{Binding CanEncryptSnapshots}"
+                          ToolTip="Saves snapshot JSON encrypted for your Windows account, so only you on this PC can open it. CSV tables are skipped while this is on."/>
+                <MenuItem x:Name="RedactItem" Header="Redact names and addresses in review packs" IsCheckable="True"
+                          ToolTip="Swaps names and IP addresses for consistent stand-ins before anything is written, so the pack can be shared outside your team"/>
+                <Separator/>
+                <MenuItem Header="Check for updates at start-up" IsCheckable="True" IsChecked="{Binding Updates.CheckAutomatically, RelativeSource={RelativeSource AncestorType=Window}}"
+                          ToolTip="Looks at AzScope's public GitHub releases at most twice a day. Nothing about you or Azure is sent, and nothing installs without your OK."/>
+                <MenuItem x:Name="UpdateChannelMenu" Header="Update channel" ToolTip="Which releases to offer. Beta and preview builds come first and change more often.">
+                  <MenuItem x:Name="ChannelStableItem" Header="Stable" Tag="Stable" IsCheckable="True" Click="UpdateChannel_Click" ToolTip="Releases only"/>
+                  <MenuItem x:Name="ChannelBetaItem" Header="Beta" Tag="Beta" IsCheckable="True" Click="UpdateChannel_Click" ToolTip="Beta builds and releases"/>
+                  <MenuItem x:Name="ChannelPreviewItem" Header="Preview" Tag="Preview" IsCheckable="True" Click="UpdateChannel_Click" ToolTip="Every preview and beta build, and releases"/>
+                </MenuItem>
+                <MenuItem x:Name="CheckUpdatesItem" Header="Check for updates now" Click="CheckUpdates_Click"/>
+              </ContextMenu>
+            </Button.ContextMenu>
+          </Button>
+        </StackPanel>
+        <Button Click="GoTo_Click" Margin="20,0" MaxWidth="460" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Find a view, subnet or IP address" ToolTip="Go to (Ctrl+K)">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Left" FontFamily="Segoe MDL2 Assets" Text="&#xE721;" Margin="0,0,10,0" VerticalAlignment="Center"/>
+            <!-- The shortcut as a keycap, kept apart from the placeholder, which trims first when the box is narrow. -->
+            <Border DockPanel.Dock="Right" Margin="12,0,0,0" Padding="6,1" VerticalAlignment="Center" CornerRadius="4"
+                    Background="{DynamicResource Muted}" BorderBrush="{DynamicResource ControlOutline}" BorderThickness="1">
+              <TextBlock Text="Ctrl K" FontSize="11.5" Foreground="{DynamicResource Text2}"/>
+            </Border>
+            <TextBlock Text="Find a view, subnet or IP address" Foreground="{DynamicResource Text2}" FontWeight="Normal" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+        </Button>
+      </DockPanel>
+    </Border>
+
+    <!-- Scope bar: what the pages below are looking at. Tenant, subscriptions, how much was confirmed, and who scanned it. -->
+    <Border Grid.Row="1" Grid.ColumnSpan="2" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="16,5" MinHeight="38">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding SignedInText}" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="16,0,0,0"
+                   TextTrimming="CharacterEllipsis" MaxWidth="360" ToolTip="{Binding SignedInText}"/>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Visibility="{Binding IdentitySection, Converter={StaticResource Visible}}">
+            <StackPanel Orientation="Horizontal" Margin="0,0,20,0" Visibility="{Binding HasSeveralTenants, Converter={StaticResource Visible}}">
+              <TextBlock Text="Tenant" Foreground="{DynamicResource Text2}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <ComboBox Width="220" ItemsSource="{Binding IdentityTenants}" SelectedItem="{Binding ActiveTenant}" DisplayMemberPath="Label"
+                        IsEnabled="{Binding IsBusy, Converter={x:Static v:Not.Instance}}"
+                        AutomationProperties.Name="Tenant" ToolTip="Switch tenant. Each tenant scanned or opened this session is kept apart, with its own roles, access and findings."/>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,0,20,0" Visibility="{Binding NetworkSection, Converter={StaticResource Visible}}" IsEnabled="{Binding HasSnapshot}">
+            <TextBlock Text="Subscriptions" Foreground="{DynamicResource Text2}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <v:SubscriptionPickerView Width="230" DataContext="{Binding SubscriptionPicker}" AutomationProperties.Name="Subscriptions to show"
+                                      ToolTip="Choose which subscriptions the diagram and its exports show. Tick several to compare them; untick all to show every subscription."/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="0,0,20,0" Visibility="{Binding ResourceSection, Converter={StaticResource Visible}}"
+                      IsEnabled="{Binding DataContext.HasAccess, ElementName=IdentityPane}">
+            <TextBlock Text="Subscriptions" Foreground="{DynamicResource Text2}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <v:SubscriptionPickerView Width="230" DataContext="{Binding DataContext.SubscriptionPicker, ElementName=IdentityPane}" AutomationProperties.Name="Subscriptions to show"
+                                      ToolTip="Show assignments that apply to the subscriptions you tick. Untick all to show every subscription."/>
+          </StackPanel>
+        </StackPanel>
+        <TextBlock Text="{Binding CoverageText}" Style="{StaticResource MutedText}" ToolTip="{Binding CoverageText}" VerticalAlignment="Center"
+                   Visibility="{Binding NetworkSection, Converter={StaticResource Visible}}" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+    </Border>
+
+    <!-- Scan and import progress: step n of m, what is being read, and a percentage -->
+    <Border x:Name="ScanProgressPanel" Grid.Row="2" Grid.ColumnSpan="2" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="16,10"
+            Visibility="{Binding ShowScanProgress, Converter={StaticResource Visible}}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Cancel" Click="CancelScan_Click" Margin="16,0,0,0" VerticalAlignment="Center"
+                AutomationProperties.Name="Cancel the scan"/>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding ScanPercentText}" FontFamily="{DynamicResource Font.Mono}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"/>
+        <StackPanel VerticalAlignment="Center">
+          <DockPanel Margin="0,0,0,6">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding ScanCount}" Style="{StaticResource MutedText}" Margin="12,0,0,0"/>
+            <TextBlock x:Name="ScanStepLine" Text="{Binding ScanStep}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
+          </DockPanel>
+          <ProgressBar Height="6" Minimum="0" Maximum="100" Value="{Binding ScanPercent, Mode=OneWay}" IsIndeterminate="{Binding ScanIndeterminate}"
+                       Foreground="{DynamicResource Ring}" Background="{DynamicResource Muted}" BorderThickness="0"
+                       AutomationProperties.Name="Scan progress" AutomationProperties.HelpText="{Binding ScanStep}"/>
+          <TextBlock Text="{Binding ScanDetail}" Style="{StaticResource MutedText}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- Navigation rail: every view of the three pages in one list. The active view follows keyboard and programmatic navigation.
+         Each row's Uid names its view: n:<network TabItem>, r:<Resource access tab index>, e:<Entra tab index>. -->
+    <!-- Navigation rail: three folding modules (Network grouped as Assess, Explore, Rules and routes, Plan), then scan scope at the foot.
+         Each row's Uid names its view: n:<network TabItem>, r:<Resource access tab index>, e:<Entra tab index>. -->
+    <Border x:Name="NavRail" Grid.Row="3" Grid.Column="0" Width="224" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,1,0">
+      <DockPanel x:Name="NavList" KeyboardNavigation.DirectionalNavigation="Contained" AutomationProperties.Name="Views">
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="8,6">
+          <!-- A ScrollViewer only so the row picks up the rail's compact mode, as the rows above do. -->
+          <ScrollViewer VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled" Focusable="False" Tag="{Binding Tag, ElementName=RailScroll}">
+            <RadioButton Style="{StaticResource NavItem}" Content="Scan scope and coverage" Uid="n:ScopeTab" Click="Nav_Click" ToolTip="What was scanned, what could not be read, and the access it needs"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE77B;</sys:String></RadioButton.Resources> </RadioButton>
+          </ScrollViewer>
+        </Border>
+        <ScrollViewer x:Name="RailScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <StackPanel Margin="8">
+          <ToggleButton x:Name="NetFold" Style="{StaticResource NavModule}" Content="Network" IsChecked="True"
+                        AutomationProperties.Name="Network views" ToolTip="Show or hide the network views"/>
+          <StackPanel x:Name="NetViews" Visibility="{Binding IsChecked, ElementName=NetFold, Converter={StaticResource Visible}}">
+              <TextBlock Text="Assess" Style="{StaticResource NavGroup}" Margin="10,4,0,4"/>
+              <RadioButton Style="{StaticResource NavItem}" Content="Exposure" Uid="n:ExposureTab" Click="Nav_Click" ToolTip="Everything the internet can reach, riskiest first" Tag="{Binding DataContext.Rows.Count, ElementName=ExposureTab, Converter={x:Static v:CountBadge.Instance}}"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE774;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="Findings" Uid="n:FindingsTab" Click="Nav_Click" ToolTip="Every network finding, with severity and detail" Tag="{Binding FindingRows.Count, Converter={x:Static v:CountBadge.Instance}}"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE7BA;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="Guardrails" Uid="n:GuardTab" Click="Nav_Click"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE73E;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="Changes" Uid="n:ChangesTab" Click="Nav_Click" ToolTip="What changed since an earlier snapshot (Open, Compare)"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE8AB;</sys:String></RadioButton.Resources> </RadioButton>
+              <TextBlock Text="Explore" Style="{StaticResource NavGroup}"/>
+              <RadioButton Style="{StaticResource NavItem}" Content="Topology" Uid="n:DiagramTab" Click="Nav_Click"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE968;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="Reachability" Uid="n:ReachTab" Click="Nav_Click"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE8D4;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="Inbound flows" Uid="n:InboundTab" Click="Nav_Click" ToolTip="Traffic that starts outside: DNAT rules, load balancers, Application Gateways and public IPs"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE896;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="Egress" Uid="n:EgressTab" Click="Nav_Click" ToolTip="Each subnet's way out to the internet and on-premises"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE898;</sys:String></RadioButton.Resources> </RadioButton>
+              <TextBlock Text="Rules and routes" Style="{StaticResource NavGroup}"/>
+              <RadioButton Style="{StaticResource NavItem}" Content="Firewall rules" Uid="n:FirewallTab" Click="Nav_Click"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE83D;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="NSG rules" Uid="n:NsgTab" Click="Nav_Click"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xEA18;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="Routes" Uid="n:RoutesTab" Click="Nav_Click"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE8D7;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="Hybrid" Uid="n:HybridTab" Click="Nav_Click"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE839;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="DNS" Uid="n:DnsTab" Click="Nav_Click"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE909;</sys:String></RadioButton.Resources> </RadioButton>
+              <TextBlock Text="Plan" Style="{StaticResource NavGroup}"/>
+              <RadioButton Style="{StaticResource NavItem}" Content="IP addresses" Uid="n:IpTab" Click="Nav_Click"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE8A9;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="Orphans" Uid="n:OrphansTab" Click="Nav_Click"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE71B;</sys:String></RadioButton.Resources> </RadioButton>
+          </StackPanel>
+          <ToggleButton x:Name="ResFold" Style="{StaticResource NavModule}" Content="Resource access" IsChecked="True"
+                        AutomationProperties.Name="Resource access views" ToolTip="Show or hide the Azure RBAC views"/>
+          <StackPanel x:Name="ResViews" Visibility="{Binding IsChecked, ElementName=ResFold, Converter={StaticResource Visible}}">
+              <RadioButton Style="{StaticResource NavItem}" Content="Access findings" Uid="r:0" Click="Nav_Click"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE73E;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="By resource" Uid="r:1" Click="Nav_Click"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE72E;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="All assignments" Uid="r:2" Click="Nav_Click"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE8B7;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="PIM for resources" Uid="r:3" Click="Nav_Click" Visibility="{Binding DataContext.HasResourcePim, ElementName=IdentityPane, Converter={StaticResource Visible}}"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE8FD;</sys:String></RadioButton.Resources> </RadioButton>
+          </StackPanel>
+          <ToggleButton x:Name="EntraFold" Style="{StaticResource NavModule}" Content="Entra" IsChecked="True"
+                        AutomationProperties.Name="Entra views" ToolTip="Show or hide the Entra views"/>
+          <StackPanel x:Name="EntraViews" Visibility="{Binding IsChecked, ElementName=EntraFold, Converter={StaticResource Visible}}">
+              <RadioButton Style="{StaticResource NavItem}" Content="Overview" Uid="e:0" Click="Nav_Click"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE823;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="Entra roles" Uid="e:1" Click="Nav_Click" Visibility="{Binding DataContext.HasEntra, ElementName=IdentityPane, Converter={StaticResource Visible}}"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE80F;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="PIM" Uid="e:2" Click="Nav_Click" Visibility="{Binding DataContext.HasEntraPim, ElementName=IdentityPane, Converter={StaticResource Visible}}"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE716;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="Conditional Access" Uid="e:3" Click="Nav_Click" Visibility="{Binding DataContext.HasEntra, ElementName=IdentityPane, Converter={StaticResource Visible}}"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE823;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="Conditional Access gaps" Uid="e:4" Click="Nav_Click" Visibility="{Binding DataContext.HasCaGaps, ElementName=IdentityPane, Converter={StaticResource Visible}}"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE72E;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="Authentication methods" Uid="e:5" Click="Nav_Click" Visibility="{Binding DataContext.HasAuthMethods, ElementName=IdentityPane, Converter={StaticResource Visible}}"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE7BA;</sys:String></RadioButton.Resources> </RadioButton>
+              <RadioButton Style="{StaticResource NavItem}" Content="Users" Uid="e:6" Click="Nav_Click" Visibility="{Binding DataContext.HasLeastPrivilege, ElementName=IdentityPane, Converter={StaticResource Visible}}"> <RadioButton.Resources><sys:String x:Key="NavGlyph">&#xE928;</sys:String></RadioButton.Resources> </RadioButton>
+          </StackPanel>
+        </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Row="3" Grid.Column="1">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <!-- One title per page, with one summary line under it. Scope pickers live in the scope bar above. -->
+      <StackPanel Margin="20,14,20,4">
+        <TextBlock x:Name="WorkspaceTitle" FontFamily="{DynamicResource Font.Display}" FontSize="20" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                   AutomationProperties.HeadingLevel="Level1"/>
+        <TextBlock Text="{Binding ScopeText}" Style="{StaticResource MutedText}" ToolTip="{Binding ScopeText}" Visibility="{Binding NetworkSection, Converter={StaticResource Visible}}" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Text="{Binding DataContext.Headline, ElementName=IdentityPane}" Style="{StaticResource MutedText}"
+                   Visibility="{Binding IdentitySection, Converter={StaticResource Visible}}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+      </StackPanel>
+    <!-- Network section: the empty state until a network snapshot is open, then the network tabs -->
+    <Grid x:Name="NetworkPane" Grid.Row="1" Visibility="{Binding NetworkSection, Converter={StaticResource Visible}}">
+    <Grid Visibility="{Binding HasSnapshot, Converter={StaticResource Hidden}}">
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560">
+        <TextBlock Text="See how your Azure network really flows" Style="{StaticResource SectionTitle}" FontSize="22" TextWrapping="Wrap"/>
+        <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Text2}"
+                   Text="Sign in as yourself (az login, browser or device code). Reader on one subscription is enough. Nothing is ever written to Azure, and tokens stay in your Windows credential store."/>
+        <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+          <Button Content="Scan a subscription…" Style="{StaticResource PrimaryButton}" Click="Scan_Click" Margin="0,0,8,0"/>
+          <Button Content="Open snapshot…" Click="OpenFile_Click" Margin="0,0,8,0"/>
+          <Button Content="Explore the sample" Click="OpenSample_Click"/>
+        </StackPanel>
+        <TextBlock Margin="0,16,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Text2}">
+          <Run Text="Can't sign in from this PC? Save an Azure CLI script from the Scan dialog, run it where you can sign in, then"/>
+          <Hyperlink Click="ImportCollection_Click">import the zip it writes</Hyperlink><Run Text="."/>
+        </TextBlock>
+      </StackPanel>
+    </Grid>
+
+    <TabControl x:Name="Tabs" Style="{StaticResource HeaderlessTabs}" Visibility="{Binding HasSnapshot, Converter={StaticResource Visible}}">
+      <!-- Diagram -->
+      <TabItem x:Name="DiagramTab" Header="Topology">
+        <Grid Margin="16">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Border Style="{StaticResource PanelBorder}">
+            <DockPanel>
+              <!-- Toolbar: view and layout on the left, zoom and actions on the right. The path legend sits on the canvas. -->
+              <DockPanel DockPanel.Dock="Top" Margin="10,8" LastChildFill="False">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Button Content="Details" Click="ToggleInspector_Click" Margin="0,0,6,0" AutomationProperties.Name="Toggle resource details"/>
+                  <Button Content="Check path" Click="OpenReach_Click" Margin="0,0,12,0" ToolTip="Check a path from the selected subnet"/>
+                  <Button Content="−" Width="34" Padding="0" FontSize="16" Click="ZoomOut_Click" AutomationProperties.Name="Zoom out" ToolTip="Zoom out (Ctrl -)"/>
+                  <TextBlock Text="{Binding Zoom, Converter={StaticResource Percent}}" AutomationProperties.Name="Zoom level" Width="48" TextAlignment="Center" VerticalAlignment="Center"/>
+                  <Button Content="+" Width="34" Padding="0" FontSize="16" Click="ZoomIn_Click" AutomationProperties.Name="Zoom in" ToolTip="Zoom in (Ctrl +)" Margin="0,0,6,0"/>
+                  <Button Content="Fit" Click="Fit_Click" AutomationProperties.Name="Fit diagram to window" ToolTip="Fit to window (Ctrl 0)"/>
+                </StackPanel>
+                <WrapPanel VerticalAlignment="Center">
+                  <Border Style="{StaticResource SectionSwitchTrack}" Margin="0,0,12,0" VerticalAlignment="Center">
+                    <WrapPanel KeyboardNavigation.DirectionalNavigation="Cycle" AutomationProperties.Name="Diagram view">
+                  <RadioButton Content="All" GroupName="DiagramView" Style="{StaticResource SectionSwitch}" IsChecked="{Binding ViewAll}"
+                               AutomationProperties.Name="All connections view" ToolTip="Every path, peering and inbound rule"/>
+                  <RadioButton Content="Ingress" GroupName="DiagramView" Style="{StaticResource SectionSwitch}" IsChecked="{Binding ViewIngress}"
+                               AutomationProperties.Name="Ingress view" ToolTip="Traffic that starts outside: DNAT rules, App Gateway frontends and resources with their own public IP"/>
+                  <RadioButton Content="Egress" GroupName="DiagramView" Style="{StaticResource SectionSwitch}" IsChecked="{Binding ViewEgress}"
+                               AutomationProperties.Name="Egress view" ToolTip="Each subnet's way out to the internet and on-premises"/>
+                  <RadioButton Content="Security" GroupName="DiagramView" Style="{StaticResource SectionSwitch}" IsChecked="{Binding ViewSecurity}"
+                               AutomationProperties.Name="Security view" ToolTip="Exposure points stand out: anything reachable from outside, and subnets whose egress bypasses the firewall. The rest is dimmed"/>
+                </WrapPanel>
+                  </Border>
+                  <TextBlock Text="Layout" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Text2}"/>
+                  <ComboBox SelectedIndex="{Binding ArrangementIndex}" MinWidth="130" AutomationProperties.Name="Diagram layout"
+                            AutomationProperties.HelpText="{Binding ArrangementReason}" ToolTipService.ShowOnDisabled="True">
+                    <ComboBox.ToolTip>
+                      <StackPanel MaxWidth="360">
+                        <TextBlock Text="How subscriptions are arranged. Auto uses hub and spoke once a hub has 4 or more spoke subscriptions." TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding ArrangementReason}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,6,0,0"/>
+                      </StackPanel>
+                    </ComboBox.ToolTip>
+                    <ComboBoxItem Content="Auto"/>
+                    <ComboBoxItem Content="Hub and spoke"/>
+                    <ComboBoxItem Content="Columns"/>
+                  </ComboBox>
+                  <Button Command="{Binding ExpandAllGroupsCommand}" Margin="6,0,0,0" AutomationProperties.Name="Expand or collapse every spoke and resource group"
+                          ToolTip="Open every folded spoke and draw every resource instead of &quot;N more resources&quot;, or fold them all back. Click one spoke or group to open just that one.">
+                    <Button.Style>
+                      <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                        <Setter Property="Content" Value="Expand all"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding AllOpen}" Value="True"><Setter Property="Content" Value="Collapse all"/></DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </Button.Style>
+                  </Button>
+                  <Button Content="Reset layout" Command="{Binding ResetLayoutCommand}" Margin="6,0,0,0" AutomationProperties.Name="Reset diagram layout" ToolTip="Put moved items back where the automatic layout places them"/>
+                  <CheckBox x:Name="LegendToggle" IsChecked="True" Content="Legend" Margin="12,0,0,0" VerticalAlignment="Center"
+                            AutomationProperties.Name="Show the path legend on the diagram"/>
+                </WrapPanel>
+              </DockPanel>
+              <TextBlock DockPanel.Dock="Bottom" Margin="12,6" Text="{Binding DiagramSummary}" TextTrimming="CharacterEllipsis"
+                         Style="{StaticResource MutedText}" ToolTip="Solid line: active path · Dashed: standby, bypass or not connected · Dashed box: subscription · Grey box: VNet · Click an item or line to highlight it · click &quot;N more&quot; to show them · drag an item, or a box by its title, to move it · drag empty space to pan"/>
+              <Grid>
+                <ScrollViewer x:Name="DiagramScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                              AutomationProperties.Name="Network flow diagram">
+                  <ScrollViewer.Background>
+                    <DrawingBrush TileMode="Tile" Viewport="0,0,18,18" ViewportUnits="Absolute" Viewbox="0,0,18,18" ViewboxUnits="Absolute">
+                      <DrawingBrush.Drawing>
+                        <DrawingGroup>
+                          <GeometryDrawing Brush="{DynamicResource Bg}" Geometry="M0,0 H18 V18 H0 Z"/>
+                          <GeometryDrawing Brush="{DynamicResource Border}"><GeometryDrawing.Geometry><EllipseGeometry Center="9,9" RadiusX="1" RadiusY="1"/></GeometryDrawing.Geometry></GeometryDrawing>
+                        </DrawingGroup>
+                      </DrawingBrush.Drawing>
+                    </DrawingBrush>
+                  </ScrollViewer.Background>
+                  <Canvas x:Name="DiagramCanvas" Margin="8" PreviewKeyDown="DiagramCanvas_PreviewKeyDown" KeyboardNavigation.TabNavigation="Continue">
+                    <Canvas.LayoutTransform>
+                      <ScaleTransform ScaleX="{Binding Zoom}" ScaleY="{Binding Zoom}"/>
+                    </Canvas.LayoutTransform>
+                  </Canvas>
+                </ScrollViewer>
+                <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12,0,0,12" Padding="12,10,14,4"
+                        Background="{DynamicResource Panel}" BorderBrush="{DynamicResource ControlOutline}" BorderThickness="1" CornerRadius="{DynamicResource Radius}"
+                        Visibility="{Binding IsChecked, ElementName=LegendToggle, Converter={StaticResource Visible}}"
+                        AutomationProperties.Name="Path legend">
+                  <StackPanel>
+                    <TextBlock Text="Paths" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <CheckBox IsChecked="{Binding ShowInternet}" Margin="0,0,0,6" AutomationProperties.Name="Show internet egress paths"><StackPanel Orientation="Horizontal"><Rectangle Width="18" Height="3" Fill="{DynamicResource Internet}" Margin="0,0,6,0"/><TextBlock Text="Internet egress"/></StackPanel></CheckBox>
+                    <CheckBox IsChecked="{Binding ShowOnPrem}" Margin="0,0,0,6" AutomationProperties.Name="Show on-premises paths"><StackPanel Orientation="Horizontal"><Rectangle Width="18" Height="3" Fill="{DynamicResource OnPrem}" Margin="0,0,6,0"/><TextBlock Text="On-premises"/></StackPanel></CheckBox>
+                    <CheckBox IsChecked="{Binding ShowEastWest}" Margin="0,0,0,6" AutomationProperties.Name="Show east-west paths"><StackPanel Orientation="Horizontal"><Rectangle Width="18" Height="3" Fill="{DynamicResource EastWest}" Margin="0,0,6,0"/><TextBlock Text="East-west"/></StackPanel></CheckBox>
+                    <CheckBox IsChecked="{Binding ShowInbound}" Margin="0,0,0,6" AutomationProperties.Name="Show inbound DNAT paths" ToolTip="Firewall DNAT rules: the internet to the firewall's public IP, then on to the private target"><StackPanel Orientation="Horizontal"><Rectangle Width="18" Height="3" Fill="{DynamicResource Inbound}" Margin="0,0,6,0"/><TextBlock Text="Inbound (DNAT)"/></StackPanel></CheckBox>
+                    <CheckBox IsChecked="{Binding SplitDnatRules}" IsEnabled="{Binding ShowInbound}" Margin="24,0,0,6" AutomationProperties.Name="Draw one line per DNAT rule" ToolTip="Give each DNAT rule its own starting point, listing its allowed sources, public address and port, with its line running through the firewall to the VM or subnet it forwards to"><TextBlock Text="One line per DNAT rule"/></CheckBox>
+                    <CheckBox IsChecked="{Binding ShowPeering}" Margin="0,0,0,6" AutomationProperties.Name="Show VNet peering"><StackPanel Orientation="Horizontal"><Rectangle Width="18" Height="3" Fill="{DynamicResource Peering}" Margin="0,0,6,0"/><TextBlock Text="VNet peering"/></StackPanel></CheckBox>
+                    <TextBlock Text="Dashed: standby or bypass" Style="{StaticResource MutedText}" Margin="0,2,0,6"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </DockPanel>
+          </Border>
+
+          <!-- Path trace for the selected subnet -->
+          <Border x:Name="Inspector" Grid.Column="1" Width="286" Margin="10,0,0,0" Style="{StaticResource PanelBorder}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <StackPanel Margin="16">
+                <StackPanel x:Name="ShapeDetails" Visibility="Collapsed">
+                  <TextBlock Text="Resource details" Style="{StaticResource MutedText}"/>
+                  <TextBlock x:Name="ShapeLabel" Style="{StaticResource SectionTitle}" TextWrapping="Wrap" Margin="0,4"/>
+                  <TextBlock x:Name="ShapeInfo" TextWrapping="Wrap"/>
+                  <Button Content="Review findings" Click="ReviewResource_Click" Margin="0,12,0,0"/>
+                  <Separator Margin="0,14"/>
+                </StackPanel>
+                <TextBlock Text="Subnet" Style="{StaticResource MutedText}" Margin="0,0,0,4"/>
+                <ComboBox ItemsSource="{Binding Subnets}" SelectedItem="{Binding SelectedSubnet}" DisplayMemberPath="Display"
+                          IsEditable="True" IsTextSearchEnabled="True" TextSearch.TextPath="Display" AutomationProperties.Name="Subnet (type to search)"/>
+                <TextBlock Text="{Binding TraceTitle}" Style="{StaticResource SectionTitle}" Margin="0,16,0,0"/>
+                <TextBlock Text="{Binding TraceSubtitle}" Style="{StaticResource MutedText}"/>
+                <WrapPanel Margin="0,8,0,0">
+                  <Border Style="{StaticResource Badge}" Background="{DynamicResource OkSoft}"><TextBlock Text="{Binding TraceVerified}" Foreground="{DynamicResource Ok}" FontSize="12"/></Border>
+                  <Border Style="{StaticResource Badge}" Background="{DynamicResource WarnSoft}" Visibility="{Binding TraceBypass, Converter={StaticResource Visible}}"><TextBlock Text="Bypasses firewall" Foreground="{DynamicResource Warn}" FontSize="12"/></Border>
+                  <Border Style="{StaticResource Badge}" Background="{DynamicResource Muted}" Visibility="{Binding TracePartlyOutside, Converter={StaticResource Visible}}"><TextBlock Text="Partly outside scope" Foreground="{DynamicResource Text2}" FontSize="12"/></Border>
+                </WrapPanel>
+
+                <!-- Ways in: what the internet can reach in this subnet. Exposure matters most, so it comes first. -->
+                <Border Background="{DynamicResource BadSoft}" CornerRadius="{DynamicResource Radius}" Padding="12,10" Margin="0,16,0,0"
+                        DataContext="{Binding DataContext, ElementName=ExposureTab}" Visibility="{Binding HasForSubnet, Converter={StaticResource Visible}}">
+                  <StackPanel>
+                    <TextBlock Text="{Binding ForSubnet.Count, StringFormat=Reachable from the internet ({0})}" FontWeight="SemiBold" Foreground="{DynamicResource Bad}"/>
+                    <ItemsControl ItemsSource="{Binding ForSubnet}" Focusable="False" AutomationProperties.Name="Ways in from the internet">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <StackPanel Margin="0,8,0,0">
+                            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Text}">
+                              <Run Text="{Binding Risk, Mode=OneWay}" FontWeight="SemiBold"/><Run Text=" · "/><Run Text="{Binding Kind, Mode=OneWay}"/><Run Text=" "/><Run Text="{Binding Entry, Mode=OneWay}"/>
+                            </TextBlock>
+                            <TextBlock TextWrapping="Wrap" Style="{StaticResource MutedText}">
+                              <Run Text="{Binding PublicIp, Mode=OneWay}"/><Run Text=" → "/><Run Text="{Binding Target, Mode=OneWay}"/><Run Text=" · ports "/><Run Text="{Binding Ports, Mode=OneWay}"/><Run Text=" · in front: "/><Run Text="{Binding Filter, Mode=OneWay}"/>
+                            </TextBlock>
+                            <Button Content="Show the path" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Padding="0" MinHeight="24" Click="ShowExposure_Click"
+                                    AutomationProperties.Name="{Binding Entry, StringFormat=Show the path from the internet to {0}}"/>
+                          </StackPanel>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Margin="0,18,0,6">
+                  <TextBlock Text="Internet traffic" FontWeight="SemiBold"/>
+                  <Border Style="{StaticResource Badge}" Background="{DynamicResource InternetSoft}" Margin="8,0,0,0"><TextBlock Text="{Binding InternetClass}" Foreground="{DynamicResource Internet}" FontSize="12"/></Border>
+                </StackPanel>
+                <TextBlock Text="{Binding InternetSummary}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <ItemsControl ItemsSource="{Binding InternetSteps}" ItemTemplate="{StaticResource StepTemplate}" Tag="{DynamicResource Internet}" Focusable="False"/>
+                <TextBlock Text="{Binding TraceRoute}" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding TraceNsg, StringFormat=NSG: {0}}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+
+                <TextBlock Text="To on-premises" FontWeight="SemiBold" Margin="0,18,0,6"/>
+                <TextBlock Text="{Binding OnPremSummary}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <ItemsControl ItemsSource="{Binding OnPremSteps}" ItemTemplate="{StaticResource StepTemplate}" Tag="{DynamicResource OnPrem}" Focusable="False"/>
+
+                <TextBlock Text="Other VNets" FontWeight="SemiBold" Margin="0,12,0,6" Visibility="{Binding EastWestLines.Count, Converter={StaticResource IfAny}}"/>
+                <ItemsControl ItemsSource="{Binding EastWestLines}" Focusable="False">
+                  <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource Text2}" Margin="0,0,0,4"/></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <WrapPanel Margin="0,16,0,0">
+                  <Button Content="Route table" Click="GoRoutes_Click" Margin="0,0,8,8"/>
+                  <Button Content="Firewall rules" Click="GoFirewall_Click" Margin="0,0,8,8"/>
+                  <Button x:Name="RefreshSubnetButton" Click="RefreshSubnet_Click" Margin="0,0,0,8" IsEnabled="False"
+                          AutomationProperties.Name="Refresh this subnet from Azure"
+                          ToolTip="Re-reads this subnet's VNet, NSG, route table, NAT gateway and appliances, for changes the scan missed. Read-only: nothing in Azure changes.">
+                    <StackPanel Orientation="Horizontal">
+                      <Path Data="M13.5,3 A6,6 0 1 0 15,8 M13.5,3 L13.5,6.5 L10,6.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                            StrokeThickness="1.6" Width="16" Height="16" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                      <TextBlock Text="Refresh from Azure"/>
+                    </StackPanel>
+                  </Button>
+                </WrapPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+        </Grid>
+      </TabItem>
+
+      <!-- Egress -->
+      <TabItem x:Name="EgressTab" Header="Egress">
+        <DockPanel Margin="16">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left">
+              <TextBlock Text="How each subnet reaches the internet and on-premises." Style="{StaticResource MutedText}"/>
+              <TextBlock Text="{Binding EgressHeadline}" Foreground="{DynamicResource Warn}" FontWeight="Medium"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <CheckBox Content="Only issues" IsChecked="{Binding EgressOnlyIssues}" Margin="0,0,12,0"/>
+              <TextBox Width="240" Tag="Filter subnets" Text="{Binding EgressFilter, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Filter subnets" ToolTip="Filter by subscription, VNet, subnet or prefix"/>
+            </StackPanel>
+          </DockPanel>
+          <DataGrid x:Name="EgressGrid" ItemsSource="{Binding EgressRows}" MouseDoubleClick="EgressGrid_DoubleClick" PreviewKeyDown="EgressGrid_PreviewKeyDown" AutomationProperties.Name="Egress by subnet">
+            <DataGrid.Columns>
+              <!-- Subnet with its prefix, VNet and subscription under it: four columns folded into one. -->
+              <DataGridTemplateColumn Header="Subnet" SortMemberPath="Subnet" MinWidth="200" ClipboardContentBinding="{Binding Subnet}">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <StackPanel ToolTip="{Binding Subscription}">
+                      <TextBlock><Run Text="{Binding Subnet, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="  "/><Run Text="{Binding Prefix, Mode=OneWay}" FontFamily="{DynamicResource Font.Mono}" Foreground="{DynamicResource Text2}"/></TextBlock>
+                      <TextBlock Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis"><Run Text="{Binding Vnet, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Subscription, Mode=OneWay}"/></TextBlock>
+                    </StackPanel>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="Internet path" Binding="{Binding Internet}" Width="*" MinWidth="200" ElementStyle="{StaticResource CellWrap}"/>
+              <DataGridTextColumn Header="Next hop" Binding="{Binding NextHop}" MinWidth="110">
+                <DataGridTextColumn.ElementStyle>
+                  <Style TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+                    <Setter Property="ToolTip" Value="{Binding Source, StringFormat=Routes: {0}}"/>
+                  </Style>
+                </DataGridTextColumn.ElementStyle>
+              </DataGridTextColumn>
+              <DataGridTextColumn Header="NSG verdict" Binding="{Binding Nsg}" MinWidth="110" ElementStyle="{StaticResource CellText}"/>
+              <DataGridTextColumn Header="On-premises path" Binding="{Binding OnPrem}" Width="*" MinWidth="180" ElementStyle="{StaticResource CellWrap}"/>
+              <DataGridTemplateColumn Header="Check" SortMemberPath="CheckKind">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Check}">
+                      <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+                          <Setter Property="Foreground" Value="{DynamicResource Text2}"/>
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding CheckKind}" Value="Bypass"><Setter Property="Foreground" Value="{DynamicResource Warn}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger>
+                            <DataTrigger Binding="{Binding CheckKind}" Value="Ok"><Setter Property="Foreground" Value="{DynamicResource Ok}"/></DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </TextBlock.Style>
+                    </TextBlock>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+      <!-- Routes -->
+      <TabItem x:Name="RoutesTab" Header="Routes">
+        <DockPanel Margin="16">
+          <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <DockPanel LastChildFill="False">
+              <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="{Binding RoutesHeader}" Style="{StaticResource SectionTitle}"/>
+                <TextBlock Text="{Binding TraceVerified}" Style="{StaticResource MutedText}"/>
+              </StackPanel>
+              <ComboBox DockPanel.Dock="Right" Width="300" ItemsSource="{Binding Subnets}" SelectedItem="{Binding SelectedSubnet}" DisplayMemberPath="Display"
+                        IsEditable="True" TextSearch.TextPath="Display" AutomationProperties.Name="Subnet (type to search)"/>
+            </DockPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+              <TextBlock Text="Which route wins for" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <TextBox Width="180" Tag="Destination IP" Text="{Binding RouteProbe, UpdateSourceTrigger=PropertyChanged}" FontFamily="{DynamicResource Font.Mono}" AutomationProperties.Name="Destination IP" ToolTip="Destination IP, for example 10.20.4.9"/>
+              <TextBlock Text="{Binding RouteProbeResult}" VerticalAlignment="Center" Margin="12,0,0,0" FontWeight="Medium"/>
+            </StackPanel>
+          </StackPanel>
+          <DataGrid ItemsSource="{Binding RouteRows}" AutomationProperties.Name="Route table">
+            <DataGrid.RowStyle>
+              <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                <Setter Property="Background" Value="{DynamicResource Panel}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsWinner}" Value="True"><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger>
+                  <DataTrigger Binding="{Binding State}" Value="Invalid"><Setter Property="Foreground" Value="{DynamicResource Text2}"/></DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="" SortMemberPath="IsWinner" MinWidth="70">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <Border Style="{StaticResource Badge}" Background="{DynamicResource OkSoft}" Margin="0" ToolTip="The route Azure uses for the destination IP above" AutomationProperties.Name="Wins"
+                            Visibility="{Binding IsWinner, Converter={StaticResource Visible}}">
+                      <TextBlock Text="Wins" Foreground="{DynamicResource Ok}" FontSize="12" FontWeight="SemiBold"/>
+                    </Border>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="Source" Binding="{Binding Source}"/>
+              <DataGridTextColumn Header="Prefix" Binding="{Binding Prefix}"/>
+              <DataGridTextColumn Header="Next hop type" Binding="{Binding NextHopType}"/>
+              <DataGridTextColumn Header="Next hop IP" Binding="{Binding NextHopIp}"/>
+              <DataGridTextColumn Header="State" Binding="{Binding State}"/>
+              <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+      <!-- Firewall rules -->
+      <TabItem x:Name="FirewallTab" Header="Firewall rules">
+        <DockPanel Margin="16">
+          <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <DockPanel LastChildFill="False">
+              <TextBlock DockPanel.Dock="Left" Text="{Binding FirewallHeader}" Style="{StaticResource SectionTitle}"/>
+              <ComboBox DockPanel.Dock="Right" Width="240" ItemsSource="{Binding Firewalls}" SelectedItem="{Binding SelectedFirewall}" DisplayMemberPath="Name" AutomationProperties.Name="Firewall"/>
+            </DockPanel>
+            <WrapPanel Margin="0,12,0,0">
+              <TextBox Width="260" Tag="Search rules" Text="{Binding FirewallSearch, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Search rules" ToolTip="Search by IP, port, FQDN or name" Margin="0,0,24,0"/>
+              <TextBlock Text="Test a flow" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="Medium"/>
+              <TextBox Width="140" Tag="Source IP" Text="{Binding FlowSource, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Source IP" ToolTip="Source IP" Margin="0,0,6,0"/>
+              <TextBlock Text="→" VerticalAlignment="Center" Margin="0,0,6,0"/>
+              <TextBox Width="200" Tag="Destination IP or FQDN" Text="{Binding FlowDestination, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Destination IP or FQDN" ToolTip="Destination IP or FQDN" Margin="0,0,6,0"/>
+              <TextBox Width="70" Tag="Port" Text="{Binding FlowPort, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Port" ToolTip="Port"/>
+            </WrapPanel>
+            <TextBlock Text="{Binding FlowResult}" Margin="0,8,0,0" FontWeight="Medium" Foreground="{DynamicResource Ring}" Visibility="{Binding FlowResult, Converter={StaticResource IfAny}}"/>
+          </StackPanel>
+          <DataGrid ItemsSource="{Binding FirewallRuleRows}" AutomationProperties.Name="Firewall rules in processing order">
+            <DataGrid.RowStyle>
+              <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                <Setter Property="Background" Value="{DynamicResource Panel}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsHit}" Value="True"><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="" SortMemberPath="IsHit" MinWidth="70">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <Border Style="{StaticResource Badge}" Background="{DynamicResource OkSoft}" Margin="0" ToolTip="The first rule that matches the flow being tested" AutomationProperties.Name="Match"
+                            Visibility="{Binding IsHit, Converter={StaticResource Visible}}">
+                      <TextBlock Text="Match" Foreground="{DynamicResource Ok}" FontSize="12" FontWeight="SemiBold"/>
+                    </Border>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="#" Binding="{Binding Order}"/>
+              <DataGridTextColumn Header="Policy" Binding="{Binding PolicyDisplay}"/>
+              <DataGridTextColumn Header="Group" Binding="{Binding Group}"/>
+              <DataGridTextColumn Header="Collection" Binding="{Binding Collection}"/>
+              <DataGridTextColumn Header="Action" Binding="{Binding Action}"/>
+              <DataGridTextColumn Header="Type" Binding="{Binding Type}"/>
+              <DataGridTextColumn Header="Rule" Binding="{Binding Name}"/>
+              <DataGridTextColumn Header="Sources" Binding="{Binding Sources}" Width="*"/>
+              <DataGridTextColumn Header="Destinations" Binding="{Binding Destinations}" Width="*"/>
+              <DataGridTextColumn Header="Ports" Binding="{Binding Ports}"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+      <!-- Inbound flows: what firewall rules let into Azure -->
+      <TabItem x:Name="InboundTab" Header="Inbound flows">
+        <DockPanel Margin="16">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <CheckBox Content="Only from the internet or any source" IsChecked="{Binding InboundOnlyInternet}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+              <TextBox Width="220" Tag="Search flows" Text="{Binding InboundSearch, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Search inbound flows" ToolTip="Search by IP, port, rule, collection or policy"/>
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Text="Inbound flows allowed by firewall rules" Style="{StaticResource SectionTitle}"/>
+              <TextBlock Text="{Binding InboundHeadline}" Style="{StaticResource MutedText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+          </DockPanel>
+          <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding InboundNotes}" Margin="0,12,0,0" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Style="{StaticResource MutedText}" Margin="0,0,0,4"/></DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,12,0,0"
+                     Text="Built from the open snapshot: DNAT rules, and network and application rules whose source is outside the scanned VNets and whose destination is inside them, from every firewall's policy including inherited parent policies. Nothing is sent to or changed in Azure."/>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions>
+            <TextBlock Grid.ColumnSpan="3" Style="{StaticResource MutedText}" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="460" TextAlignment="Center"
+                       Text="{Binding InboundEmptyText}" Visibility="{Binding InboundEmptyText, Converter={StaticResource IfAny}}"/>
+          <DataGrid x:Name="InboundGrid" ItemsSource="{Binding InboundFlowRows}" AutomationProperties.Name="Inbound flows allowed by firewall rules" EnableRowVirtualization="True"
+                    Visibility="{Binding InboundFlowRows.Count, Converter={StaticResource IfAny}}">
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="Risk" SortMemberPath="RiskRank" MinWidth="80" CellTemplate="{StaticResource RiskCell}"/>
+              <DataGridTemplateColumn Header="From" Width="*" MinWidth="140" SortMemberPath="SourceKind">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <StackPanel>
+                      <TextBlock Text="{Binding SourceKind}" TextWrapping="Wrap"/>
+                      <TextBlock Text="{Binding Source}" TextWrapping="Wrap" Foreground="{DynamicResource Text2}"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="Reaches" Width="1.4*" MinWidth="180" SortMemberPath="Target">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <StackPanel>
+                      <TextBlock Text="{Binding Target}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding ReachesDetail}" TextWrapping="Wrap" Foreground="{DynamicResource Text2}"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="Ports" Width="Auto" MinWidth="90" SortMemberPath="Ports">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <StackPanel>
+                      <TextBlock Text="{Binding Ports}" TextWrapping="Wrap"/>
+                      <TextBlock Text="{Binding Protocols}" TextWrapping="Wrap" Foreground="{DynamicResource Text2}"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="Rule" Width="*" MinWidth="160" SortMemberPath="Rule">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <StackPanel>
+                      <TextBlock Text="{Binding Rule}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding Collection}" TextWrapping="Wrap" Foreground="{DynamicResource Text2}"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="Firewall" Width="*" MinWidth="140" SortMemberPath="Firewall">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <StackPanel>
+                      <TextBlock Text="{Binding Firewall}" TextWrapping="Wrap"/>
+                      <TextBlock Text="{Binding Policy}" TextWrapping="Wrap" Foreground="{DynamicResource Text2}"/>
+                    </StackPanel>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="Type" Binding="{Binding Type}" MinWidth="80" ElementStyle="{StaticResource CellText}"/>
+            </DataGrid.Columns>
+          </DataGrid>
+          <!-- Why the selected flow matters, and the full rule path -->
+          <Border Grid.Column="2" Style="{StaticResource PanelBorder}" VerticalAlignment="Top" DataContext="{Binding SelectedItem, ElementName=InboundGrid}"
+                  Visibility="{Binding SelectedItem, ElementName=InboundGrid, Converter={StaticResource IfAny}}" AutomationProperties.Name="Selected inbound flow">
+            <StackPanel>
+              <TextBlock Text="{Binding Rule}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding Why}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+              <TextBlock Text="From" Style="{StaticResource MutedText}" Margin="0,10,0,0"/><TextBlock Text="{Binding Source}" TextWrapping="Wrap"/>
+              <TextBlock Text="Destination address" Style="{StaticResource MutedText}" Margin="0,10,0,0"/><TextBlock Text="{Binding Destination}" TextWrapping="Wrap" FontFamily="{DynamicResource Font.Mono}"/>
+              <TextBlock Text="Reaches" Style="{StaticResource MutedText}" Margin="0,10,0,0"/><TextBlock Text="{Binding ReachesDetail}" TextWrapping="Wrap"/>
+              <TextBlock Text="Ports and protocol" Style="{StaticResource MutedText}" Margin="0,10,0,0"/><TextBlock TextWrapping="Wrap"><Run Text="{Binding Ports, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Protocols, Mode=OneWay}"/></TextBlock>
+              <TextBlock Text="Rule path" Style="{StaticResource MutedText}" Margin="0,10,0,0"/>
+              <TextBlock TextWrapping="Wrap"><Run Text="{Binding Firewall, Mode=OneWay}"/><Run Text=" › "/><Run Text="{Binding Policy, Mode=OneWay}"/><Run Text=" › "/><Run Text="{Binding Collection, Mode=OneWay}"/><Run Text=" › "/><Run Text="{Binding Rule, Mode=OneWay}"/></TextBlock>
+            </StackPanel>
+          </Border>
+          </Grid>
+        </DockPanel>
+      </TabItem>
+
+      <!-- NSG rules -->
+      <TabItem x:Name="NsgTab" Header="NSG rules">
+        <DockPanel Margin="16">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+            <TextBlock DockPanel.Dock="Left" Text="{Binding NsgHeader}" Style="{StaticResource SectionTitle}"/>
+            <ComboBox DockPanel.Dock="Right" Width="260" ItemsSource="{Binding Nsgs}" SelectedItem="{Binding SelectedNsg}" DisplayMemberPath="Name"
+                      IsEditable="True" TextSearch.TextPath="Name" AutomationProperties.Name="Network security group (type to search)"/>
+          </DockPanel>
+          <DataGrid ItemsSource="{Binding NsgRows}" AutomationProperties.Name="NSG rules">
+            <DataGrid.RowStyle>
+              <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                <Setter Property="Background" Value="{DynamicResource Panel}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding IsDefault}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Text2}"/></DataTrigger>
+                  <DataTrigger Binding="{Binding Risky}" Value="True"><Setter Property="Background" Value="{DynamicResource BadSoft}"/><Setter Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger>
+                  <DataTrigger Binding="{Binding Shadowed}" Value="True"><Setter Property="Background" Value="{DynamicResource WarnSoft}"/></DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Direction" Binding="{Binding Direction}"/>
+              <DataGridTextColumn Header="Priority" Binding="{Binding Priority}"/>
+              <DataGridTextColumn Header="Name" Binding="{Binding Name}"/>
+              <DataGridTextColumn Header="Access" Binding="{Binding Access}"/>
+              <DataGridTextColumn Header="Protocol" Binding="{Binding Protocol}"/>
+              <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="*"/>
+              <DataGridTextColumn Header="Destination" Binding="{Binding Destination}" Width="*"/>
+              <DataGridTextColumn Header="Ports" Binding="{Binding Ports}"/>
+              <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+      <!-- Hybrid -->
+      <TabItem x:Name="HybridTab" Header="Hybrid">
+        <DockPanel Margin="16">
+          <TextBlock DockPanel.Dock="Top" Text="ExpressRoute, VPN and learned routes" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+          <DataGrid ItemsSource="{Binding HybridRows}" AutomationProperties.Name="Hybrid connectivity">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Kind" Binding="{Binding Kind}"/>
+              <DataGridTextColumn Header="Name" Binding="{Binding Name}"/>
+              <DataGridTextColumn Header="Detail" Binding="{Binding Detail}" Width="*"/>
+              <DataGridTextColumn Header="Status" Binding="{Binding Status}"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+      <!-- DNS -->
+      <TabItem x:Name="DnsTab" Header="DNS">
+        <ScrollViewer Margin="16" VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <TextBlock Text="DNS per virtual network" Style="{StaticResource SectionTitle}"/>
+            <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,2,0,10"
+                       Text="Which DNS servers each VNet uses, and which private DNS zones resolve there. With custom DNS servers, the zones linked to the server's own VNet are the ones that count."/>
+            <DataGrid ItemsSource="{Binding DnsVnetRows}" MaxHeight="420" AutomationProperties.Name="DNS per virtual network">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="VNet" Binding="{Binding Vnet}"/>
+                <DataGridTextColumn Header="Subscription" Binding="{Binding Subscription}"/>
+                <DataGridTextColumn Header="DNS servers" Binding="{Binding Servers}"/>
+                <DataGridTextColumn Header="Served by" Binding="{Binding ServedBy}"/>
+                <DataGridTextColumn Header="Private zones that resolve" Binding="{Binding Zones}" Width="*"/>
+                <DataGridTextColumn Header="Forwarded domains" Binding="{Binding Forwarding}" Width="*"/>
+                <DataGridTextColumn Header="Note" Binding="{Binding Note}" Width="*">
+                  <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Foreground" Value="{DynamicResource Warn}"/></Style></DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+              </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="Private DNS zones" Style="{StaticResource SectionTitle}" Margin="0,24,0,10"/>
+            <DataGrid ItemsSource="{Binding DnsZoneRows}" MaxHeight="420" AutomationProperties.Name="Private DNS zones">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Zone" Binding="{Binding Zone}"/>
+                <DataGridTextColumn Header="Subscription" Binding="{Binding Subscription}"/>
+                <DataGridTextColumn Header="Linked VNets" Binding="{Binding LinkedVnets}" Width="*"/>
+              </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="Forwarding rules" Style="{StaticResource SectionTitle}" Margin="0,24,0,2"/>
+            <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,2,0,10"
+                       Text="DNS Private Resolver forwarding rulesets: queries from the linked VNets for these domains go to the target DNS servers instead of Azure DNS."/>
+            <DataGrid ItemsSource="{Binding DnsForwardRows}" MaxHeight="420" AutomationProperties.Name="DNS forwarding rules">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Domain" Binding="{Binding Domain}"/>
+                <DataGridTextColumn Header="Forwarded to" Binding="{Binding Targets}"/>
+                <DataGridTextColumn Header="Where" Binding="{Binding Where}"/>
+                <DataGridTextColumn Header="State" Binding="{Binding State}"/>
+                <DataGridTextColumn Header="Ruleset" Binding="{Binding Ruleset}"/>
+                <DataGridTextColumn Header="Subscription" Binding="{Binding Subscription}"/>
+                <DataGridTextColumn Header="Linked VNets" Binding="{Binding LinkedVnets}" Width="*"/>
+              </DataGrid.Columns>
+            </DataGrid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Findings -->
+      <TabItem x:Name="FindingsTab" Header="Findings">
+        <DockPanel Margin="16">
+          <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <TextBlock Text="{Binding FindingsHeadline}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <WrapPanel>
+              <TextBox Width="215" Tag="Filter findings" AutomationProperties.Name="Filter findings" Text="{Binding FindingSearch, UpdateSourceTrigger=PropertyChanged, Delay=180}" Margin="0,0,8,6"/>
+              <ComboBox Width="145" ItemsSource="{Binding FindingSeverities}" SelectedItem="{Binding FindingSeverity}" AutomationProperties.Name="Severity" Margin="0,0,8,6"/>
+              <Button Content="Export all CSV" Click="FindingsCsv_Click" ToolTip="Export all findings in this snapshot"/>
+            </WrapPanel>
+            <WrapPanel>
+              <CheckBox Content="Reachable from the internet" IsChecked="{Binding FindingsOnlyInbound}" Margin="0,0,12,0" VerticalAlignment="Center"
+                        ToolTip="Show only findings on resources the internet can reach (inbound exposure)"/>
+              <CheckBox Content="Outbound firewall bypass" IsChecked="{Binding FindingsOnlyBypass}" Margin="0,0,12,0" VerticalAlignment="Center"
+                        ToolTip="Show only findings on subnets that reach the internet without the firewall (outbound only: nothing says they can be reached)"/>
+            </WrapPanel>
+          </StackPanel>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto" MinWidth="0" MaxWidth="640"/></Grid.ColumnDefinitions>
+          <DataGrid x:Name="FindingsGrid" ItemsSource="{Binding FindingRows}" AutomationProperties.Name="Findings">
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="Severity" SortMemberPath="Severity">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <StackPanel>
+                      <Border HorizontalAlignment="Left" AutomationProperties.Name="{Binding Severity, StringFormat={}{0} severity}">
+                        <Border.Style>
+                          <Style TargetType="Border" BasedOn="{StaticResource Badge}">
+                            <Setter Property="Background" Value="{DynamicResource Muted}"/>
+                            <Setter Property="Margin" Value="0"/>
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding Severity}" Value="High"><Setter Property="Background" Value="{DynamicResource BadSoft}"/></DataTrigger>
+                              <DataTrigger Binding="{Binding Severity}" Value="Medium"><Setter Property="Background" Value="{DynamicResource WarnSoft}"/></DataTrigger>
+                              <!-- Inferred findings are a prompt to verify, not an alarm: keep them neutral. -->
+                              <DataTrigger Binding="{Binding Inferred}" Value="True"><Setter Property="Background" Value="{DynamicResource Muted}"/></DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding Severity}" FontSize="12" FontWeight="SemiBold">
+                          <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                              <Setter Property="Foreground" Value="{DynamicResource Text2}"/>
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding Severity}" Value="High"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Severity}" Value="Medium"><Setter Property="Foreground" Value="{DynamicResource Warn}"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Inferred}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Text2}"/></DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </TextBlock.Style>
+                        </TextBlock>
+                      </Border>
+                      <TextBlock Text="Inferred · verify" Style="{StaticResource MutedText}" FontSize="11" Margin="0,4,0,0"
+                                 Visibility="{Binding Inferred, Converter={StaticResource Visible}}"
+                                 ToolTip="Worked out from configuration, not confirmed from Azure's effective state. Worth checking."/>
+                    </StackPanel>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="Exposure" SortMemberPath="ExposureRank">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+                      <Border Style="{StaticResource Badge}" Background="{DynamicResource InternetSoft}" Margin="0,0,4,0"
+                              Visibility="{Binding Inbound, Converter={StaticResource Visible}}" AutomationProperties.Name="Reachable from the internet"
+                              ToolTip="The internet can reach this resource or its subnet">
+                        <TextBlock Text="Inbound" Foreground="{DynamicResource Internet}" FontSize="12" FontWeight="SemiBold"/>
+                      </Border>
+                      <Border Style="{StaticResource Badge}" Background="{DynamicResource WarnSoft}"
+                              Visibility="{Binding Bypass, Converter={StaticResource Visible}}" AutomationProperties.Name="Outbound firewall bypass"
+                              ToolTip="Its subnet reaches the internet without the firewall (outbound only)">
+                        <TextBlock Text="Bypass" Foreground="{DynamicResource Warn}" FontSize="12" FontWeight="SemiBold"/>
+                      </Border>
+                    </StackPanel>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="Finding" Binding="{Binding Title}" Width="2*" MinWidth="220" ElementStyle="{StaticResource CellWrap}"/>
+              <DataGridTextColumn Header="Code" Binding="{Binding Code}" MinWidth="90" ElementStyle="{StaticResource CellText}"/>
+            </DataGrid.Columns>
+          </DataGrid>
+            <GridSplitter Grid.Column="1" Width="10" HorizontalAlignment="Stretch" Background="Transparent" ResizeBehavior="PreviousAndNext"
+                          AutomationProperties.Name="Resize finding details" ToolTip="Drag to resize the details"
+                          Visibility="{Binding SelectedItem, ElementName=FindingsGrid, Converter={StaticResource IfAny}}"/>
+            <Border Grid.Column="2" Width="340" MinWidth="260" DataContext="{Binding SelectedItem, ElementName=FindingsGrid}">
+              <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource PanelBorder}">
+                  <Style.Triggers><DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                </Style>
+              </Border.Style>
+              <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="14">
+                  <DockPanel><Button DockPanel.Dock="Right" Content="×" AutomationProperties.Name="Close finding details" Click="CloseFinding_Click"/>
+                    <TextBlock Text="Finding details" Style="{StaticResource MutedText}" VerticalAlignment="Center"/></DockPanel>
+                  <TextBlock Text="{Binding Title}" TextWrapping="Wrap" Style="{StaticResource SectionTitle}" Margin="0,10"/>
+                  <TextBlock Text="{Binding Severity, StringFormat={}{0} severity}" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" Margin="0,8,0,16"/>
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Copy ID" Click="FindingCopyId_Click" Style="{StaticResource LinkButton}" Padding="0" MinHeight="24"
+                            AutomationProperties.Name="Copy the resource ID"/>
+                    <TextBlock Text="Resource" Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
+                  </DockPanel>
+                  <TextBlock Text="{Binding ResourceId}" Style="{StaticResource Mono}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                  <WrapPanel Margin="0,16,0,0">
+                    <Button Content="Show on topology" Click="FindingTopology_Click" Margin="0,0,8,8"/>
+                  </WrapPanel>
+                </StackPanel>
+              </ScrollViewer>
+            </Border>
+          </Grid>
+        </DockPanel>
+      </TabItem>
+
+      <!-- Reachability (F1): snapshot only, never calls Azure -->
+      <TabItem x:Name="ReachTab" Header="Reachability">
+        <DockPanel Margin="16">
+          <Border DockPanel.Dock="Top" Style="{StaticResource PanelBorder}" Padding="16" Margin="0,0,0,12">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" MinWidth="134"/><ColumnDefinition Width="7"/>
+                <ColumnDefinition Width="*" MinWidth="116"/><ColumnDefinition Width="7"/>
+                <ColumnDefinition Width="2*" MinWidth="120"/><ColumnDefinition Width="7"/>
+                <ColumnDefinition Width="82"/><ColumnDefinition Width="7"/>
+                <ColumnDefinition Width="64"/><ColumnDefinition Width="7"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+              <TextBlock Text="Source subnet" Style="{StaticResource MutedText}" Margin="0,0,0,4"/>
+              <ComboBox Grid.Row="1" ItemsSource="{Binding DataContext.Subnets, RelativeSource={RelativeSource AncestorType=Window}}" SelectedItem="{Binding Source}"
+                        DisplayMemberPath="Display" IsEditable="True" TextSearch.TextPath="Display" AutomationProperties.Name="Source subnet (type to search)"/>
+              <TextBlock Grid.Column="2" Text="Source IP (optional)" Style="{StaticResource MutedText}" Margin="0,0,0,4"/>
+              <TextBox Grid.Column="2" Grid.Row="1" Tag="Any in subnet" Text="{Binding SourceIp, UpdateSourceTrigger=PropertyChanged}" FontFamily="{DynamicResource Font.Mono}"
+                       AutomationProperties.Name="Source IP, optional"/>
+              <TextBlock Grid.Column="4" Text="Destination" Style="{StaticResource MutedText}" Margin="0,0,0,4"/>
+              <TextBox Grid.Column="4" Grid.Row="1" Tag="IP address, or Internet" Text="{Binding Destination, UpdateSourceTrigger=PropertyChanged}"
+                       AutomationProperties.Name="Destination IP, or Internet"/>
+              <TextBlock Grid.Column="6" Text="Protocol" Style="{StaticResource MutedText}" Margin="0,0,0,4"/>
+              <ComboBox Grid.Column="6" Grid.Row="1" ItemsSource="{x:Static vm:ReachabilityViewModel.Protocols}" SelectedItem="{Binding Protocol}" AutomationProperties.Name="Protocol"/>
+              <TextBlock Grid.Column="8" Text="Port" Style="{StaticResource MutedText}" Margin="0,0,0,4"/>
+              <TextBox Grid.Column="8" Grid.Row="1" Tag="443" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}" FontFamily="{DynamicResource Font.Mono}" AutomationProperties.Name="Destination port"/>
+              <Button Grid.Column="10" Grid.Row="1" Content="Check _path" Style="{StaticResource PrimaryButton}" Click="ReachCheck_Click" IsEnabled="{Binding DataContext.HasSnapshot, RelativeSource={RelativeSource AncestorType=Window}}"/>
+              <TextBlock Grid.Row="2" Grid.ColumnSpan="11" Text="{Binding Error}" Foreground="{DynamicResource Bad}" Margin="0,8,0,0" TextWrapping="Wrap"
+                         Visibility="{Binding Error, Converter={StaticResource IfAny}}" AutomationProperties.LiveSetting="Assertive"/>
+            </Grid>
+          </Border>
+
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions>
+
+            <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="4,8,0,0" VerticalAlignment="Top"
+                       Visibility="{Binding HasResult, Converter={StaticResource Hidden}}"
+                       Text="Pick a source subnet and a destination, then Check path. Each hop shows what decided it, and whether that was confirmed from Azure's effective state or inferred from configuration."/>
+
+            <Border Style="{StaticResource PanelBorder}" Visibility="{Binding HasResult, Converter={StaticResource Visible}}">
+              <DockPanel>
+                <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="14,12">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding EvidenceSummary}" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    <Border x:Name="ReachVerdictBadge" VerticalAlignment="Center" Margin="0,0,10,0">
+                      <Border.Style>
+                        <Style TargetType="Border" BasedOn="{StaticResource Badge}">
+                          <Setter Property="Background" Value="{DynamicResource Muted}"/>
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding VerdictKind}" Value="Allowed"><Setter Property="Background" Value="{DynamicResource OkSoft}"/></DataTrigger>
+                            <DataTrigger Binding="{Binding VerdictKind}" Value="AllowedBypassesFirewall"><Setter Property="Background" Value="{DynamicResource WarnSoft}"/></DataTrigger>
+                            <DataTrigger Binding="{Binding VerdictKind}" Value="Blocked"><Setter Property="Background" Value="{DynamicResource BadSoft}"/></DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </Border.Style>
+                      <TextBlock Text="{Binding VerdictText}" FontWeight="SemiBold" FontSize="12">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource Text2}"/>
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding VerdictKind}" Value="Allowed"><Setter Property="Foreground" Value="{DynamicResource Ok}"/></DataTrigger>
+                              <DataTrigger Binding="{Binding VerdictKind}" Value="AllowedBypassesFirewall"><Setter Property="Foreground" Value="{DynamicResource Warn}"/></DataTrigger>
+                              <DataTrigger Binding="{Binding VerdictKind}" Value="Blocked"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
+                    </Border>
+                    <TextBlock Text="{Binding Headline}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" x:Name="ReachHeadline"/>
+                  </DockPanel>
+                </Border>
+                <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="14,10">
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Ask _Network Watcher" Click="ReachConfirm_Click" IsEnabled="{Binding IsConfirming, Converter={x:Static v:Not.Instance}}"
+                            ToolTip="Runs next hop and IP flow verify from a VM in the source subnet. Read-only, but it calls Azure with your sign-in."
+                            AutomationProperties.Name="Ask Network Watcher to confirm this path"/>
+                    <Button DockPanel.Dock="Right" Content="Cance_l check" Click="ReachCancel_Click" Margin="0,0,8,0"
+                            Visibility="{Binding IsConfirming, Converter={StaticResource Visible}}"
+                            ToolTip="Stops waiting for Network Watcher. You can ask again straight away."
+                            AutomationProperties.Name="Cancel the Network Watcher check"/>
+                    <TextBlock Text="{Binding WatcherText}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Text2}" Margin="0,0,12,0"
+                               AutomationProperties.LiveSetting="Polite"/>
+                  </DockPanel>
+                </Border>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                  <ItemsControl ItemsSource="{Binding Hops}" ItemTemplate="{StaticResource HopTemplate}" AutomationProperties.Name="Hops on the path" Focusable="False"/>
+                </ScrollViewer>
+              </DockPanel>
+            </Border>
+
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+              <StackPanel>
+                <Border Style="{StaticResource PanelBorder}" Padding="16" Margin="0,0,0,16" Visibility="{Binding HasResult, Converter={StaticResource Visible}}">
+                  <StackPanel>
+                    <TextBlock Text="Path summary" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <TextBlock Text="{Binding Summary}" TextWrapping="Wrap"/>
+                    <Button Content="Copy as text" Click="ReachCopy_Click" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+                  </StackPanel>
+                </Border>
+                <Border Style="{StaticResource PanelBorder}" Padding="16" Margin="0,0,0,16">
+                  <StackPanel>
+                    <TextBlock Text="How sure is this?" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <DockPanel Margin="0,0,0,8">
+                      <Border DockPanel.Dock="Left" Style="{StaticResource Badge}" Background="{DynamicResource OkSoft}" VerticalAlignment="Top" Margin="0,0,8,0">
+                        <TextBlock Text="Confirmed" Foreground="{DynamicResource Ok}" FontSize="12"/>
+                      </Border>
+                      <TextBlock TextWrapping="Wrap" Text="Read from Azure's effective routes or effective security rules for the NIC."/>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,8">
+                      <Border DockPanel.Dock="Left" Style="{StaticResource Badge}" Background="{DynamicResource Muted}" VerticalAlignment="Top" Margin="0,0,8,0">
+                        <TextBlock Text="Inferred" Foreground="{DynamicResource Text2}" FontSize="12"/>
+                      </Border>
+                      <TextBlock TextWrapping="Wrap" Text="Worked out from configuration in the snapshot, such as firewall policy, peering settings or route tables."/>
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Text="Scan with effective routes (and the optional Network Effective State Reader role) to confirm more hops."/>
+                  </StackPanel>
+                </Border>
+                <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap"
+                           Text="Checks run against the open snapshot. Nothing is sent to or changed in Azure."/>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </DockPanel>
+      </TabItem>
+
+      <!-- Internet exposure (F2): snapshot only, never calls Azure -->
+      <TabItem x:Name="ExposureTab" Header="Internet exposure">
+        <DockPanel Margin="16">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <CheckBox Content="Only paths with just an NSG in front" IsChecked="{Binding OnlyUnfiltered}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+              <Button Content="Copy as text" Click="ExposureCopy_Click" IsEnabled="{Binding HasSnapshot}"/>
+            </StackPanel>
+            <StackPanel>
+              <TextBlock x:Name="ExposureHeadline" Text="{Binding Headline}" Style="{StaticResource MutedText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+          </DockPanel>
+
+          <!-- Exposure summary: three figures, each a button that opens the list behind it. -->
+          <Border DockPanel.Dock="Top" Style="{StaticResource PanelBorder}" Margin="0,0,0,12" Visibility="{Binding HasSnapshot, Converter={StaticResource Visible}}">
+            <UniformGrid Columns="3">
+              <Button Style="{StaticResource SummaryCell}" Click="ExposureAll_Click" AutomationProperties.Name="{Binding TotalCount, StringFormat={}{0} ways in from the internet. Show all}">
+                <StackPanel>
+                  <TextBlock Text="{Binding TotalCount}" FontSize="24" FontWeight="SemiBold"/>
+                  <TextBlock Text="ways in from the internet" FontWeight="Medium"/>
+                  <TextBlock Text="{Binding HighCount, StringFormat={}{0} rated high}" Style="{StaticResource MutedText}"/>
+                </StackPanel>
+              </Button>
+              <Button Click="ExposureUnfiltered_Click" BorderThickness="1,0,0,0" AutomationProperties.Name="{Binding UnfilteredCount, StringFormat={}{0} with no firewall or WAF in front. Show them}">
+                <Button.Style>
+                  <Style TargetType="Button" BasedOn="{StaticResource SummaryCell}">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding UnfilteredCount, Converter={x:Static v:CountBadge.Instance}}" Value="">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                    <Setter Property="Background" Value="{DynamicResource BadSoft}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Bad}"/>
+                  </Style>
+                </Button.Style>
+                <StackPanel>
+                  <TextBlock Text="{Binding UnfilteredCount}" FontSize="24" FontWeight="SemiBold" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                  <TextBlock Text="with no firewall or WAF in front" FontWeight="Medium" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                  <TextBlock Text="only an NSG, or nothing, stands in the way" Style="{StaticResource MutedText}"/>
+                </StackPanel>
+              </Button>
+              <Button Style="{StaticResource SummaryCell}" Click="ExposureBypass_Click" BorderThickness="1,0,0,0"
+                      AutomationProperties.Name="{Binding DataContext.BypassCount, ElementName=Root, StringFormat={}{0} subnets leave without the firewall. Show egress}">
+                <StackPanel>
+                  <TextBlock Text="{Binding DataContext.BypassCount, ElementName=Root}" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource Warn}"/>
+                  <TextBlock Text="subnets leave without the firewall" FontWeight="Medium"/>
+                  <TextBlock Text="NAT gateway, public IP or default outbound" Style="{StaticResource MutedText}"/>
+                </StackPanel>
+              </Button>
+            </UniformGrid>
+          </Border>
+
+          <Expander DockPanel.Dock="Bottom" Margin="0,12,0,0" Visibility="{Binding HasNotes, Converter={StaticResource Visible}}"
+                    Header="{Binding Notes.Count}" HeaderStringFormat="Looks exposed but is not ({0})" Foreground="{DynamicResource Text}">
+            <ItemsControl ItemsSource="{Binding Notes}" Margin="0,8,0,0" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource Text2}" Margin="0,0,0,6"/></DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Expander>
+
+          <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,12,0,0"
+                     Text="Built from the open snapshot: public IPs, public load balancer rules, Application Gateways and firewall DNAT rules, with the NSG rule that lets each one in. Nothing is sent to or changed in Azure."/>
+
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="380"/></Grid.ColumnDefinitions>
+
+            <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="4,8,0,0" VerticalAlignment="Top" Text="{Binding EmptyText}"
+                       Visibility="{Binding EmptyText, Converter={StaticResource IfAny}}"/>
+
+            <DataGrid x:Name="ExposureGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Inbound paths from the internet"
+                      Visibility="{Binding Rows.Count, Converter={StaticResource IfAny}}">
+              <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Risk" SortMemberPath="Risk" MinWidth="80" CellTemplate="{StaticResource RiskCell}"/>
+                <DataGridTemplateColumn Header="Entry point" SortMemberPath="Entry" Width="2*" MinWidth="180">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                      <StackPanel>
+                        <TextBlock Text="{Binding Entry}" FontWeight="SemiBold" Style="{StaticResource CellText}"/>
+                        <TextBlock Foreground="{DynamicResource Text2}" FontSize="12" TextTrimming="CharacterEllipsis">
+                          <Run Text="{Binding Kind, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding PublicIp, Mode=OneWay}" FontFamily="{DynamicResource Font.Mono}"/>
+                        </TextBlock>
+                        <!-- Markers for what moved to the details pane, so rows with identity roles or Defender recommendations still stand out. -->
+                        <WrapPanel Margin="0,4,0,0">
+                          <Border Style="{StaticResource Badge}" Background="{DynamicResource Muted}" Margin="0,0,4,0" Padding="6,0"
+                                  Visibility="{Binding IdentityRoles, Converter={StaticResource IfAny}}" ToolTip="{Binding IdentityRoles}"
+                                  AutomationProperties.Name="Managed identity holds a powerful role">
+                            <TextBlock Text="Identity role" FontSize="11" Foreground="{DynamicResource Text2}"/>
+                          </Border>
+                          <Border Style="{StaticResource Badge}" Background="{DynamicResource Muted}" Padding="6,0"
+                                  Visibility="{Binding Defender, Converter={StaticResource IfAny}}" ToolTip="{Binding Defender}"
+                                  AutomationProperties.Name="Defender for Cloud has open recommendations">
+                            <TextBlock Text="Defender" FontSize="11" Foreground="{DynamicResource Text2}"/>
+                          </Border>
+                        </WrapPanel>
+                      </StackPanel>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Reaches" SortMemberPath="Target" Width="2*" MinWidth="180">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                      <StackPanel>
+                        <TextBlock Text="{Binding Target}" Style="{StaticResource CellText}"/>
+                        <TextBlock Text="{Binding TargetPrefix}" Style="{StaticResource Mono}" Foreground="{DynamicResource Text2}" FontSize="12"/>
+                      </StackPanel>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Ports" Binding="{Binding Ports}" MinWidth="80" FontFamily="{DynamicResource Font.Mono}" ElementStyle="{StaticResource CellText}"/>
+                <DataGridTextColumn Header="In front" Binding="{Binding Filter}" Width="*" MinWidth="120" ElementStyle="{StaticResource CellText}"/>
+              </DataGrid.Columns>
+            </DataGrid>
+
+            <Border Grid.Column="2" Style="{StaticResource PanelBorder}" Visibility="{Binding HasSelection, Converter={StaticResource Visible}}">
+              <DockPanel>
+                <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="14,12">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Selected.Entry}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Selected.Target, StringFormat=to {0}}" Foreground="{DynamicResource Text2}" TextWrapping="Wrap" Margin="0,2,0,8"/>
+                    <TextBlock Text="{Binding Selected.Why}" TextWrapping="Wrap"/>
+                    <Grid Margin="0,10,0,0">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                      <TextBlock Text="NSG rule" Style="{StaticResource MutedText}" Margin="0,2,12,0"/>
+                      <TextBlock Grid.Column="1" Text="{Binding Selected.NsgRule}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                      <TextBlock Grid.Row="1" Text="Evidence" Style="{StaticResource MutedText}" Margin="0,4,12,0"/>
+                      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Selected.Evidence}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                      <TextBlock Grid.Row="2" Text="Identity roles" Style="{StaticResource MutedText}" Margin="0,4,12,0"
+                                 Visibility="{Binding Selected.IdentityRoles, Converter={StaticResource IfAny}}"/>
+                      <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Selected.IdentityRoles}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                 Visibility="{Binding Selected.IdentityRoles, Converter={StaticResource IfAny}}"/>
+                      <TextBlock Grid.Row="3" Text="Defender for Cloud" Style="{StaticResource MutedText}" Margin="0,4,12,0"
+                                 Visibility="{Binding Selected.Defender, Converter={StaticResource IfAny}}"/>
+                      <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Selected.Defender}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                 Visibility="{Binding Selected.Defender, Converter={StaticResource IfAny}}"/>
+                    </Grid>
+                    <WrapPanel Margin="0,8,0,0" Visibility="{Binding Selected.OnDiagram, Converter={StaticResource Visible}}">
+                      <Button Content="Show entry on diagram" Style="{StaticResource LinkButton}" Padding="0" MinHeight="24" Margin="0,0,16,0"
+                              Tag="{Binding Selected.EntryResourceId}" Click="HopShow_Click"/>
+                      <Button Content="Show target on diagram" Style="{StaticResource LinkButton}" Padding="0" MinHeight="24"
+                              Tag="{Binding Selected.TargetResourceId}" Click="HopShow_Click"/>
+                    </WrapPanel>
+                  </StackPanel>
+                </Border>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                  <ItemsControl ItemsSource="{Binding Selected.Hops}" ItemTemplate="{StaticResource HopTemplate}" AutomationProperties.Name="Hops from the internet" Focusable="False"/>
+                </ScrollViewer>
+              </DockPanel>
+            </Border>
+          </Grid>
+        </DockPanel>
+      </TabItem>
+
+      <!-- Guardrails (F3): snapshot only. A rule switch only hides the rule; nothing in Azure changes. -->
+      <TabItem x:Name="GuardTab" Header="Guardrails">
+        <DockPanel Margin="16">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right" Content="Export CSV" Click="GuardCsv_Click" IsEnabled="{Binding HasSnapshot}" VerticalAlignment="Center"/>
+            <StackPanel>
+                            <TextBlock x:Name="GuardHeadline" Text="{Binding Headline}" Style="{StaticResource MutedText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+          </DockPanel>
+
+          <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,12,0,0"
+                     Text="Guardrails are evaluated against the snapshot. Turning a rule off only hides it from this view and the export. It never changes anything in Azure."/>
+
+          <!-- Failing resources (or the note) for the picked cell -->
+          <Border DockPanel.Dock="Bottom" Style="{StaticResource PanelBorder}" Margin="0,12,0,0" MaxHeight="320"
+                  Visibility="{Binding HasSelection, Converter={StaticResource Visible}}">
+            <DockPanel>
+              <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="14,12">
+                <WrapPanel>
+                  <Border Style="{StaticResource Badge}" Background="{DynamicResource BadSoft}" VerticalAlignment="Center" Margin="0,0,10,0"
+                          Visibility="{Binding SelectedFails, Converter={StaticResource Visible}}">
+                    <TextBlock Text="Fail" Foreground="{DynamicResource Bad}" FontSize="12" FontWeight="SemiBold"/>
+                  </Border>
+                  <TextBlock Text="{Binding Selected.RuleTitle}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                  <TextBlock Text="{Binding Selected.Subscription}" Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
+                </WrapPanel>
+              </Border>
+              <TextBlock DockPanel.Dock="Top" Text="{Binding Selected.Note}" TextWrapping="Wrap" Margin="14,10" Foreground="{DynamicResource Text2}"
+                         Visibility="{Binding Selected.Note, Converter={StaticResource IfAny}}"/>
+              <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="14,0,14,10" Foreground="{DynamicResource Text2}"
+                         Visibility="{Binding Selected.HasPolicy, Converter={StaticResource Visible}}">
+                <Run Text="Azure Policy: " FontWeight="SemiBold"/><Run Text="{Binding Selected.Policy, Mode=OneWay}"/>
+              </TextBlock>
+              <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Selected.Failures}" AutomationProperties.Name="Failing resources" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="14,10">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" MinWidth="180"/><ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="2*" MinWidth="180"/><ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="3*" MinWidth="220"/><ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="Auto"/>
+                          </Grid.ColumnDefinitions>
+                          <StackPanel>
+                            <TextBlock Text="{Binding Resource}" Style="{StaticResource Mono}" TextWrapping="Wrap"/>
+                            <Button Content="Show on diagram" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Padding="0" MinHeight="24" Margin="0,4,0,0"
+                                    Tag="{Binding ResourceId}" Click="HopShow_Click" Visibility="{Binding CanShow, Converter={StaticResource Visible}}"
+                                    AutomationProperties.Name="{Binding Resource, StringFormat=Show {0} on the diagram}"/>
+                          </StackPanel>
+                          <TextBlock Grid.Column="2" Text="{Binding What}" TextWrapping="Wrap"/>
+                          <TextBlock Grid.Column="4" Text="{Binding Why}" TextWrapping="Wrap" Foreground="{DynamicResource Text2}"/>
+                          <Border Grid.Column="6" Style="{StaticResource Badge}" Background="{DynamicResource Muted}" VerticalAlignment="Top" Margin="0"
+                                  Visibility="{Binding HasEvidence, Converter={StaticResource Visible}}">
+                            <TextBlock Text="{Binding Evidence}" Foreground="{DynamicResource Text2}" FontSize="12"/>
+                          </Border>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </DockPanel>
+          </Border>
+
+          <TextBlock Style="{StaticResource MutedText}" Margin="4,8,0,0" Text="Open or scan a snapshot to check it against the guardrails."
+                     Visibility="{Binding HasSnapshot, Converter={StaticResource Hidden}}"/>
+
+          <!-- Rules by subscription -->
+          <Border Style="{StaticResource PanelBorder}" Visibility="{Binding HasSnapshot, Converter={StaticResource Visible}}">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+              <StackPanel AutomationProperties.Name="Guardrail results by subscription">
+                <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="14,8">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Rule" Width="380" FontWeight="SemiBold" Foreground="{DynamicResource Text2}"/>
+                    <ItemsControl ItemsSource="{Binding Subscriptions}" Focusable="False">
+                      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <TextBlock Text="{Binding}" Width="150" Padding="6,0" TextAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource Text2}"
+                                     TextTrimming="CharacterEllipsis" ToolTip="{Binding}"/>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Rules}" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="14,10">
+                        <StackPanel Orientation="Horizontal">
+                          <CheckBox Width="380" IsChecked="{Binding Enabled}" VerticalAlignment="Center" Padding="0,0,16,0"
+                                    AutomationProperties.Name="{Binding Title, StringFormat=Check: {0}}">
+                            <StackPanel Margin="0,0,16,0">
+                              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                              <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Text2}" FontSize="12.5" TextWrapping="Wrap"/>
+                            </StackPanel>
+                          </CheckBox>
+                          <ItemsControl ItemsSource="{Binding Cells}" Focusable="False" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate>
+                                <Grid Width="150">
+                                  <Button HorizontalAlignment="Center" MinWidth="88" Padding="10,4" Click="GuardCell_Click"
+                                          IsEnabled="{Binding RuleEnabled}" AutomationProperties.Name="{Binding AutomationName}">
+                                    <Button.Style>
+                                      <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                        <Setter Property="Background" Value="{DynamicResource Muted}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource Text2}"/>
+                                        <Setter Property="BorderBrush" Value="Transparent"/>
+                                        <Setter Property="BorderThickness" Value="2"/>
+                                        <Style.Triggers>
+                                          <DataTrigger Binding="{Binding Status}" Value="Pass">
+                                            <Setter Property="Background" Value="{DynamicResource OkSoft}"/><Setter Property="Foreground" Value="{DynamicResource Ok}"/>
+                                          </DataTrigger>
+                                          <DataTrigger Binding="{Binding Status}" Value="Fail">
+                                            <Setter Property="Background" Value="{DynamicResource BadSoft}"/><Setter Property="Foreground" Value="{DynamicResource Bad}"/>
+                                          </DataTrigger>
+                                          <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource Ring}"/>
+                                          </DataTrigger>
+                                        </Style.Triggers>
+                                      </Style>
+                                    </Button.Style>
+                                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="12"/>
+                                  </Button>
+                                </Grid>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+        </DockPanel>
+      </TabItem>
+
+      <!-- IP addresses (F4): snapshot only, never calls Azure -->
+      <TabItem x:Name="IpTab" Header="IP addresses">
+        <DockPanel Margin="16">
+          <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <TextBlock Text="{Binding Headline}" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+          </StackPanel>
+
+          <Border DockPanel.Dock="Top" Style="{StaticResource PanelBorder}" Padding="16" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="Check a new prefix" FontWeight="SemiBold" Margin="0,0,0,8"/>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Chec_k prefix" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Click="IpCheck_Click" IsEnabled="{Binding HasSnapshot}"/>
+                <TextBox x:Name="IpProposed" Tag="CIDR prefix, such as 10.40.0.0/16" Text="{Binding Proposed, UpdateSourceTrigger=PropertyChanged}" FontFamily="{DynamicResource Font.Mono}"
+                         MaxWidth="360" HorizontalAlignment="Left" MinWidth="260" KeyDown="IpProposed_KeyDown" AutomationProperties.Name="Proposed prefix"/>
+              </DockPanel>
+              <TextBlock x:Name="IpCheckResult" Text="{Binding CheckResult}" TextWrapping="Wrap" Margin="0,10,0,0" FontWeight="SemiBold"
+                         Visibility="{Binding CheckResult, Converter={StaticResource IfAny}}" AutomationProperties.LiveSetting="Assertive">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding CheckKind}" Value="Free"><Setter Property="Foreground" Value="{DynamicResource Ok}"/></DataTrigger>
+                      <DataTrigger Binding="{Binding CheckKind}" Value="Conflict"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger>
+                      <DataTrigger Binding="{Binding CheckKind}" Value="Error"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+              <ItemsControl ItemsSource="{Binding Conflicts}" Margin="0,6,0,0" Focusable="False" AutomationProperties.Name="Ranges the prefix overlaps">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock TextWrapping="Wrap" Margin="0,2,0,0">
+                      <Run Text="{Binding Prefix, Mode=OneWay}" FontFamily="{DynamicResource Font.Mono}"/><Run Text="  "/><Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold"/><Run Text="  "/><Run Text="{Binding Kind, Mode=OneWay}" Foreground="{DynamicResource Text2}"/>
+                    </TextBlock>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,12,0,0"
+                     Text="Azure keeps 5 addresses in every subnet. Free ranges are IPv4 blocks inside a VNet's address space that no subnet uses. Worked out from the open snapshot; nothing is sent to or changed in Azure."/>
+
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding HasSnapshot, Converter={StaticResource Visible}}">
+            <StackPanel>
+              <TextBlock Text="{Binding OverlapsTitle}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+              <DataGrid ItemsSource="{Binding Overlaps}" MaxHeight="280" Margin="0,0,0,16" AutomationProperties.Name="Overlapping address ranges"
+                        Visibility="{Binding Overlaps.Count, Converter={StaticResource IfAny}}">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="Impact" SortMemberPath="Impact" MinWidth="120">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding Impact}" FontWeight="SemiBold">
+                          <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                              <Setter Property="Foreground" Value="{DynamicResource Warn}"/>
+                              <Style.Triggers><DataTrigger Binding="{Binding Breaks}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger></Style.Triggers>
+                            </Style>
+                          </TextBlock.Style>
+                        </TextBlock>
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTextColumn Header="Range" Binding="{Binding A}" MinWidth="140" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Prefix" Binding="{Binding APrefix}" MinWidth="120" FontFamily="{DynamicResource Font.Mono}" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Overlaps" Binding="{Binding B}" MinWidth="140" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Prefix" Binding="{Binding BPrefix}" MinWidth="120" FontFamily="{DynamicResource Font.Mono}" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Kind" Binding="{Binding Kind}" MinWidth="120" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Why it matters" Binding="{Binding Why}" Width="*" MinWidth="240" ElementStyle="{StaticResource CellWrap}"/>
+                </DataGrid.Columns>
+              </DataGrid>
+
+              <TextBlock Text="Subnet use, fullest first" FontWeight="SemiBold" Margin="0,0,0,6"/>
+              <DataGrid x:Name="UsageGrid" ItemsSource="{Binding Usage}" MaxHeight="360" Margin="0,0,0,16" AutomationProperties.Name="Subnet use"
+                        MouseDoubleClick="UsageGrid_DoubleClick" PreviewKeyDown="UsageGrid_PreviewKeyDown">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Subnet" Binding="{Binding Subnet}" MinWidth="160" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="VNet" Binding="{Binding Vnet}" MinWidth="140" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Prefix" Binding="{Binding Prefix}" MinWidth="120" FontFamily="{DynamicResource Font.Mono}" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTemplateColumn Header="Used" SortMemberPath="Percent" MinWidth="170">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <StackPanel Orientation="Horizontal" AutomationProperties.Name="{Binding PercentText, StringFormat={}{0} used}">
+                          <Border Width="80" Height="8" CornerRadius="4" Background="{DynamicResource Muted}" VerticalAlignment="Center" ClipToBounds="True">
+                            <Border HorizontalAlignment="Left" Width="80" CornerRadius="4" RenderTransformOrigin="0,0.5">
+                              <Border.RenderTransform><ScaleTransform ScaleX="{Binding Bar}"/></Border.RenderTransform>
+                              <Border.Style>
+                                <Style TargetType="Border">
+                                  <Setter Property="Background" Value="{DynamicResource Primary}"/>
+                                  <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Level}" Value="Medium"><Setter Property="Background" Value="{DynamicResource Warn}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding Level}" Value="High"><Setter Property="Background" Value="{DynamicResource Bad}"/></DataTrigger>
+                                  </Style.Triggers>
+                                </Style>
+                              </Border.Style>
+                            </Border>
+                          </Border>
+                          <TextBlock Text="{Binding PercentText}" Margin="8,0,0,0" VerticalAlignment="Center" FontFamily="{DynamicResource Font.Mono}"/>
+                        </StackPanel>
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTextColumn Header="In use" Binding="{Binding Used}" MinWidth="70" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Free" Binding="{Binding Free}" MinWidth="70" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Usable" Binding="{Binding Usable}" MinWidth="70" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Evidence" Binding="{Binding Evidence}" MinWidth="90" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Subscription" Binding="{Binding Subscription}" Width="*" MinWidth="140" ElementStyle="{StaticResource CellText}"/>
+                </DataGrid.Columns>
+              </DataGrid>
+
+              <TextBlock Text="Free ranges per VNet" FontWeight="SemiBold" Margin="0,0,0,6"/>
+              <TextBlock Text="No free IPv4 space inside any VNet's address space." Style="{StaticResource MutedText}" Visibility="{Binding NoFreeRanges, Converter={StaticResource Visible}}"/>
+              <DataGrid ItemsSource="{Binding FreeRanges}" MaxHeight="320" AutomationProperties.Name="Free ranges per VNet"
+                        Visibility="{Binding FreeRanges.Count, Converter={StaticResource IfAny}}">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="VNet" Binding="{Binding Vnet}" MinWidth="160" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="VNet space" Binding="{Binding VnetPrefix}" MinWidth="130" FontFamily="{DynamicResource Font.Mono}" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Free block" Binding="{Binding Prefix}" MinWidth="130" FontFamily="{DynamicResource Font.Mono}" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Addresses" Binding="{Binding Addresses}" Width="*" MinWidth="90" ElementStyle="{StaticResource CellText}"/>
+                </DataGrid.Columns>
+              </DataGrid>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </TabItem>
+
+      <!-- Orphans and waste (F5): reports only, never deletes or changes anything -->
+      <TabItem x:Name="OrphansTab" Header="Orphans">
+        <DockPanel Margin="16">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Button DockPanel.Dock="Right" Content="Copy as text" Click="OrphansCopy_Click" IsEnabled="{Binding HasSnapshot}" VerticalAlignment="Center"/>
+            <StackPanel>
+                            <TextBlock Text="{Binding Headline}" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </DockPanel>
+          <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,12,0,0">
+            <Run Text="{x:Static vm:OrphansViewModel.PriceNote}"/><Run Text=" This list only reports. Nothing is deleted or changed in Azure."/>
+          </TextBlock>
+          <DataGrid x:Name="OrphansGrid" ItemsSource="{Binding Rows}" AutomationProperties.Name="Unused network resources"
+                    Visibility="{Binding Rows.Count, Converter={StaticResource IfAny}}">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Monthly" Binding="{Binding Cost}" SortMemberPath="MonthlyUsd" MinWidth="90" FontFamily="{DynamicResource Font.Mono}" ElementStyle="{StaticResource CellText}"/>
+              <DataGridTextColumn Header="Kind" Binding="{Binding Kind}" MinWidth="140" ElementStyle="{StaticResource CellText}"/>
+              <DataGridTextColumn Header="Name" Binding="{Binding Name}" MinWidth="180" FontWeight="SemiBold" ElementStyle="{StaticResource CellText}"/>
+              <DataGridTextColumn Header="Subscription" Binding="{Binding Subscription}" MinWidth="140" ElementStyle="{StaticResource CellText}"/>
+              <DataGridTextColumn Header="Why it looks unused" Binding="{Binding Why}" Width="*" MinWidth="260" ElementStyle="{StaticResource CellWrap}"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+
+      <!-- Changes since an earlier snapshot -->
+      <TabItem x:Name="ChangesTab" Header="Changes">
+        <DockPanel Margin="16">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" MaxWidth="900">
+                            <TextBlock Text="{Binding ChangesHeadline}" Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding ChangesNotes}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="{Binding ChangesNotes, Converter={StaticResource IfAny}}"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+              <Button Content="Compare with…" Click="Compare_Click" IsEnabled="{Binding HasSnapshot}" Margin="0,0,8,0"/>
+              <Button Content="Export CSV" Click="ChangesCsv_Click" IsEnabled="{Binding HasComparison}"/>
+            </StackPanel>
+          </DockPanel>
+          <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12" Visibility="{Binding HasComparison, Converter={StaticResource Visible}}">
+            <TextBox Width="280" Tag="Search changes" Text="{Binding ChangesFilter, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Search changes" ToolTip="Search by name, area, detail or resource id" Margin="0,0,16,0"/>
+            <CheckBox Content="Only changes to review" IsChecked="{Binding ChangesOnlyReview}" VerticalAlignment="Center"/>
+          </WrapPanel>
+          <DataGrid ItemsSource="{Binding ChangeRows}" AutomationProperties.Name="Changes since the earlier snapshot">
+            <DataGrid.RowStyle>
+              <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                <Setter Property="Background" Value="{DynamicResource Panel}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Regression}" Value="True"><Setter Property="Background" Value="{DynamicResource WarnSoft}"/></DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+              <DataGridTemplateColumn Header="Change" SortMemberPath="Kind">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Kind}" FontWeight="SemiBold">
+                      <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                          <Setter Property="Foreground" Value="{DynamicResource Text2}"/>
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding Kind}" Value="Added"><Setter Property="Foreground" Value="{DynamicResource Ok}"/></DataTrigger>
+                            <DataTrigger Binding="{Binding Kind}" Value="Removed"><Setter Property="Foreground" Value="{DynamicResource Bad}"/></DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </TextBlock.Style>
+                    </TextBlock>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="Area" Binding="{Binding Area}"/>
+              <DataGridTextColumn Header="Name" Binding="{Binding Name}"/>
+              <DataGridTextColumn Header="What changed" Binding="{Binding Detail}" Width="*">
+                <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style></DataGridTextColumn.ElementStyle>
+              </DataGridTextColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+      <!-- Scope and access -->
+      <TabItem x:Name="ScopeTab" Header="Scope">
+        <ScrollViewer Margin="16" VerticalScrollBarVisibility="Auto">
+          <StackPanel MaxWidth="1100" HorizontalAlignment="Left">
+            <TextBlock Text="{Binding ScopeText}" Style="{StaticResource SectionTitle}"/>
+            <TextBlock Text="{Binding SignedInText}" Style="{StaticResource MutedText}"/>
+            <TextBlock Text="Outside scope" FontWeight="SemiBold" Margin="0,20,0,6"/>
+            <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="Resources referenced from the scanned subscriptions but not read. They appear as dashed placeholder nodes and paths through them are marked partly outside scope. Use 'Follow references' when scanning to read them by id."/>
+            <DataGrid ItemsSource="{Binding ExternalRows}" MaxHeight="320" AutomationProperties.Name="Out-of-scope references">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Name" Binding="{Binding Name}"/>
+                <DataGridTextColumn Header="Type" Binding="{Binding Kind}"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding Reason}"/>
+                <DataGridTextColumn Header="Referenced by" Binding="{Binding ReferencedBy}"/>
+                <DataGridTextColumn Header="Resource id" Binding="{Binding Id}" Width="*"/>
+              </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="Warnings" FontWeight="SemiBold" Margin="0,20,0,6" Visibility="{Binding Warnings.Count, Converter={StaticResource IfAny}}"/>
+            <ItemsControl ItemsSource="{Binding Warnings}">
+              <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource Warn}" Margin="0,0,0,4"/></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Access" FontWeight="SemiBold" Margin="0,20,0,6"/>
+            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Text2}"
+                       Text="Reader on a subscription is enough for the topology, every rule set and the diagram. Effective routes and BGP-learned routes need the optional Network Effective State Reader role, ideally assigned through PIM as eligible. Without it, routes are computed and labelled as such."/>
+            <Button Content="Save custom role JSON…" Click="SaveRole_Click" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+    </Grid>
+
+    <!-- Resource access and Entra pages: built from the identity snapshot, each with its own tabs. Nothing here reads network data. -->
+    <DockPanel x:Name="IdentityPane" Grid.Row="1" Visibility="{Binding DataContext.IdentitySection, ElementName=Root, Converter={StaticResource Visible}}">
+      <TabControl x:Name="ResourceTabs" DockPanel.Dock="Top" Style="{StaticResource HeaderlessTabs}" SelectedIndex="{Binding ResourceViewIndex}" AutomationProperties.Name="Resource access views"
+                  Visibility="{Binding DataContext.ResourceSection, ElementName=Root, Converter={StaticResource Visible}}">
+        <TabItem Header="Findings" ToolTip="Risky Azure role assignments, riskiest first"/>
+        <TabItem Header="By resource" ToolTip="Every subscription, resource group and resource, with who has access to each one: assigned there or inherited from above"/>
+        <TabItem Header="All assignments" ToolTip="Every Azure role assignment, active and PIM-eligible, with where it is inherited from"/>
+        <TabItem Header="PIM for resources" Visibility="{Binding HasResourcePim, Converter={StaticResource Visible}}"
+                 ToolTip="PIM-eligible Azure role assignments on management groups, subscriptions and resources"/>
+      </TabControl>
+      <TabControl x:Name="EntraTabs" DockPanel.Dock="Top" Style="{StaticResource HeaderlessTabs}" SelectedIndex="{Binding EntraViewIndex}" AutomationProperties.Name="Entra views"
+                  Visibility="{Binding DataContext.EntraSection, ElementName=Root, Converter={StaticResource Visible}}">
+        <TabItem Header="Overview" ToolTip="Entra findings: roles, PIM, Conditional Access gaps and least privilege, riskiest first"/>
+        <TabItem Header="Entra roles" Visibility="{Binding HasEntra, Converter={StaticResource Visible}}"
+                 ToolTip="Entra ID directory roles: active, activated and PIM-eligible, with each role's PIM settings"/>
+        <TabItem Header="PIM" Visibility="{Binding HasEntraPim, Converter={StaticResource Visible}}"
+                 ToolTip="PIM-eligible Entra role assignments, with each role's activation settings"/>
+        <TabItem Header="Conditional Access" Visibility="{Binding HasEntra, Converter={StaticResource Visible}}"
+                 ToolTip="Conditional Access policies: who they cover, what they require, and whether they're on"/>
+        <TabItem Header="Conditional Access gaps" Visibility="{Binding HasCaGaps, Converter={StaticResource Visible}}"
+                 ToolTip="Microsoft's baseline Conditional Access policies, and whether an enabled policy covers each one"/>
+        <TabItem Header="Authentication methods" Visibility="{Binding HasAuthMethods, Converter={StaticResource Visible}}"
+                 ToolTip="Which sign-in methods the tenant allows, and who has registered MFA and phishing-resistant methods"/>
+        <TabItem Header="Users" Visibility="{Binding HasLeastPrivilege, Converter={StaticResource Visible}}"
+                 ToolTip="Privileged Entra role holders. Select one to read what they changed from the audit log, and a smaller role that would cover it"/>
+
+      </TabControl>
+        <DockPanel Margin="16">
+          <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+              <TextBox Width="260" Tag="Search" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,8,0" IsEnabled="{Binding HasAccess}"
+                       AutomationProperties.Name="Search this page" ToolTip="Search by principal, role, scope, policy or state"/>
+              <Button Content="Copy as text" Click="AccessCopy_Click" IsEnabled="{Binding HasAccess}" Margin="0,0,8,0"
+                      AutomationProperties.Name="Copy access list as text" ToolTip="Copy the visible rows, for a ticket"/>
+              <Button Content="Report (HTML)" Tag="access" Click="ExportItem_Click" IsEnabled="{Binding HasAccess}" Margin="0,0,8,0"
+                      AutomationProperties.Name="Save the identity report as HTML" ToolTip="Role assignments, Entra roles, Conditional Access and findings in one file that opens offline"/>
+              <Button Content="Export CSV" Click="AccessCsv_Click" IsEnabled="{Binding HasAccess}"
+                      AutomationProperties.Name="Export access CSV" ToolTip="Save every assignment (or the findings) as CSV"/>
+          </WrapPanel>
+
+          <Border DockPanel.Dock="Top" Background="{DynamicResource WarnSoft}" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="{DynamicResource Radius}" Padding="12,8" Margin="0,0,0,12"
+                  Visibility="{Binding HasWarning, Converter={StaticResource Visible}}">
+            <TextBlock Text="{Binding Warning}" TextWrapping="Wrap" Foreground="{DynamicResource Text}" AutomationProperties.LiveSetting="Polite"/>
+          </Border>
+
+
+          <Expander DockPanel.Dock="Bottom" Margin="0,12,0,0" Visibility="{Binding HasNotes, Converter={StaticResource Visible}}"
+                    Header="{Binding Notes.Count}" HeaderStringFormat="Notes ({0})" Foreground="{DynamicResource Text}">
+            <ItemsControl ItemsSource="{Binding Notes}" Margin="0,8,0,0" Focusable="False">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource Text2}" Margin="0,0,0,6"/></DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Expander>
+
+          <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,12,0,0">
+            <Run Text="{Binding FooterText, Mode=OneWay}"/>
+            <Hyperlink Click="AccessScript_Click" AutomationProperties.Name="Save the access collection script" ToolTip="Save collect-access.ps1: a standalone, read-only Azure CLI script. Import its zip with Open, Import offline collection.">Save the collection script</Hyperlink><Run Text="."/>
+          </TextBlock>
+
+          <Grid>
+            <!-- The details panel is wide enough for the "why" grid; drag the splitter to make it wider or narrower. -->
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="360"/><ColumnDefinition Width="16"/><ColumnDefinition Width="560" MinWidth="320"/></Grid.ColumnDefinitions>
+            <GridSplitter Grid.Column="1" Width="16" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" ResizeBehavior="PreviousAndNext"
+                          Focusable="True" FocusVisualStyle="{StaticResource FocusRing}" KeyboardIncrement="20" AutomationProperties.Name="Resize the details panel" ToolTip="Drag to resize the details panel"
+                          Visibility="{Binding HasSelection, Converter={StaticResource Visible}}"/>
+
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460" Grid.ColumnSpan="3"
+                        Visibility="{Binding HasAccess, Converter={StaticResource Hidden}}">
+              <TextBlock Text="{Binding EmptyText}" TextWrapping="Wrap" TextAlignment="Center" Style="{StaticResource MutedText}" Margin="0,0,0,12"/>
+              <Button Content="Scan resource access…" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Click="AccessScan_Click"
+                      IsEnabled="{Binding DataContext.IsBusy, ElementName=Root, Converter={x:Static v:Not.Instance}}"
+                      Visibility="{Binding DataContext.ResourceSection, ElementName=Root, Converter={StaticResource Visible}}"
+                      AutomationProperties.Name="Scan resource access" ToolTip="Read Azure role assignments for your subscriptions as you. Read-only."/>
+              <Button Content="Scan Entra…" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Click="EntraScan_Click"
+                      IsEnabled="{Binding DataContext.IsBusy, ElementName=Root, Converter={x:Static v:Not.Instance}}"
+                      Visibility="{Binding DataContext.EntraSection, ElementName=Root, Converter={StaticResource Visible}}"
+                      AutomationProperties.Name="Scan Entra" ToolTip="Read Entra roles, PIM and Conditional Access at tenant level as you. Read-only."/>
+            </StackPanel>
+
+            <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="4,8,0,0" VerticalAlignment="Top" Text="{Binding EmptyText}"
+                       Visibility="{Binding HasAccess, Converter={StaticResource Visible}}"/>
+
+            <Grid Visibility="{Binding ShowMainGrid, Converter={StaticResource Visible}}">
+              <DataGrid x:Name="AccessGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Access findings and role assignments"
+                        Visibility="{Binding Rows.Count, Converter={StaticResource IfAny}}">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="Risk" SortMemberPath="RiskRank" MinWidth="80" CellTemplate="{StaticResource RiskCell}"/>
+                  <DataGridTemplateColumn Header="Principal" SortMemberPath="Principal" Width="2*" MinWidth="180">
+                    <DataGridTemplateColumn.CellTemplate>
+                      <DataTemplate>
+                        <StackPanel>
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Style="{StaticResource CellText}"/>
+                          <TextBlock Foreground="{DynamicResource Text2}" FontSize="12" TextTrimming="CharacterEllipsis">
+                            <Run Text="{Binding PrincipalKind, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Principal, Mode=OneWay}"/>
+                          </TextBlock>
+                        </StackPanel>
+                      </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTextColumn Header="Role" Binding="{Binding Role}" MinWidth="140" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Scope" Binding="{Binding ScopeName}" Width="*" MinWidth="140" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Level" Binding="{Binding Level}" MinWidth="110" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="State" Binding="{Binding State}" MinWidth="130" ElementStyle="{StaticResource CellText}"/>
+                </DataGrid.Columns>
+              </DataGrid>
+            </Grid>
+            <!-- By resource: the scope tree on the left, what applies at the selected scope on the right. The tree fills in as it's expanded. -->
+            <Grid Visibility="{Binding ShowByResource, Converter={StaticResource Visible}}" Background="{DynamicResource Bg}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="320" MinWidth="220"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*" MinWidth="320"/></Grid.ColumnDefinitions>
+              <GridSplitter Grid.Column="1" Width="12" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" ResizeBehavior="PreviousAndNext"
+                            Focusable="True" AutomationProperties.Name="Resize the scope tree" ToolTip="Drag to widen the tree"/>
+              <DockPanel>
+                <TextBox DockPanel.Dock="Top" Tag="Find a resource" Text="{Binding ScopeSearch, UpdateSourceTrigger=PropertyChanged, Delay=250}" Margin="0,0,0,8"
+                         AutomationProperties.Name="Find a resource group or resource" ToolTip="Find a resource group or resource by name, type or id"/>
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding ScopeStatus}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           AutomationProperties.LiveSetting="Polite"/>
+                <TreeView x:Name="AccessScopeTree" ItemsSource="{Binding ScopeRoots}" AutomationProperties.Name="Subscriptions, resource groups and resources"
+                          VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                  <TreeView.ItemContainerStyle>
+                    <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                      <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                      <Setter Property="AutomationProperties.Name" Value="{Binding AutomationName}"/>
+                    </Style>
+                  </TreeView.ItemContainerStyle>
+                  <TreeView.ItemTemplate>
+                    <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                      <DockPanel Margin="0,2" ToolTip="{Binding Node.Scope}">
+                        <Border DockPanel.Dock="Right" Style="{StaticResource Badge}" Margin="8,0,0,0" ToolTip="{Binding CountTip}"
+                                Visibility="{Binding CountText, Converter={StaticResource IfAny}}">
+                          <TextBlock Text="{Binding CountText}" FontSize="11"/>
+                        </Border>
+                        <TextBlock TextTrimming="CharacterEllipsis">
+                          <Run Text="{Binding Name, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding Type, Mode=OneWay}" Foreground="{DynamicResource Text2}" FontSize="11"/>
+                        </TextBlock>
+                      </DockPanel>
+                    </HierarchicalDataTemplate>
+                  </TreeView.ItemTemplate>
+                </TreeView>
+              </DockPanel>
+              <DockPanel Grid.Column="2">
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                  <TextBlock Text="{Binding ScopeTitle}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  <TextBlock Text="{Binding ScopeSummary}" Style="{StaticResource MutedText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                  <TextBlock Text="{x:Static vm:AccessViewModel.ByResourceCaveat}" Style="{StaticResource MutedText}" TextWrapping="Wrap" FontSize="12" Margin="0,4,0,0"/>
+                </StackPanel>
+                <Grid>
+                  <TextBlock Text="{Binding EmptyText}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="4,8,0,0" VerticalAlignment="Top"
+                             Visibility="{Binding EmptyText, Converter={StaticResource IfAny}}"/>
+                  <DataGrid x:Name="AccessScopeGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Effective access at the selected scope"
+                            Visibility="{Binding Rows.Count, Converter={StaticResource IfAny}}" EnableRowVirtualization="True">
+                    <DataGrid.Columns>
+                      <DataGridTemplateColumn Header="Risk" SortMemberPath="RiskRank" MinWidth="80" CellTemplate="{StaticResource RiskCell}"/>
+                      <DataGridTextColumn Header="Principal" Binding="{Binding Principal}" Width="2*" MinWidth="160" FontWeight="SemiBold" ElementStyle="{StaticResource CellText}"/>
+                      <DataGridTextColumn Header="Type" Binding="{Binding PrincipalKind}" MinWidth="80" ElementStyle="{StaticResource CellText}"/>
+                      <DataGridTextColumn Header="Role" Binding="{Binding Role}" Width="*" MinWidth="130" ElementStyle="{StaticResource CellText}"/>
+                      <DataGridTextColumn Header="Direct or inherited" Binding="{Binding Inheritance}" Width="2*" MinWidth="160" ElementStyle="{StaticResource CellText}"/>
+                      <DataGridTextColumn Header="State" Binding="{Binding State}" MinWidth="120" ElementStyle="{StaticResource CellText}"/>
+                    </DataGrid.Columns>
+                  </DataGrid>
+                </Grid>
+              </DockPanel>
+            </Grid>
+            <Grid Visibility="{Binding ShowConditionalAccess, Converter={StaticResource Visible}}">
+              <DataGrid x:Name="AccessPolicyGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Conditional Access policies"
+                        Visibility="{Binding Rows.Count, Converter={StaticResource IfAny}}">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="Risk" SortMemberPath="RiskRank" MinWidth="80" CellTemplate="{StaticResource RiskCell}"/>
+                  <DataGridTextColumn Header="Policy" Binding="{Binding Title}" Width="2*" MinWidth="180" FontWeight="SemiBold" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="State" Binding="{Binding State}" MinWidth="100" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Users" Binding="{Binding Principal}" Width="2*" MinWidth="160" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Apps" Binding="{Binding ScopeName}" MinWidth="110" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Grant" Binding="{Binding Role}" Width="*" MinWidth="120" ElementStyle="{StaticResource CellText}"/>
+                </DataGrid.Columns>
+              </DataGrid>
+            </Grid>
+            <Grid Visibility="{Binding ShowCaGaps, Converter={StaticResource Visible}}">
+              <DataGrid x:Name="AccessGapGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Conditional Access gaps"
+                        Visibility="{Binding Rows.Count, Converter={StaticResource IfAny}}">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="Risk" SortMemberPath="RiskRank" MinWidth="80" CellTemplate="{StaticResource RiskCell}"/>
+                  <DataGridTextColumn Header="Scenario" Binding="{Binding Title}" Width="2*" MinWidth="180" FontWeight="SemiBold" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Status" Binding="{Binding State}" MinWidth="100" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Policies" Binding="{Binding Principal}" Width="3*" MinWidth="200" ElementStyle="{StaticResource CellText}"/>
+                </DataGrid.Columns>
+              </DataGrid>
+            </Grid>
+            <DockPanel Visibility="{Binding ShowAuthMethods, Converter={StaticResource Visible}}">
+              <TextBlock DockPanel.Dock="Top" Text="{Binding AuthMethodsSummary}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+              <DataGrid x:Name="AccessAuthGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Authentication methods by user"
+                        Visibility="{Binding Rows.Count, Converter={StaticResource IfAny}}" EnableRowVirtualization="True">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="Risk" SortMemberPath="RiskRank" MinWidth="80" CellTemplate="{StaticResource RiskCell}"/>
+                  <DataGridTextColumn Header="User" Binding="{Binding Principal}" Width="2*" MinWidth="180" FontWeight="SemiBold" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Type" Binding="{Binding PrincipalKind}" MinWidth="80" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Privileged roles" Binding="{Binding Role}" Width="*" MinWidth="140" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="MFA" Binding="{Binding State}" MinWidth="60" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Methods" Binding="{Binding ScopeName}" Width="2*" MinWidth="180" ElementStyle="{StaticResource CellText}"/>
+                </DataGrid.Columns>
+              </DataGrid>
+            </DockPanel>
+            <DockPanel Visibility="{Binding ShowLeastPrivilege, Converter={StaticResource Visible}}">
+              <!-- One toolbar row: where the audit log comes from, then read everyone. -->
+              <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                <TextBlock Text="Audit log from" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,8,6"/>
+                <Border Style="{StaticResource SectionSwitchTrack}" VerticalAlignment="Center" Margin="0,0,8,6">
+                  <StackPanel Orientation="Horizontal" KeyboardNavigation.DirectionalNavigation="Cycle" AutomationProperties.Name="Audit log source">
+                    <RadioButton Content="Graph · 30 days" GroupName="AuditSource" Style="{StaticResource SectionSwitch}" IsChecked="{Binding UseGraph}"
+                                 AutomationProperties.Name="Microsoft Graph, 30 days"
+                                 ToolTip="The directory audit log through Microsoft Graph: up to 30 days (7 without Entra ID P1)"/>
+                    <RadioButton Content="Log Analytics · 90 days" GroupName="AuditSource" Style="{StaticResource SectionSwitch}" IsChecked="{Binding UseWorkspace}"
+                                 AutomationProperties.Name="Log Analytics or Sentinel, 90 days"
+                                 ToolTip="The AuditLogs table of a Log Analytics or Sentinel workspace: up to 90 days, or what the workspace keeps. One read-only KQL query per person."/>
+                  </StackPanel>
+                </Border>
+                <ComboBox MinWidth="240" MaxWidth="420" ItemsSource="{Binding Workspaces}" SelectedItem="{Binding SelectedWorkspace}" DisplayMemberPath="Label" Margin="0,0,8,6"
+                          IsEnabled="{Binding IsLoadingWorkspaces, Converter={x:Static v:Not.Instance}}"
+                          Visibility="{Binding UseWorkspace, Converter={StaticResource Visible}}" AutomationProperties.Name="Log Analytics workspace"
+                          ToolTip="Workspace name, subscription and tenant. Sentinel workspaces are listed first."/>
+                <Button x:Name="ReadAllButton" Content="Read everyone listed" Click="ReadAll_Click" IsEnabled="{Binding CanReadAll}" Margin="8,0,8,6" VerticalAlignment="Center"
+                        AutomationProperties.Name="Read the audit log of everyone listed"
+                        ToolTip="Read what each person in the list changed, one after another, from the source above. The list fills in as each is read; Stop keeps what was read."/>
+                <Button x:Name="StopReadAllButton" Content="Stop" Click="StopReadAll_Click" Margin="0,0,8,6" VerticalAlignment="Center"
+                        Visibility="{Binding IsReadingAll, Converter={StaticResource Visible}}" AutomationProperties.Name="Stop reading everyone"/>
+              </WrapPanel>
+              <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Height="4" Margin="0,0,0,6" AutomationProperties.Name="Searching for Log Analytics workspaces"
+                           Visibility="{Binding IsLoadingWorkspaces, Converter={StaticResource Visible}}"/>
+              <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="{Binding UseWorkspace, Converter={StaticResource Visible}}">
+                <Button DockPanel.Dock="Right" Content="Search again" Style="{StaticResource LinkButton}" Padding="0" MinHeight="24" VerticalAlignment="Top" Margin="12,0,0,0"
+                        Click="WorkspacesRefresh_Click" IsEnabled="{Binding IsLoadingWorkspaces, Converter={x:Static v:Not.Instance}}"
+                        AutomationProperties.Name="Search for Log Analytics workspaces again" ToolTip="The list is kept for this session. Search again after creating a workspace or activating a role."/>
+                <TextBlock Text="{Binding WorkspaceStatus}" Style="{StaticResource MutedText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+              </DockPanel>
+              <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="{Binding ReadAllStatus, Converter={StaticResource IfAny}}">
+                <StackPanel VerticalAlignment="Center">
+                  <ProgressBar Height="4" Maximum="1" Value="{Binding ReadAllProgress}" Margin="0,0,0,4" AutomationProperties.Name="Reading everyone listed" AutomationProperties.HelpText="{Binding ReadAllStatus}"
+                               Visibility="{Binding IsReadingAll, Converter={StaticResource Visible}}"/>
+                  <TextBlock Text="{Binding ReadAllStatus}" Style="{StaticResource MutedText}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                             Visibility="{Binding ReadAllStatus, Converter={StaticResource IfAny}}"/>
+                </StackPanel>
+              </DockPanel>
+              <TextBlock DockPanel.Dock="Top" Text="{Binding LeastPrivilegeCaveat}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="{Binding Rows.Count, Converter={StaticResource IfAny}}"
+                         AutomationProperties.Name="About the least privilege suggestions"/>
+              <DataGrid x:Name="AccessLeastPrivilegeGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutomationProperties.Name="Least privilege review"
+                        Visibility="{Binding Rows.Count, Converter={StaticResource IfAny}}">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="Risk" SortMemberPath="RiskRank" MinWidth="80" CellTemplate="{StaticResource RiskCell}"/>
+                  <DataGridTextColumn Header="Principal" Binding="{Binding Principal}" Width="2*" MinWidth="180" FontWeight="SemiBold" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Roles held" Binding="{Binding Role}" Width="2*" MinWidth="150" ElementStyle="{StaticResource CellText}"/>
+                  <!-- Would need and why are shown only in the detail pane when a user is selected, so rows stay one line -->
+                  <DataGridTextColumn Header="Changes" Binding="{Binding State}" MinWidth="130" ElementStyle="{StaticResource CellText}"/>
+                </DataGrid.Columns>
+              </DataGrid>
+            </DockPanel>
+
+            <Border Grid.Column="2" Style="{StaticResource PanelBorder}" Visibility="{Binding HasSelection, Converter={StaticResource Visible}}">
+              <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="14,12">
+                  <TextBlock Text="{Binding Selected.Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  <TextBlock Text="{Binding Selected.Why}" TextWrapping="Wrap" Margin="0,6,0,12"/>
+                  <!-- Users: a person's drill-in is three tabs. Their audit log is read when they're selected. -->
+                  <TabControl Visibility="{Binding ShowLeastPrivilege, Converter={StaticResource Visible}}" Margin="-14,0,-14,12" AutomationProperties.Name="About this person">
+                    <TabItem Header="Activity" AutomationProperties.Name="Activity: what they changed">
+                      <Border Padding="14,0">
+                          <StackPanel Margin="0,10,0,0">
+                            <ProgressBar IsIndeterminate="True" Height="4" Margin="0,0,0,6" AutomationProperties.Name="Reading the audit log"
+                                         Visibility="{Binding IsLoadingActivity, Converter={StaticResource Visible}}"/>
+                            <Button Content="Stop" Click="StopActivity_Click" HorizontalAlignment="Left" Margin="0,0,0,6" Visibility="{Binding IsLoadingActivity, Converter={StaticResource Visible}}"
+                                    AutomationProperties.Name="Stop reading the audit log" ToolTip="Stop reading. What was read so far is kept, marked as a lower bound."/>
+                            <TextBlock Text="{Binding ActivityStatus}" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                       Visibility="{Binding ActivityStatus, Converter={StaticResource IfAny}}"/>
+                            <DataGrid ItemsSource="{Binding SelectedActivities}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                                      ScrollViewer.VerticalScrollBarVisibility="Disabled" PreviewMouseWheel="NestedGrid_PreviewMouseWheel"
+                                      AutomationProperties.Name="What they changed" Visibility="{Binding SelectedActivities.Count, Converter={StaticResource IfAny}}">
+                              <DataGrid.Columns>
+                                <DataGridTextColumn Header="Change" Binding="{Binding Activity}" Width="2*" ElementStyle="{StaticResource CellText}"/>
+                                <DataGridTextColumn Header="Count" Binding="{Binding Count}" Width="Auto"/>
+                                <DataGridTextColumn Header="Last" Binding="{Binding Last}" Width="Auto"/>
+                                <DataGridTextColumn Header="Would need" Binding="{Binding WouldNeed}" Width="*" ElementStyle="{StaticResource CellText}"/>
+                              </DataGrid.Columns>
+                            </DataGrid>
+                          </StackPanel>
+                      </Border>
+                    </TabItem>
+                    <TabItem Header="Roles needed" AutomationProperties.Name="Roles needed: the changes that need each role">
+                      <StackPanel Margin="14,10,14,0">
+                        <TextBlock Text="Read their audit log (select them, or Read everyone listed) to see which roles their changes need." Style="{StaticResource MutedText}" TextWrapping="Wrap"
+                                   Visibility="{Binding Selected.HasEvidence, Converter={StaticResource Hidden}}"/>
+                        <StackPanel Visibility="{Binding Selected.HasEvidence, Converter={StaticResource Visible}}">
+                          <TextBlock Text="Why: the changes that need each role" Style="{StaticResource MutedText}"/>
+                          <DataGrid ItemsSource="{Binding Selected.WhyLines}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" Margin="0,2,0,8"
+                                    ScrollViewer.VerticalScrollBarVisibility="Disabled" PreviewMouseWheel="NestedGrid_PreviewMouseWheel"
+                                    AutomationProperties.Name="Why: the changes that need each role" ToolTip="Each change from their audit log and the built-in role that covers it">
+                            <DataGrid.Columns>
+                              <DataGridTextColumn Header="Role needed" Binding="{Binding Role}" Width="*" MinWidth="120" ElementStyle="{StaticResource CellText}"/>
+                              <DataGridTextColumn Header="Change" Binding="{Binding Change}" Width="1.4*" MinWidth="140" ElementStyle="{StaticResource CellText}"/>
+                              <DataGridTextColumn Header="Count" Binding="{Binding Count}" Width="Auto">
+                                <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextAlignment" Value="Right"/><Setter Property="Margin" Value="4,0"/></Style></DataGridTextColumn.ElementStyle>
+                              </DataGridTextColumn>
+                              <DataGridTextColumn Header="Last" Binding="{Binding LastText}" SortMemberPath="Last" Width="Auto"/>
+                            </DataGrid.Columns>
+                          </DataGrid>
+                        </StackPanel>
+                      </StackPanel>
+                    </TabItem>
+                    <TabItem Header="Role permissions" AutomationProperties.Name="Role permissions: what each role can do">
+                      <StackPanel Margin="14,10,14,0">
+                        <TextBlock Text="No role definitions were read for this person." Style="{StaticResource MutedText}" TextWrapping="Wrap"
+                                   Visibility="{Binding Selected.HasRolePermissions, Converter={StaticResource Hidden}}"/>
+                        <StackPanel Visibility="{Binding Selected.HasRolePermissions, Converter={StaticResource Visible}}">
+                          <TextBlock Text="What each role can do" Style="{StaticResource MutedText}"/>
+                          <TextBlock TextWrapping="Wrap" Style="{StaticResource MutedText}" Margin="0,0,0,4"
+                                     Text="From your tenant's role definitions. Tier from the Enterprise Access Model classification (AzurePrivilegedIAM): Control Plane can take over the tenant."/>
+                          <ItemsControl ItemsSource="{Binding Selected.RolePermissionGroups}" Focusable="False" Margin="0,0,0,8">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate>
+                                <Expander Header="{Binding Header}" Margin="0,2" AutomationProperties.Name="{Binding Header}">
+                                  <DataGrid ItemsSource="{Binding Lines}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" Margin="0,4,0,4"
+                                            MaxHeight="320" VerticalScrollBarVisibility="Auto"
+                                            AutomationProperties.Name="{Binding Header}" ToolTip="Each permission the role grants, most privileged tier first">
+                                    <DataGrid.Columns>
+                                      <DataGridTextColumn Header="Tier" Binding="{Binding Tier}" SortMemberPath="TierRank" Width="Auto"/>
+                                      <DataGridTextColumn Header="Permission" Binding="{Binding Action}" Width="2*" MinWidth="200" ElementStyle="{StaticResource CellText}"/>
+                                      <DataGridTextColumn Header="Area" Binding="{Binding Service}" Width="*" MinWidth="80" ElementStyle="{StaticResource CellText}"/>
+                                    </DataGrid.Columns>
+                                  </DataGrid>
+                                </Expander>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </StackPanel>
+                    </TabItem>
+                  </TabControl>
+                  <TextBlock Text="{Binding Selected.PrincipalLabel}" Style="{StaticResource MutedText}"/>
+                  <TextBlock Text="{Binding Selected.PrincipalLine}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                  <TextBlock Text="{Binding Selected.RoleLabel}" Style="{StaticResource MutedText}"/>
+                  <TextBlock Text="{Binding Selected.RoleLine}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                  <TextBlock Text="{Binding Selected.ScopeLabel}" Style="{StaticResource MutedText}"/>
+                  <TextBlock Text="{Binding Selected.ScopeChain}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                  <!-- A group: who is in it (nested groups flattened), who can activate a membership through PIM for Groups, who is disabled -->
+                  <StackPanel Visibility="{Binding Selected.HasMembers, Converter={StaticResource Visible}}">
+                    <TextBlock Text="Group members" Style="{StaticResource MutedText}"/>
+                    <TextBlock Text="{Binding Selected.MembersHeader}" TextWrapping="Wrap" Style="{StaticResource MutedText}" Margin="0,0,0,4"/>
+                    <DataGrid ItemsSource="{Binding Selected.MemberLines}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" Margin="0,2,0,8"
+                              MaxHeight="320" VerticalScrollBarVisibility="Auto" EnableRowVirtualization="True"
+                              AutomationProperties.Name="Group members" ToolTip="Everyone the group's role reaches. Disabled accounts can't sign in, so they don't count."
+                              Visibility="{Binding Selected.MemberLines.Count, Converter={StaticResource IfAny}}">
+                      <DataGrid.Columns>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*" MinWidth="160" ElementStyle="{StaticResource CellText}"/>
+                        <DataGridTextColumn Header="Kind" Binding="{Binding Kind}" Width="Auto"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" SortMemberPath="Rank" Width="*" MinWidth="110" ElementStyle="{StaticResource CellText}"/>
+                        <DataGridTextColumn Header="Through" Binding="{Binding Through}" Width="Auto" ElementStyle="{StaticResource CellText}"/>
+                      </DataGrid.Columns>
+                    </DataGrid>
+                  </StackPanel>
+                  <TextBlock Text="{Binding Selected.InheritanceLabel}" Style="{StaticResource MutedText}"/>
+                  <TextBlock Text="{Binding Selected.Inheritance}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                  <TextBlock Text="{Binding Selected.StateLabel}" Style="{StaticResource MutedText}"/>
+                  <TextBlock Text="{Binding Selected.State}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                  <StackPanel Visibility="{Binding Selected.HasSubscriptions, Converter={StaticResource Visible}}">
+                    <TextBlock Text="{Binding Selected.AppliesLabel}" Style="{StaticResource MutedText}"/>
+                    <TextBlock Text="{Binding Selected.Subscriptions}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                  </StackPanel>
+                  <Button Content="{Binding Selected.PortalText}" Style="{StaticResource LinkButton}" Padding="0" MinHeight="24" HorizontalAlignment="Left"
+                          Tag="{Binding Selected.PortalUrl}" Click="AccessPortal_Click" Visibility="{Binding Selected.HasPortalUrl, Converter={StaticResource Visible}}"
+                          AutomationProperties.Name="{Binding Selected.PortalText}" ToolTip="Opens the page in your browser. Viewing only."/>
+                </StackPanel>
+              </ScrollViewer>
+            </Border>
+          </Grid>
+        </DockPanel>
+    </DockPanel>
+
+    </Grid>
+
+    <!-- Update banner: a newer AzScope on the user's channel. Hidden while a scan shows its progress in the same row. -->
+    <Border x:Name="UpdateBanner" Grid.Row="2" Grid.ColumnSpan="2" Background="{DynamicResource OkSoft}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="16,8"
+            DataContext="{Binding Updates, RelativeSource={RelativeSource AncestorType=Window}}" Visibility="Collapsed" AutomationProperties.Name="Update available">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Style="{StaticResource LinkButton}" Click="UpdateDismiss_Click"
+                Margin="8,0,0,0" AutomationProperties.Name="Dismiss until next start" ToolTip="Hide until AzScope starts again"/>
+        <Button DockPanel.Dock="Right" Content="Skip this version" Style="{StaticResource LinkButton}" Click="UpdateSkip_Click" Margin="8,0,0,0"
+                ToolTip="Don't offer this version again at start-up. A newer one still shows."/>
+        <Button DockPanel.Dock="Right" Content="What's new" Style="{StaticResource LinkButton}" Click="UpdateNotes_Click" Margin="8,0,0,0" ToolTip="Open the release on GitHub"/>
+        <Button DockPanel.Dock="Right" Content="{Binding PrimaryActionText}" Style="{StaticResource PrimaryButton}" Click="UpdateInstall_Click" Margin="12,0,0,0"
+                IsEnabled="{Binding IsDownloading, Converter={x:Static v:Not.Instance}}"
+                ToolTip="Downloads the installer from GitHub and checks its SHA-256. Windows' installer opens only after you say yes."/>
+        <ProgressBar DockPanel.Dock="Right" Width="120" Height="4" Margin="12,0,0,0" Minimum="0" Maximum="1" Value="{Binding DownloadProgress}"
+                     Visibility="{Binding IsDownloading, Converter={StaticResource Visible}}" AutomationProperties.Name="Downloading the update"
+                     Foreground="{DynamicResource Ring}" Background="{DynamicResource Muted}" BorderThickness="0"/>
+        <TextBlock Text="{Binding BannerText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite"/>
+      </DockPanel>
+    </Border>
+
+    <!-- Status bar: one line. What just happened on the left; read-only marker, encryption and snapshot on the right. -->
+    <Border Grid.Row="4" Grid.ColumnSpan="2" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="16,0" MinHeight="28">
+      <DockPanel VerticalAlignment="Center">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Margin="16,0,0,0" ToolTip="AzScope only reads. It never creates, changes or deletes anything in Azure or Entra."
+                      AutomationProperties.Name="Read-only: nothing is changed in Azure">
+            <Ellipse Width="7" Height="7" Fill="{DynamicResource Ok}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+            <TextBlock Text="Read-only: nothing is changed in Azure" Style="{StaticResource MutedText}"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Margin="16,0,0,0" Visibility="{Binding SnapshotEncrypted, Converter={StaticResource Visible}}"
+                      ToolTip="This snapshot file is encrypted for your Windows account (DPAPI). Only you, on this PC, can open it."
+                      AutomationProperties.Name="Snapshot file encrypted">
+            <Path Data="M3,7 L3,5 A3,3 0 0 1 9,5 L9,7 M1.5,7 L10.5,7 L10.5,13 L1.5,13 Z" Stroke="{DynamicResource Ok}" StrokeThickness="1.3"
+                  Width="10" Height="11" Stretch="Uniform" Margin="0,0,5,0" VerticalAlignment="Center"/>
+            <TextBlock Text="Snapshot encrypted" Style="{StaticResource MutedText}"/>
+          </StackPanel>
+          <TextBlock Text="{Binding SnapshotText}" Style="{StaticResource MutedText}" Margin="16,0,0,0" MaxWidth="320" TextTrimming="CharacterEllipsis" ToolTip="{Binding SnapshotText}"/>
+        </StackPanel>
+        <ProgressBar DockPanel.Dock="Right" AutomationProperties.Name="Working" Width="120" Height="4" Margin="12,0,0,0" IsIndeterminate="{Binding IsBusy}" Visibility="{Binding IsBusy, Converter={StaticResource Visible}}"
+                     Foreground="{DynamicResource Ring}" Background="{DynamicResource Muted}" BorderThickness="0"/>
+        <TextBlock x:Name="StatusLine" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusText}" Text="{Binding StatusText}" Style="{StaticResource MutedText}" AutomationProperties.LiveSetting="Polite"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

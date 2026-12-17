@@ -1,0 +1,24 @@
+{
+  "Name": "Network Effective State Reader",
+  "IsCustom": true,
+  "Description": "Lets AzScope read effective routes, effective NSG rules and BGP-learned routes (gateways and Route Server), and run Network Watcher next hop and IP flow verify from Reachability. Read-only actions; assign alongside Reader, ideally as PIM-eligible.",
+  "Actions": [
+    "Microsoft.Network/networkInterfaces/effectiveRouteTable/action",
+    "Microsoft.Network/networkInterfaces/effectiveNetworkSecurityGroups/action",
+    "Microsoft.Network/virtualNetworkGateways/getLearnedRoutes/action",
+    "Microsoft.Network/virtualNetworkGateways/getBgpPeerStatus/action",
+    "Microsoft.Network/expressRouteCircuits/peerings/routeTables/action",
+    "Microsoft.Network/expressRouteCircuits/peerings/routeTablesSummary/action",
+    "Microsoft.Network/virtualHubs/effectiveRoutes/action",
+    "Microsoft.Network/virtualHubs/bgpConnections/learnedRoutes/action",
+    "Microsoft.Network/networkWatchers/read",
+    "Microsoft.Network/networkWatchers/nextHop/action",
+    "Microsoft.Network/networkWatchers/ipFlowVerify/action"
+  ],
+  "NotActions": [],
+  "DataActions": [],
+  "NotDataActions": [],
+  "AssignableScopes": [
+    "/subscriptions/00000000-0000-0000-0000-000000000000"
+  ]
+}
