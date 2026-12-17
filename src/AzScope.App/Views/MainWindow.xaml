@@ -380,19 +380,21 @@
           </Grid.ColumnDefinitions>
           <Border Style="{StaticResource PanelBorder}">
             <DockPanel>
-              <!-- Toolbar: view and layout on the left, zoom and actions on the right. The path legend sits on the canvas. -->
-              <DockPanel DockPanel.Dock="Top" Margin="10,8" LastChildFill="False">
+              <!-- Toolbar: one row at any width. View and layout on the left, zoom and actions on the right; the rarer
+                   layout actions (expand all, reset) sit in the View menu so the row never wraps on a 1280-wide screen. -->
+              <DockPanel x:Name="DiagramToolbar" DockPanel.Dock="Top" Margin="10,8" LastChildFill="False">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                  <Button Content="Details" Click="ToggleInspector_Click" Margin="0,0,6,0" AutomationProperties.Name="Toggle resource details"/>
+                  <ToggleButton x:Name="InspectorToggle" Content="Details" Click="ToggleInspector_Click" Margin="0,0,6,0" AutomationProperties.Name="Show resource details"
+                                ToolTip="Show or hide the details pane for the selected subnet or item"/>
                   <Button Content="Check path" Click="OpenReach_Click" Margin="0,0,12,0" ToolTip="Check a path from the selected subnet"/>
                   <Button Content="−" Width="34" Padding="0" FontSize="16" Click="ZoomOut_Click" AutomationProperties.Name="Zoom out" ToolTip="Zoom out (Ctrl -)"/>
                   <TextBlock Text="{Binding Zoom, Converter={StaticResource Percent}}" AutomationProperties.Name="Zoom level" Width="48" TextAlignment="Center" VerticalAlignment="Center"/>
                   <Button Content="+" Width="34" Padding="0" FontSize="16" Click="ZoomIn_Click" AutomationProperties.Name="Zoom in" ToolTip="Zoom in (Ctrl +)" Margin="0,0,6,0"/>
                   <Button Content="Fit" Click="Fit_Click" AutomationProperties.Name="Fit diagram to window" ToolTip="Fit to window (Ctrl 0)"/>
                 </StackPanel>
-                <WrapPanel VerticalAlignment="Center">
-                  <Border Style="{StaticResource SectionSwitchTrack}" Margin="0,0,12,0" VerticalAlignment="Center">
-                    <WrapPanel KeyboardNavigation.DirectionalNavigation="Cycle" AutomationProperties.Name="Diagram view">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <Border Style="{StaticResource SectionSwitchTrack}" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" KeyboardNavigation.DirectionalNavigation="Cycle" AutomationProperties.Name="Diagram view">
                   <RadioButton Content="All" GroupName="DiagramView" Style="{StaticResource SectionSwitch}" IsChecked="{Binding ViewAll}"
                                AutomationProperties.Name="All connections view" ToolTip="Every path, peering and inbound rule"/>
                   <RadioButton Content="Ingress" GroupName="DiagramView" Style="{StaticResource SectionSwitch}" IsChecked="{Binding ViewIngress}"
@@ -401,36 +403,46 @@
                                AutomationProperties.Name="Egress view" ToolTip="Each subnet's way out to the internet and on-premises"/>
                   <RadioButton Content="Security" GroupName="DiagramView" Style="{StaticResource SectionSwitch}" IsChecked="{Binding ViewSecurity}"
                                AutomationProperties.Name="Security view" ToolTip="Exposure points stand out: anything reachable from outside, and subnets whose egress bypasses the firewall. The rest is dimmed"/>
-                </WrapPanel>
+                    </StackPanel>
                   </Border>
-                  <TextBlock Text="Layout" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource Text2}"/>
-                  <ComboBox SelectedIndex="{Binding ArrangementIndex}" MinWidth="130" AutomationProperties.Name="Diagram layout"
+                  <ComboBox SelectedIndex="{Binding ArrangementIndex}" Width="132" AutomationProperties.Name="Diagram layout"
                             AutomationProperties.HelpText="{Binding ArrangementReason}" ToolTipService.ShowOnDisabled="True">
                     <ComboBox.ToolTip>
                       <StackPanel MaxWidth="360">
-                        <TextBlock Text="How subscriptions are arranged. Auto uses hub and spoke once a hub has 4 or more spoke subscriptions." TextWrapping="Wrap"/>
+                        <TextBlock Text="Layout: how subscriptions are arranged. Auto uses hub and spoke once a hub has 4 or more spoke subscriptions." TextWrapping="Wrap"/>
                         <TextBlock Text="{Binding ArrangementReason}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,6,0,0"/>
                       </StackPanel>
                     </ComboBox.ToolTip>
-                    <ComboBoxItem Content="Auto"/>
+                    <ComboBoxItem Content="Auto layout"/>
                     <ComboBoxItem Content="Hub and spoke"/>
                     <ComboBoxItem Content="Columns"/>
                   </ComboBox>
-                  <Button Command="{Binding ExpandAllGroupsCommand}" Margin="6,0,0,0" AutomationProperties.Name="Expand or collapse every spoke and resource group"
-                          ToolTip="Open every folded spoke and draw every resource instead of &quot;N more resources&quot;, or fold them all back. Click one spoke or group to open just that one.">
-                    <Button.Style>
-                      <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                        <Setter Property="Content" Value="Expand all"/>
-                        <Style.Triggers>
-                          <DataTrigger Binding="{Binding AllOpen}" Value="True"><Setter Property="Content" Value="Collapse all"/></DataTrigger>
-                        </Style.Triggers>
-                      </Style>
-                    </Button.Style>
+                  <Button x:Name="DiagramViewMenuButton" Margin="6,0,0,0" Click="DiagramViewMenu_Click" AutomationProperties.Name="More layout actions"
+                          ToolTip="Expand or collapse every spoke, reset moved items, show the path legend">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="View"/>
+                      <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Margin="8,1,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button.ContextMenu>
+                      <ContextMenu x:Name="DiagramViewMenu">
+                        <MenuItem Command="{Binding ExpandAllGroupsCommand}"
+                                  ToolTip="Open every folded spoke and draw every resource instead of &quot;N more resources&quot;, or fold them all back. Click one spoke or group to open just that one.">
+                          <MenuItem.Style>
+                            <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                              <Setter Property="Header" Value="Expand all"/>
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding AllOpen}" Value="True"><Setter Property="Header" Value="Collapse all"/></DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </MenuItem.Style>
+                        </MenuItem>
+                        <MenuItem Header="Reset layout" Command="{Binding ResetLayoutCommand}" ToolTip="Put moved items back where the automatic layout places them"/>
+                        <Separator/>
+                        <MenuItem x:Name="LegendMenuItem" Header="Path legend" IsCheckable="True" IsChecked="True" Click="LegendMenu_Click"/>
+                      </ContextMenu>
+                    </Button.ContextMenu>
                   </Button>
-                  <Button Content="Reset layout" Command="{Binding ResetLayoutCommand}" Margin="6,0,0,0" AutomationProperties.Name="Reset diagram layout" ToolTip="Put moved items back where the automatic layout places them"/>
-                  <CheckBox x:Name="LegendToggle" IsChecked="True" Content="Legend" Margin="12,0,0,0" VerticalAlignment="Center"
-                            AutomationProperties.Name="Show the path legend on the diagram"/>
-                </WrapPanel>
+                </StackPanel>
               </DockPanel>
               <TextBlock DockPanel.Dock="Bottom" Margin="12,6" Text="{Binding DiagramSummary}" TextTrimming="CharacterEllipsis"
                          Style="{StaticResource MutedText}" ToolTip="Solid line: active path · Dashed: standby, bypass or not connected · Dashed box: subscription · Grey box: VNet · Click an item or line to highlight it · click &quot;N more&quot; to show them · drag an item, or a box by its title, to move it · drag empty space to pan"/>
@@ -453,12 +465,15 @@
                     </Canvas.LayoutTransform>
                   </Canvas>
                 </ScrollViewer>
-                <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12,0,0,12" Padding="12,10,14,4"
+                <!-- Path legend on the canvas. It folds to a small "Paths" chip (on its own on short windows) so it does not
+                     cover the diagram; the View menu hides it altogether. -->
+                <Border x:Name="DiagramLegend" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12,0,0,12" Padding="4,4,10,4"
                         Background="{DynamicResource Panel}" BorderBrush="{DynamicResource ControlOutline}" BorderThickness="1" CornerRadius="{DynamicResource Radius}"
-                        Visibility="{Binding IsChecked, ElementName=LegendToggle, Converter={StaticResource Visible}}"
                         AutomationProperties.Name="Path legend">
                   <StackPanel>
-                    <TextBlock Text="Paths" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <ToggleButton x:Name="LegendFold" Style="{StaticResource NavModule}" Margin="0" IsChecked="True" Click="LegendFold_Click"
+                                  Content="Paths" AutomationProperties.Name="Show or hide the path legend" ToolTip="Show or hide the path legend"/>
+                    <StackPanel Margin="8,6,0,0" Visibility="{Binding IsChecked, ElementName=LegendFold, Converter={StaticResource Visible}}">
                     <CheckBox IsChecked="{Binding ShowInternet}" Margin="0,0,0,6" AutomationProperties.Name="Show internet egress paths"><StackPanel Orientation="Horizontal"><Rectangle Width="18" Height="3" Fill="{DynamicResource Internet}" Margin="0,0,6,0"/><TextBlock Text="Internet egress"/></StackPanel></CheckBox>
                     <CheckBox IsChecked="{Binding ShowOnPrem}" Margin="0,0,0,6" AutomationProperties.Name="Show on-premises paths"><StackPanel Orientation="Horizontal"><Rectangle Width="18" Height="3" Fill="{DynamicResource OnPrem}" Margin="0,0,6,0"/><TextBlock Text="On-premises"/></StackPanel></CheckBox>
                     <CheckBox IsChecked="{Binding ShowEastWest}" Margin="0,0,0,6" AutomationProperties.Name="Show east-west paths"><StackPanel Orientation="Horizontal"><Rectangle Width="18" Height="3" Fill="{DynamicResource EastWest}" Margin="0,0,6,0"/><TextBlock Text="East-west"/></StackPanel></CheckBox>
@@ -466,6 +481,7 @@
                     <CheckBox IsChecked="{Binding SplitDnatRules}" IsEnabled="{Binding ShowInbound}" Margin="24,0,0,6" AutomationProperties.Name="Draw one line per DNAT rule" ToolTip="Give each DNAT rule its own starting point, listing its allowed sources, public address and port, with its line running through the firewall to the VM or subnet it forwards to"><TextBlock Text="One line per DNAT rule"/></CheckBox>
                     <CheckBox IsChecked="{Binding ShowPeering}" Margin="0,0,0,6" AutomationProperties.Name="Show VNet peering"><StackPanel Orientation="Horizontal"><Rectangle Width="18" Height="3" Fill="{DynamicResource Peering}" Margin="0,0,6,0"/><TextBlock Text="VNet peering"/></StackPanel></CheckBox>
                     <TextBlock Text="Dashed: standby or bypass" Style="{StaticResource MutedText}" Margin="0,2,0,6"/>
+                    </StackPanel>
                   </StackPanel>
                 </Border>
               </Grid>
@@ -693,7 +709,8 @@
               </Style>
             </DataGrid.RowStyle>
             <DataGrid.Columns>
-              <DataGridTemplateColumn Header="" SortMemberPath="IsHit" MinWidth="70">
+              <!-- Narrow until a flow test marks a match, so the rule text gets the room on smaller screens. -->
+              <DataGridTemplateColumn Header="" SortMemberPath="IsHit" Width="Auto" MinWidth="8">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
                     <Border Style="{StaticResource Badge}" Background="{DynamicResource OkSoft}" Margin="0" ToolTip="The first rule that matches the flow being tested" AutomationProperties.Name="Match"
@@ -703,16 +720,17 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="#" Binding="{Binding Order}"/>
-              <DataGridTextColumn Header="Policy" Binding="{Binding PolicyDisplay}"/>
+              <DataGridTextColumn Header="#" Binding="{Binding Order}" Width="40"/>
+              <DataGridTextColumn Header="Policy" Binding="{Binding PolicyDisplay}" MaxWidth="170" ElementStyle="{StaticResource CellWrap}"/>
               <DataGridTextColumn Header="Group" Binding="{Binding Group}"/>
               <DataGridTextColumn Header="Collection" Binding="{Binding Collection}"/>
               <DataGridTextColumn Header="Action" Binding="{Binding Action}"/>
               <DataGridTextColumn Header="Type" Binding="{Binding Type}"/>
-              <DataGridTextColumn Header="Rule" Binding="{Binding Name}"/>
-              <DataGridTextColumn Header="Sources" Binding="{Binding Sources}" Width="*"/>
-              <DataGridTextColumn Header="Destinations" Binding="{Binding Destinations}" Width="*"/>
-              <DataGridTextColumn Header="Ports" Binding="{Binding Ports}"/>
+              <DataGridTextColumn Header="Rule" Binding="{Binding Name}" MaxWidth="170" ElementStyle="{StaticResource CellWrap}"/>
+              <!-- Address lists wrap rather than cut mid-value. -->
+              <DataGridTextColumn Header="Sources" Binding="{Binding Sources}" Width="*" MinWidth="120" ElementStyle="{StaticResource CellWrap}"/>
+              <DataGridTextColumn Header="Destinations" Binding="{Binding Destinations}" Width="1.5*" MinWidth="140" ElementStyle="{StaticResource CellWrap}"/>
+              <DataGridTextColumn Header="Ports" Binding="{Binding Ports}" Width="Auto" MaxWidth="180" ElementStyle="{StaticResource CellWrap}"/>
             </DataGrid.Columns>
           </DataGrid>
         </DockPanel>
@@ -1217,7 +1235,7 @@
                      Text="Built from the open snapshot: public IPs, public load balancer rules, Application Gateways and firewall DNAT rules, with the NSG rule that lets each one in. Nothing is sent to or changed in Azure."/>
 
           <Grid>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="380"/></Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions>
 
             <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="4,8,0,0" VerticalAlignment="Top" Text="{Binding EmptyText}"
                        Visibility="{Binding EmptyText, Converter={StaticResource IfAny}}"/>
@@ -1226,11 +1244,11 @@
                       Visibility="{Binding Rows.Count, Converter={StaticResource IfAny}}">
               <DataGrid.Columns>
                 <DataGridTemplateColumn Header="Risk" SortMemberPath="Risk" MinWidth="80" CellTemplate="{StaticResource RiskCell}"/>
-                <DataGridTemplateColumn Header="Entry point" SortMemberPath="Entry" Width="2*" MinWidth="180">
+                <DataGridTemplateColumn Header="Entry point" SortMemberPath="Entry" Width="2*" MinWidth="150">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>
                       <StackPanel>
-                        <TextBlock Text="{Binding Entry}" FontWeight="SemiBold" Style="{StaticResource CellText}"/>
+                        <TextBlock Text="{Binding Entry}" FontWeight="SemiBold" Style="{StaticResource CellWrap}"/>
                         <TextBlock Foreground="{DynamicResource Text2}" FontSize="12" TextTrimming="CharacterEllipsis">
                           <Run Text="{Binding Kind, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding PublicIp, Mode=OneWay}" FontFamily="{DynamicResource Font.Mono}"/>
                         </TextBlock>
@@ -1251,18 +1269,18 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="Reaches" SortMemberPath="Target" Width="2*" MinWidth="180">
+                <DataGridTemplateColumn Header="Reaches" SortMemberPath="Target" Width="2*" MinWidth="150">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate>
                       <StackPanel>
-                        <TextBlock Text="{Binding Target}" Style="{StaticResource CellText}"/>
+                        <TextBlock Text="{Binding Target}" Style="{StaticResource CellWrap}"/>
                         <TextBlock Text="{Binding TargetPrefix}" Style="{StaticResource Mono}" Foreground="{DynamicResource Text2}" FontSize="12"/>
                       </StackPanel>
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="Ports" Binding="{Binding Ports}" MinWidth="80" FontFamily="{DynamicResource Font.Mono}" ElementStyle="{StaticResource CellText}"/>
-                <DataGridTextColumn Header="In front" Binding="{Binding Filter}" Width="*" MinWidth="120" ElementStyle="{StaticResource CellText}"/>
+                <DataGridTextColumn Header="Ports" Binding="{Binding Ports}" MinWidth="56" FontFamily="{DynamicResource Font.Mono}" ElementStyle="{StaticResource CellWrap}"/>
+                <DataGridTextColumn Header="In front" Binding="{Binding Filter}" Width="*" MinWidth="100" ElementStyle="{StaticResource CellWrap}"/>
               </DataGrid.Columns>
             </DataGrid>
 
@@ -1400,7 +1418,8 @@
                         <StackPanel Orientation="Horizontal">
                           <CheckBox Width="380" IsChecked="{Binding Enabled}" VerticalAlignment="Center" Padding="0,0,16,0"
                                     AutomationProperties.Name="{Binding Title, StringFormat=Check: {0}}">
-                            <StackPanel Margin="0,0,16,0">
+                            <!-- MaxWidth makes the text wrap inside the fixed rule column instead of running under the next one. -->
+                            <StackPanel Margin="0,0,16,0" MaxWidth="320">
                               <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                               <TextBlock Text="{Binding Description}" Foreground="{DynamicResource Text2}" FontSize="12.5" TextWrapping="Wrap"/>
                             </StackPanel>
@@ -1524,10 +1543,10 @@
               <DataGrid x:Name="UsageGrid" ItemsSource="{Binding Usage}" MaxHeight="360" Margin="0,0,0,16" AutomationProperties.Name="Subnet use"
                         MouseDoubleClick="UsageGrid_DoubleClick" PreviewKeyDown="UsageGrid_PreviewKeyDown">
                 <DataGrid.Columns>
-                  <DataGridTextColumn Header="Subnet" Binding="{Binding Subnet}" MinWidth="160" ElementStyle="{StaticResource CellText}"/>
-                  <DataGridTextColumn Header="VNet" Binding="{Binding Vnet}" MinWidth="140" ElementStyle="{StaticResource CellText}"/>
-                  <DataGridTextColumn Header="Prefix" Binding="{Binding Prefix}" MinWidth="120" FontFamily="{DynamicResource Font.Mono}" ElementStyle="{StaticResource CellText}"/>
-                  <DataGridTemplateColumn Header="Used" SortMemberPath="Percent" MinWidth="170">
+                  <DataGridTextColumn Header="Subnet" Binding="{Binding Subnet}" MinWidth="140" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="VNet" Binding="{Binding Vnet}" MinWidth="120" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Prefix" Binding="{Binding Prefix}" MinWidth="110" FontFamily="{DynamicResource Font.Mono}" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTemplateColumn Header="Used" SortMemberPath="Percent" MinWidth="136">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate>
                         <StackPanel Orientation="Horizontal" AutomationProperties.Name="{Binding PercentText, StringFormat={}{0} used}">
@@ -1550,11 +1569,11 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="In use" Binding="{Binding Used}" MinWidth="70" ElementStyle="{StaticResource CellText}"/>
-                  <DataGridTextColumn Header="Free" Binding="{Binding Free}" MinWidth="70" ElementStyle="{StaticResource CellText}"/>
-                  <DataGridTextColumn Header="Usable" Binding="{Binding Usable}" MinWidth="70" ElementStyle="{StaticResource CellText}"/>
-                  <DataGridTextColumn Header="Evidence" Binding="{Binding Evidence}" MinWidth="90" ElementStyle="{StaticResource CellText}"/>
-                  <DataGridTextColumn Header="Subscription" Binding="{Binding Subscription}" Width="*" MinWidth="140" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="In use" Binding="{Binding Used}" MinWidth="60" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Free" Binding="{Binding Free}" MinWidth="60" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Usable" Binding="{Binding Usable}" MinWidth="60" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Evidence" Binding="{Binding Evidence}" MinWidth="80" ElementStyle="{StaticResource CellText}"/>
+                  <DataGridTextColumn Header="Subscription" Binding="{Binding Subscription}" Width="*" MinWidth="120" ElementStyle="{StaticResource CellText}"/>
                 </DataGrid.Columns>
               </DataGrid>
 
