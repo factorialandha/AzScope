@@ -17,45 +17,45 @@ static class Cli
 
         Usage:
           azs scan   [--subscription <id>] [--subscriptions <id,id>] [--tenant <id>]
-                      [--auth auto|cli|powershell|browser|devicecode] [--client-id <public client id>]
-                      [--effective] [--follow-references] [--resume <checkpoint.json>] [--encrypt]
-                      --out <snapshot.json> [export options]
+                     [--auth auto|cli|powershell|browser|devicecode] [--client-id <public client id>]
+                     [--effective] [--follow-references] [--resume <checkpoint.json>] [--encrypt]
+                     --out <snapshot.json> [export options]
           azs export --in <snapshot.json> [export options]
           azs refresh --in <snapshot.json> (--subnet <subnet id> | --ids <id,id>) --out <snapshot.json>
-                                               Re-read resources from ARM when Resource Graph lags
+                                              Re-read resources from ARM when Resource Graph lags
           azs sample --out <snapshot.json> [export options]
           azs diff   --old <earlier.json> --new <later.json> [--csv <changes.csv>]
-                                               What changed between two snapshots
+                                              What changed between two snapshots
           azs reach  --in <snapshot.json> --from <subnet> --to <ip|Internet> [--port 443] [--proto tcp|udp|icmp|any]
-                      [--source-ip <ip>]       Can this subnet reach that address, and what decides it?
+                     [--source-ip <ip>]       Can this subnet reach that address, and what decides it?
           azs exposure --in <snapshot.json> [--only-unfiltered]
-                                               Every inbound path from the internet, and what admits it
+                                              Every inbound path from the internet, and what admits it
           azs pack --in <snapshot.json> --out <review.zip> [--redact] [--guardrails-off <rule,rule>]
-                                               Design-review pack: diagrams, CSVs and a summary in one zip
+                                              Design-review pack: diagrams, CSVs and a summary in one zip
           azs ip --in <snapshot.json> [--check <cidr>]
-                                               Subnet use, free ranges per VNet, overlaps; --check a proposed prefix
-          azs orphans --in <snapshot.json>   Unused public IPs, NSGs, route tables, subnets and gateways, with rough cost
+                                              Subnet use, free ranges per VNet, overlaps; --check a proposed prefix
+          azs orphans --in <snapshot.json>    Unused public IPs, NSGs, route tables, subnets and gateways, with rough cost
           azs guardrails --in <snapshot.json> [--off <rule,rule>] [--csv <guardrails.csv>]
-                                               Landing-zone checks per subscription (exit 7 when any fail)
+                                              Landing-zone checks per subscription (exit 7 when any fail)
           azs identity scan [--scope all|tenant|resources] [--subscription <id> | --subscriptions <id,id> | --management-group <id>]
-                      [--into <existing.identity.json>] [--no-resources] [--no-pim-sign-in] [--tenant <id>] [--auth ...] --out <name.identity.json> [--encrypt] [identity export options]
-                                               Identity scan, separate from the network: Azure RBAC down to each resource,
-                                               Entra roles, PIM, Conditional Access and the least-privilege review.
-                                               --no-resources skips listing resource groups and resources
-                                               --no-pim-sign-in never signs in to Microsoft Graph Command Line Tools to
-                                               read PIM eligibility the az CLI token can't (tried only if already consented)
+                     [--into <existing.identity.json>] [--no-resources] [--no-pim-sign-in] [--tenant <id>] [--auth ...] --out <name.identity.json> [--encrypt] [identity export options]
+                                              Identity scan, separate from the network: Azure RBAC down to each resource,
+                                              Entra roles, PIM, Conditional Access and the least-privilege review.
+                                              --no-resources skips listing resource groups and resources
+                                              --no-pim-sign-in never signs in to Microsoft Graph Command Line Tools to
+                                              read PIM eligibility the az CLI token can't (tried only if already consented)
           azs identity import --in <access-collection.zip> --out <name.identity.json> [--encrypt] [identity export options]
-                                               Turn what collect-access.ps1 collected into an identity snapshot
+                                              Turn what collect-access.ps1 collected into an identity snapshot
           azs identity tenants [--auth ...]   List the tenants your sign-in belongs to. Scan each with
-                                               azs identity scan --scope tenant --tenant <id> --out <tenant>.identity.json
+                                              azs identity scan --scope tenant --tenant <id> --out <tenant>.identity.json
           azs identity report --in <name.identity.json> [identity export options]
-                                               Findings of an identity snapshot (exit 9 when any is high risk)
+                                              Findings of an identity snapshot (exit 9 when any is high risk)
           azs role   --out <role.json>        Write the optional custom role definition
           azs collect-script --out <collect.ps1> [--subscription <id> | --subscriptions <id,id>]
-                      [--effective] [--follow-references] [--module network|access]
-                                               Offline mode: a read-only Azure CLI script to run in your tenant
+                     [--effective] [--follow-references] [--module network|access]
+                                              Offline mode: a read-only Azure CLI script to run in your tenant
           azs import --in <collection.zip> --out <snapshot.json> [--encrypt] [export options]
-                                               Offline mode: turn what collect-network.ps1 collected into a snapshot
+                                              Offline mode: turn what collect-network.ps1 collected into a snapshot
 
         Export options:
           --vsdx <file>    Visio diagram, a page per subscription and a layer per path type
