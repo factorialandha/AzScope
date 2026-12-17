@@ -137,6 +137,34 @@ public class UpdateCheckerTests
     }
 
     [Fact]
+    public async Task The_installer_is_locked_and_rechecked_before_it_runs()
+    {
+        var msi = Encoding.ASCII.GetBytes("pretend installer");
+        var hash = Convert.ToHexStringLower(SHA256.HashData(msi));
+        var (update, files) = Download(msi, hash, hash);
+        var folder = Path.Combine(Path.GetTempPath(), "azscope-update-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var (path, sha) = await new UpdateChecker(new HttpClient(new FakeHandler(files))).DownloadVerifiedMsiAsync(update, folder);
+            Assert.Equal(hash, sha);
+            using (var locked = LockedInstaller.Open(path, sha))
+            {
+                // While it is held nothing can swap the file, and a reader (Windows Installer) still gets in.
+                // Windows enforces the share mode; on Linux, where the tests also run, it is only advisory.
+                if (OperatingSystem.IsWindows()) Assert.ThrowsAny<IOException>(() => File.WriteAllText(path, "swapped"));
+                using var reader = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+                Assert.Equal(msi.Length, reader.Length);
+            }
+            // Swapped while the "Install it now?" question was open: the recheck refuses it, and releases the file.
+            File.WriteAllText(path, "swapped installer");
+            var ex = Assert.Throws<InvalidDataException>(() => LockedInstaller.Open(path, sha));
+            Assert.Contains("changed after it was verified", ex.Message);
+            File.Delete(path);
+        }
+        finally { if (Directory.Exists(folder)) Directory.Delete(folder, true); }
+    }
+
+    [Fact]
     public async Task Download_deletes_a_file_whose_sha256_differs()
     {
         var msi = Encoding.ASCII.GetBytes("tampered installer");

@@ -92,6 +92,8 @@ internal static class Authenticode
         public IntPtr pSignatureSettings;
     }
 
+    // System32 only: a portable copy run from Downloads must not load a planted wintrust.dll from its own folder.
     [DllImport("wintrust.dll", CharSet = CharSet.Unicode)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern int WinVerifyTrust(IntPtr hwnd, ref Guid action, ref WINTRUST_DATA data);
 }

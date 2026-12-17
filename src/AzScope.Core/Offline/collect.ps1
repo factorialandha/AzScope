@@ -16,7 +16,7 @@ Azure CLI. Examples:
 
 Run this in your own tenant (Azure Cloud Shell in PowerShell mode, or PowerShell 7 with the Azure CLI signed in
 through az login). It reads your network configuration with the Azure CLI and writes a zip that you open in
-AzScope with "Import offline collection" (or: azscope import --in <zip>). AzScope itself never connects
+AzScope with "Import offline collection" (or: azs import --in <zip>). AzScope itself never connects
 to your tenant.
 
 It is read-only. It runs only:
@@ -549,4 +549,4 @@ Write-Host ''
 Write-Host "Done: $($script:Calls.Count) reads, $($rows.Count) resources."
 if ($script:Warnings.Count -gt 0) { Write-Warning "The collection is incomplete ($($script:Warnings.Count) problem(s) above). AzScope shows them on the imported snapshot." }
 Write-Host "The zip holds your network configuration (names and addresses, no secrets). Keep it as safe as a snapshot, and delete it and $OutDir once imported."
-Write-Host "Open $zip in AzScope (Import offline collection), or run: azscope import --in `"$zip`" --out snapshot.json"
+Write-Host "Open $zip in AzScope (Import offline collection), or run: azs import --in `"$zip`" --out snapshot.json"

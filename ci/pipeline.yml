@@ -17,7 +17,7 @@ jobs:
       - uses: test-results
         with: { files: "reports/**/*.trx" }
 
-  # Publishes self-contained AzScope.exe and azscope.exe, and builds the MSI unsigned so
+  # Publishes self-contained AzScope.exe and azs.exe, and builds the MSI unsigned so
   # preview proves the installer still builds.
   build:
     needs: [test]
@@ -45,7 +45,7 @@ jobs:
             Where-Object { $_.FullName -match '[\\/]net6\.0[\\/]' } | Select-Object -First 1
           if (-not $dtf) { throw "WixToolset.Dtf.WindowsInstaller.dll was not found under $nuget." }
           Add-Type -Path $dtf.FullName
-          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          $version = @(([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ })[0]   # the first <Version>; a second PropertyGroup (CI version stamping) has none
           $db = [WixToolset.Dtf.WindowsInstaller.Database]::new($msi.FullName, [WixToolset.Dtf.WindowsInstaller.DatabaseOpenMode]::ReadOnly)
           try {
             $files = @{}
@@ -53,7 +53,7 @@ jobs:
             while ($rec = $view.Fetch()) { $files[($rec.GetString(1) -split '\|')[-1]] = @{ Size = $rec.GetInteger(2); Version = $rec.GetString(3) }; $rec.Close() }
             $view.Close()
             Write-Host "Files in the MSI: $($files.Keys -join ', ')"
-            foreach ($exe in 'AzScope.exe', 'azscope.exe') {
+            foreach ($exe in 'AzScope.exe', 'azs.exe') {
               if (-not $files.ContainsKey($exe)) { throw "$exe is missing from the MSI." }
               if (-not $files[$exe].Version.StartsWith($version)) { throw "$exe in the MSI has version $($files[$exe].Version), expected $version." }
             }
@@ -78,22 +78,22 @@ jobs:
             Write-Host "Cabinets embedded: $($cabs -join ', ')"
           } finally { $db.Close() }
           # The CLI that went into the MSI must start.
-          & dist/payload/azscope.exe --help | Select-Object -First 3
-          if ($LASTEXITCODE -ne 0) { throw "azscope --help exited with $LASTEXITCODE." }
+          & dist/payload/azs.exe --help | Select-Object -First 3
+          if ($LASTEXITCODE -ne 0) { throw "azs --help exited with $LASTEXITCODE." }
     # Only the payload (two exes and a few MB of native DLLs): package rebuilds the MSI, and uploading the
     # MSI as well lost the worker mid-upload.
     outputs: [dist/payload/*.exe, dist/payload/*.dll]
     reusable: true
 
-  # main, beta and preview: sign the executables, wrap them in the MSI, sign the MSI, and add a portable zip.
-  # Changes flow preview -> beta -> main. Preview and beta builds go out as GitHub pre-releases; main is the release.
+  # main and beta: sign the executables, wrap them in the MSI, sign the MSI, and add a portable zip.
+  # Changes flow preview -> beta -> main. Beta builds go out as GitHub pre-releases; main is the release.
   package:
     needs: [build]
     inputs: [build]
     runs-on: windows
-    # Signing and publishing never run on a push: only a run started by hand (Run pipeline in Outpost) packages, signs
-    # and publishes. Pushes and merges get the test and build checks alone.
-    when: { branch: [main, beta, preview], event: manual }
+    # Every push to beta or main (and a run started by hand there) packages, signs and publishes. Preview gets the
+    # test and build checks alone. Fork pull requests never run: the top-level when lists only these three branches.
+    when: { branch: [main, beta] }
     timeout: 30m
     steps:
       - uses: setup-dotnet
@@ -101,19 +101,27 @@ jobs:
       # Stamps the app with its channel and build (informational version <version>-<branch>.<run> on preview and beta,
       # matching the pre-release tag) so its update check knows what it is. Done here and not in build, because build
       # is reused as changes move preview -> beta -> main, and main's exe must say it is the stable release.
-      # The run number is written to this job's outputs too, and the prerelease tag uses that same value, so the
+      # The run id is written to this job's outputs too, and the prerelease tag uses that same value, so the
       # build number inside the exe always equals the one in its tag.
       - run: |
-          $run = "${{ github.run_number }}"
-          if ($run -notmatch '^\d+$') { throw "No run number for the build stamp: '$run'." }
+          # Outpost sets neither github.run_number nor GITHUB_RUN_NUMBER (beta runs #6 and #9 failed on it), so the build
+          # stamp uses OUTPOST_RUN_ID: one counter for the whole controller, so it only grows, and preview and beta
+          # builds compare correctly. Only this value is used, so stamps never mix two counters.
+          $run = $env:OUTPOST_RUN_ID
+          if ($run -notmatch '^\d+$') {
+            Write-Host "Run-related variables: $((Get-ChildItem env: | Where-Object Name -match 'RUN|OUTPOST' | ForEach-Object Name) -join ', ')"
+            throw "No run id for the build stamp: OUTPOST_RUN_ID is '$run'."
+          }
+          Write-Host "Build stamp run id: $run"
           "run=$run" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
+          "AZSCOPE_RUN=$run" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
           dotnet publish src/AzScope.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -p:DebugType=none -p:AzScopeBranch=$env:OUTPOST_BRANCH -p:AzScopeRun=$run -o dist/payload
           Write-Host "AzScope.exe build: $((Get-Item dist/payload/AzScope.exe).VersionInfo.ProductVersion)"
       - uses: sign
         with:
           files: |
             dist/payload/AzScope.exe
-            dist/payload/azscope.exe
+            dist/payload/azs.exe
       # The WiX SDK hard-links the MSI into an -o folder, and the Outpost worker refuses to read a file with more
       # than one name (its service stopped mid-upload and the job showed as lost). So the MSI is built into its own
       # folder and copied into dist/release, which then holds only real files.
@@ -124,19 +132,19 @@ jobs:
       - uses: sign
         with: { files: "dist/release/*.msi" }
       # Portable build: one exe with WPF's native DLLs folded in (unpacked to %TEMP%\.net on first start).
-      - run: dotnet publish src/AzScope.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:AzScopeBranch=$env:OUTPOST_BRANCH -p:AzScopeRun=${{ github.run_number }} -o dist/portable
+      - run: dotnet publish src/AzScope.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:AzScopeBranch=$env:OUTPOST_BRANCH -p:AzScopeRun=$env:AZSCOPE_RUN -o dist/portable
       - uses: sign
         with: { files: dist/portable/AzScope.exe }
       - run: |
-          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
-          Compress-Archive -Path dist/portable/AzScope.exe, dist/payload/azscope.exe -DestinationPath "dist/release/AzScope-$version-x64-portable.zip"
+          $version = @(([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ })[0]   # the first <Version>; a second PropertyGroup (CI version stamping) has none
+          Compress-Archive -Path dist/portable/AzScope.exe, dist/payload/azs.exe -DestinationPath "dist/release/AzScope-$version-x64-portable.zip"
           Get-ChildItem dist/release -Exclude *.msi, *.zip | Remove-Item -Recurse -Force
       # The offline collection scripts, one per module, published on their own so they run without AzScope
       # installed (every collected thing must also be collectable by a script run by hand, then imported).
       - run: |
-          dist/payload/azscope.exe collect-script --out dist/release/collect-network.ps1
+          dist/payload/azs.exe collect-script --out dist/release/collect-network.ps1
           if ($LASTEXITCODE -ne 0) { throw "collect-network.ps1 wasn't written." }
-          dist/payload/azscope.exe collect-script --module access --out dist/release/collect-access.ps1
+          dist/payload/azs.exe collect-script --module access --out dist/release/collect-access.ps1
           if ($LASTEXITCODE -ne 0) { throw "collect-access.ps1 wasn't written." }
       # The standalone network report: New-NetworkReport.ps1 collects with collect-network.ps1 and
       # renders the app's HTML report with AzScope.Core.dll from lib\, in PowerShell 7.6, with nothing installed.
@@ -157,7 +165,7 @@ jobs:
             dist/network-report/New-NetworkReport.ps1
             dist/network-report/Render-NetworkReport.ps1
       - run: |
-          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          $version = @(([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ })[0]   # the first <Version>; a second PropertyGroup (CI version stamping) has none
           Copy-Item dist/release/collect-network.ps1 dist/network-report/
           Compress-Archive -Path dist/network-report/* -DestinationPath "dist/release/AzScope-$version-network-report.zip"
       - run: |
@@ -173,34 +181,35 @@ jobs:
   release:
     needs: [package]
     runs-on: controller
-    when: { branch: main, event: manual }
+    when: { branch: main }
     uses: github-release
     with:
       tag: "v${version}"
       title: "AzScope ${version}"
+      notes: docs/release-notes.md
       assets: [package]
 
-  # Every preview and beta build is a GitHub pre-release of the next version, such as v0.2.0-preview.57 or
-  # v0.2.0-beta.61 (the Outpost run number). A pre-release is never marked as the latest release, so main's releases
+  # Every beta build is a GitHub pre-release of the next version, such as v0.2.0-beta.3427 (the Outpost run id). A pre-release is never marked as the latest release, so main's releases
   # stay the stable "latest".
   prerelease:
     needs: [package]
     runs-on: controller
-    when: { branch: [preview, beta], event: manual }
+    when: { branch: beta }
     uses: github-release
     with:
-      # needs.package.run is the run number stamped into AzScope.exe, so the app can tell this build from newer ones.
+      # needs.package.run is the Outpost run id stamped into AzScope.exe, so the app can tell this build from newer ones.
       tag: "v${version}-${branch}.${needs.package.run}"
       title: "AzScope ${version} ${branch} ${needs.package.run}"
       prerelease: true
+      notes: docs/release-notes.md
       assets: [package]
 
-  # Keeps the 5 newest pre-releases of this branch (preview or beta) and deletes older ones with their tags. It touches
+  # Keeps the 5 newest pre-releases of this branch (beta) and deletes older ones with their tags. It touches
   # only pre-releases whose tag ends in -<branch>.<n>; main's releases are never deleted.
   prune-prereleases:
     needs: [prerelease]
     runs-on: linux
-    when: { branch: [preview, beta], event: manual }
+    when: { branch: beta }
     timeout: 10m
     permissions: { contents: write }
     env: { CHANNEL: "${{ github.ref_name }}" }

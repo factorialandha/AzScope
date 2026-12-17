@@ -53,7 +53,7 @@ public sealed class Snapshot
     public static Snapshot FromJson(string json)
     {
         if (IdentitySnapshot.IsIdentityJson(json))
-            throw new InvalidDataException("This is an identity snapshot, not a network one. Open it in the Identity section (or azscope identity report).");
+            throw new InvalidDataException("This is an identity snapshot, not a network one. Open it in the Identity section (or azs identity report).");
         return JsonSerializer.Deserialize<Snapshot>(json, Json) ?? throw new InvalidDataException("Empty snapshot file.");
     }
 
