@@ -62,7 +62,7 @@ Also: **Egress** per subnet (NAT gateway, firewall, NVA, forced tunnel, default 
 
 Download the latest release from [GitHub Releases](https://github.com/factorialandha/AzScope/releases):
 
-- `AzScope-<version>-x64.msi`: installer, adds `azscope` to PATH and checks for updates
+- `AzScope-<version>-x64.msi`: installer, adds `azs` to PATH and checks for updates
 - `AzScope-<version>-x64-portable.zip`: two signed executables, no install
 
 Requires Windows 10 or 11 (x64). Pre-releases of `preview` and `beta` are published there too, never marked as latest. [More on installing and building](docs/building.md)
@@ -76,8 +76,8 @@ Requires Windows 10 or 11 (x64). Pre-releases of `preview` and `beta` are publis
 No Azure handy? Choose **Open > Sample estate** to explore a fictional estate, no sign-in needed.
 
 ```powershell
-azscope scan --subscription <id> --out snapshot.json --html report.html   # headless scan
-azscope exposure --in snapshot.json --only-unfiltered                      # nothing in front
+azs scan --subscription <id> --out snapshot.json --html report.html   # headless scan
+azs exposure --in snapshot.json --only-unfiltered                      # nothing in front
 ```
 
 More in the [CLI reference](docs/cli.md).
@@ -90,7 +90,7 @@ More in the [CLI reference](docs/cli.md).
 | [Sign-in and permissions](docs/sign-in-and-permissions.md) | Sign-in methods, roles, the read-only guarantee, single-subscription mode |
 | [Offline mode](docs/offline.md) | Collection scripts, import, and the PowerShell-only network report |
 | [Identity](docs/identity.md) | Azure RBAC, Entra roles, PIM, Conditional Access, least privilege, finding codes |
-| [CLI](docs/cli.md) | `azscope` commands and exit codes |
+| [CLI](docs/cli.md) | `azs` commands and exit codes |
 | [Install, build and releases](docs/building.md) | MSI and portable zip, release channels, building from source, project layout |
 
 <sub>Screenshots use fictional sample data. The app screens are rendered from AzScope's UI design with that data; the HTML report is a real export of the built-in sample estate.</sub>
