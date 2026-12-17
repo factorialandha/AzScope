@@ -186,6 +186,14 @@ public static class OfflineImport
     public const string LegacyFormatName = "AzureAnalyzer offline collection";
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
 
+    /// <summary>
+    /// Collections are files people send each other, so a crafted one mustn't exhaust memory: a zip entry that
+    /// unpacks past this (a "zip bomb") is refused. The biggest real response files are a few MB.
+    /// </summary>
+    public const long MaxFileBytes = 256L * 1024 * 1024;
+    /// <summary>The most a whole collection may unpack to.</summary>
+    public const long MaxTotalBytes = 1024L * 1024 * 1024;
+
     public static async Task<Snapshot> ImportAsync(string path, IProgress<string>? progress = null, CancellationToken ct = default, IProgress<ScanProgress>? steps = null)
     {
         var manifest = Load(path);
@@ -261,17 +269,24 @@ public static class OfflineImport
     {
         Func<string, string?> read;
         ZipArchive? zip = null;
+        long total = 0;
         try
         {
-            if (Directory.Exists(path)) read = f => SafeRead(path, f);
-            else if (path.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) read = f => SafeRead(Path.GetDirectoryName(Path.GetFullPath(path))!, f);
+            if (Directory.Exists(path)) read = f => SafeRead(path, f, ref total);
+            else if (path.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) read = f => SafeRead(Path.GetDirectoryName(Path.GetFullPath(path))!, f, ref total);
             else
             {
                 zip = ZipFile.OpenRead(path);
                 var root = zip.Entries.FirstOrDefault(e => e.FullName.Replace('\\', '/').EndsWith("manifest.json", StringComparison.OrdinalIgnoreCase))?.FullName.Replace('\\', '/');
                 var prefix = root is null ? "" : root[..^"manifest.json".Length];
-                var entries = zip.Entries.ToDictionary(e => e.FullName.Replace('\\', '/'), StringComparer.OrdinalIgnoreCase);
-                read = f => entries.TryGetValue(prefix + f, out var e) ? new StreamReader(e.Open(), Encoding.UTF8).ReadToEnd() : null;
+                var entries = new Dictionary<string, ZipArchiveEntry>(StringComparer.OrdinalIgnoreCase);
+                foreach (var e in zip.Entries) entries.TryAdd(e.FullName.Replace('\\', '/'), e);
+                read = f =>
+                {
+                    if (!entries.TryGetValue(prefix + f, out var e)) return null;
+                    using var s = e.Open();
+                    return ReadCapped(s, f, ref total);
+                };
             }
             var text = read("manifest.json") ?? throw new InvalidDataException("This isn't an offline collection: it has no manifest.json.");
             var manifest = JsonSerializer.Deserialize<CollectionManifest>(text, Json) ?? throw new InvalidDataException("The collection's manifest.json is empty.");
@@ -281,6 +296,8 @@ public static class OfflineImport
                 throw new InvalidDataException($"This is a {manifest.Module} collection, which this version of AzScope can't import. Update AzScope.");
             if (manifest.Format != 1)
                 throw new InvalidDataException($"This collection uses format {manifest.Format}, which this version of AzScope can't read. Update AzScope.");
+            if (manifest.Calls is null || manifest.Calls.Any(c => c is null || string.IsNullOrEmpty(c.File) || c.Path is null || c.Method is null))
+                throw new InvalidDataException("The collection's manifest.json is damaged: a recorded call has no file, path or method.");
             foreach (var c in manifest.Calls)
                 c.Body = read(c.File) ?? throw new InvalidDataException($"The collection is missing {c.File}.");
             return manifest;
@@ -288,14 +305,39 @@ public static class OfflineImport
         finally { zip?.Dispose(); }
     }
 
-    private static string? SafeRead(string dir, string file)
+    private static string? SafeRead(string dir, string file, ref long total)
     {
         var root = Path.GetFullPath(dir);
         if (!Path.EndsInDirectorySeparator(root)) root += Path.DirectorySeparatorChar;   // a drive root already ends in one
         var full = Path.GetFullPath(Path.Combine(dir, file));
         // No paths out of the folder: the separator stops "..\collection-other\x" passing as inside "collection".
         if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) return null;
-        return File.Exists(full) ? File.ReadAllText(full, Encoding.UTF8) : null;
+        if (!File.Exists(full)) return null;
+        using var s = File.OpenRead(full);
+        return ReadCapped(s, file, ref total);
+    }
+
+    /// <summary>
+    /// Reads one file of the collection as UTF-8, counting the bytes actually read (a zip entry's declared size can
+    /// lie), and refuses it past <see cref="MaxFileBytes"/> or once the collection passes <see cref="MaxTotalBytes"/>.
+    /// </summary>
+    private static string ReadCapped(Stream s, string file, ref long total)
+    {
+        using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        long size = 0;
+        int n;
+        while ((n = s.Read(chunk, 0, chunk.Length)) > 0)
+        {
+            size += n;
+            if (size > MaxFileBytes)
+                throw new InvalidDataException($"{file} in the collection is larger than {MaxFileBytes / (1024 * 1024)} MB unpacked, so the collection isn't imported.");
+            if (total + size > MaxTotalBytes)
+                throw new InvalidDataException($"The collection is larger than {MaxTotalBytes / (1024 * 1024)} MB unpacked, so it isn't imported.");
+            buffer.Write(chunk, 0, n);
+        }
+        total += size;
+        return new StreamReader(new MemoryStream(buffer.GetBuffer(), 0, (int)buffer.Length), Encoding.UTF8).ReadToEnd();
     }
 
     /// <summary>Stands in for the signed-in user: an unsigned token that carries only the collector's name and tenant.</summary>

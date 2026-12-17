@@ -22,10 +22,13 @@ public sealed partial record AppVersion(Version Core, UpdateChannel Channel, int
     {
         var m = Pattern().Match(text?.Trim() ?? "");
         if (!m.Success) return null;
-        var core = new Version(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value), int.Parse(m.Groups[3].Value));
+        // A number too big for an int is not a version: one odd tag must not stop the whole release list being read.
+        static bool Num(Group g, out int n) => int.TryParse(g.Value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out n);
+        if (!Num(m.Groups[1], out var major) || !Num(m.Groups[2], out var minor) || !Num(m.Groups[3], out var patch)) return null;
+        var core = new Version(major, minor, patch);
         if (!m.Groups[4].Success) return new(core, UpdateChannel.Stable, 0);
         var channel = m.Groups[4].Value.Equals("beta", StringComparison.OrdinalIgnoreCase) ? UpdateChannel.Beta : UpdateChannel.Preview;
-        return new(core, channel, int.Parse(m.Groups[5].Value));
+        return Num(m.Groups[5], out var build) ? new(core, channel, build) : null;
     }
 
     public bool IsPrerelease => Channel != UpdateChannel.Stable;
