@@ -178,6 +178,7 @@ jobs:
     with:
       tag: "v${version}"
       title: "AzScope ${version}"
+      notes: docs/release-notes.md
       assets: [package]
 
   # Every preview and beta build is a GitHub pre-release of the next version, such as v0.2.0-preview.57 or
@@ -193,6 +194,7 @@ jobs:
       tag: "v${version}-${branch}.${needs.package.run}"
       title: "AzScope ${version} ${branch} ${needs.package.run}"
       prerelease: true
+      notes: docs/release-notes.md
       assets: [package]
 
   # Keeps the 5 newest pre-releases of this branch (preview or beta) and deletes older ones with their tags. It touches
