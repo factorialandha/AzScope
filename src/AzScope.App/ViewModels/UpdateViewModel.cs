@@ -141,6 +141,8 @@ public sealed partial class UpdateViewModel : ObservableObject
     /// starts Windows Installer on it (which asks for elevation itself) and returns true so the app can close.
     /// A portable copy, or a release without an MSI and checksum, opens the release page instead.
     /// </summary>
+    private static LockedInstaller? _runningInstaller;
+
     public async Task<bool> DownloadAndInstallAsync(Func<UpdateInfo, bool> confirmInstall, Action<string> report)
     {
         if (Available is not { } update) return false;
@@ -153,22 +155,42 @@ public sealed partial class UpdateViewModel : ObservableObject
             var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AzScope", "Updates");
             var progress = new Progress<double>(p => DownloadProgress = p);   // created here, so reports arrive on the UI thread
             var current = Current;
-            var path = await Task.Run(async () =>
+            var (path, sha256) = await Task.Run(async () =>
             {
                 using var http = UpdateChecker.CreateHttpClient(current);
                 http.Timeout = TimeSpan.FromMinutes(10);
-                var msi = await new UpdateChecker(http).DownloadMsiAsync(update, folder, progress).ConfigureAwait(false);
+                var (msi, sha) = await new UpdateChecker(http).DownloadVerifiedMsiAsync(update, folder, progress).ConfigureAwait(false);
                 // The checksum proves the file is intact; the signature proves it is ours, signed like this AzScope.exe.
                 if (AzScope.App.Services.Authenticode.SameTrustedPublisher(msi, Environment.ProcessPath!) is { } why)
                 {
                     try { File.Delete(msi); } catch { /* best effort */ }
                     throw new InvalidDataException(why + " It was deleted.");
                 }
-                return msi;
+                return (msi, sha);
             });
             report($"Downloaded {Path.GetFileName(path)}: its SHA-256 and publisher signature match.");
             if (!confirmInstall(update)) { report($"The installer is saved in {folder}. Nothing was installed."); return false; }
-            Process.Start(new ProcessStartInfo("msiexec.exe") { ArgumentList = { "/i", path }, UseShellExecute = true });
+            // The file sat in the user's own folder while the question was open. Lock it against changes, then check its
+            // SHA-256 and publisher again through that lock, so what Windows Installer opens is what was verified.
+            var locked = await Task.Run(() =>
+            {
+                var held = LockedInstaller.Open(path, sha256);
+                if (AzScope.App.Services.Authenticode.SameTrustedPublisher(held.Path, Environment.ProcessPath!) is { } why)
+                {
+                    held.Dispose();
+                    throw new InvalidDataException(why);
+                }
+                return held;
+            });
+            Process installer;
+            try { installer = Process.Start(new ProcessStartInfo("msiexec.exe") { ArgumentList = { "/i", locked.Path }, UseShellExecute = true })!; }
+            catch { locked.Dispose(); throw; }
+            // Best effort: the lock lasts only while AzScope runs, and AzScope has to close so the installer can replace
+            // it. Hold it a little longer (up to 20 seconds, or until msiexec stops) so Windows Installer has opened the
+            // package before the lock goes. The publisher Windows shows on the administrator prompt is the backstop.
+            _runningInstaller = locked;
+            report("Windows Installer is starting. AzScope closes in a moment.");
+            await Task.Run(() => { try { installer.WaitForExit(TimeSpan.FromSeconds(20)); } catch { /* already gone */ } });
             return true;
         }
         catch (Exception ex)
