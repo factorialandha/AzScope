@@ -138,7 +138,14 @@ public sealed class UpdateChecker(HttpClient http)
     /// (and GitHub's own digest when it gives one). A file that doesn't match is deleted and this throws, so only a
     /// verified installer is ever returned. Nothing is run.
     /// </summary>
-    public async Task<string> DownloadMsiAsync(UpdateInfo update, string folder, IProgress<double>? progress = null, CancellationToken ct = default)
+    public async Task<string> DownloadMsiAsync(UpdateInfo update, string folder, IProgress<double>? progress = null, CancellationToken ct = default) =>
+        (await DownloadVerifiedMsiAsync(update, folder, progress, ct).ConfigureAwait(false)).Path;
+
+    /// <summary>
+    /// Downloads the MSI and checks its SHA-256, and also returns that SHA-256, so the file can be checked again
+    /// (<see cref="LockedInstaller"/>) just before it runs.
+    /// </summary>
+    public async Task<(string Path, string Sha256)> DownloadVerifiedMsiAsync(UpdateInfo update, string folder, IProgress<double>? progress = null, CancellationToken ct = default)
     {
         if (update.Msi is not { } msi) throw new InvalidOperationException("This release has no installer to download.");
         if (update.MsiChecksum is not { } sumAsset) throw new InvalidOperationException("This release has no .sha256 checksum for its installer, so it isn't downloaded.");
@@ -177,7 +184,7 @@ public sealed class UpdateChecker(HttpClient http)
                     throw new InvalidDataException("The downloaded installer doesn't match the release's SHA-256 checksum, so it was deleted.");
             }
             File.Move(partial, path, overwrite: true);
-            return path;
+            return (path, expected.ToLowerInvariant());
         }
         catch
         {

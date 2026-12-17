@@ -17,7 +17,7 @@ namespace AzScope.Core.Export;
 /// </summary>
 /// <remarks>
 /// What is kept on purpose: Azure locations, SKUs, service tags, ports and protocols, the reserved subnet names
-/// (GatewaySubnet, AzureFirewallSubnet and the like), default NSG rule names and privatelink zone names, because
+/// (GatewaySubnet, AzureFirewallSubnet and the like), default NSG rule names and Azure's own privatelink zone names, because
 /// the analysis depends on them and they say nothing about the owner. The private ranges keep their heads
 /// (10/8, 172.16/12, 192.168/16, 100.64/10) and other addresses keep their first octet.
 /// </remarks>
@@ -31,6 +31,7 @@ public sealed class SnapshotRedactor
     private readonly Dictionary<string, string> _fqdns = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, int> _counters = new(StringComparer.OrdinalIgnoreCase);
     private Regex? _nameRegex;
+    private Regex? _shortNameRegex;
 
     private static readonly HashSet<string> KeptNames = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -91,9 +92,9 @@ public sealed class SnapshotRedactor
         root.Remove("findings");
         root.Remove("access");   // people's names and UPNs: a redacted copy leaves access data out entirely
         Collect(root);
-        _nameRegex = _names.Count == 0 ? null : new Regex(
-            @"(?<![\w.-])(" + string.Join("|", _names.Keys.Where(k => k.Length >= 3).OrderByDescending(k => k.Length).Select(Regex.Escape)) + @")(?![\w-])",
-            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        _nameRegex = NameRegex(3);
+        // Warnings name resources in running text, so there even a two-letter name is replaced.
+        _shortNameRegex = NameRegex(2);
         var rewritten = (JsonObject)Rewrite(root, null, null)!;
 
         var meta = (JsonObject?)rewritten["meta"];
@@ -101,7 +102,10 @@ public sealed class SnapshotRedactor
         {
             meta["scannedBy"] = "";   // the signed-in user's UPN
             meta["redacted"] = true;
-            var warnings = meta["warnings"] as JsonArray ?? [];
+            // Warnings quote Azure's error messages, sign-in errors and request paths, which free-text replacement can't be
+            // trusted with: they are rebuilt from the original, keeping what AzScope wrote and dropping what it quoted.
+            var warnings = new JsonArray();
+            foreach (var w in SanitizeWarnings(original.Meta.Warnings)) warnings.Add(w);
             warnings.Add("Redacted copy: names and IP addresses are replaced consistently, so paths and findings match the original estate's shape but not its identifiers.");
             meta["warnings"] = warnings;
         }
@@ -110,6 +114,12 @@ public sealed class SnapshotRedactor
         foreach (var p in snap.Inventory.PolicyRules) p.AssignmentName = ResourceIds.NameOf(p.AssignmentId);
         Analyzer.Analyze(snap);
         return snap;
+    }
+
+    private Regex? NameRegex(int minLength)
+    {
+        var names = _names.Keys.Where(k => k.Length >= minLength).OrderByDescending(k => k.Length).Select(Regex.Escape).ToList();
+        return names.Count == 0 ? null : new Regex(@"(?<![\w.-])(" + string.Join("|", names) + @")(?![\w-])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     }
 
     // ----- pass 1: learn every identifier -----
@@ -196,13 +206,95 @@ public sealed class SnapshotRedactor
 
     private string Name(string name, string prefix)
     {
-        if (KeptNames.Contains(name) || name.Length == 0) return name;
+        if (KeptNames.Contains(name) || name.Length == 0 || IsAzurePrivateLinkZone(name)) return name;
         if (!_names.TryGetValue(name, out var m)) _names[name] = m = Next(prefix);
         return m;
     }
 
     private static bool Keep(string type, string name) =>
-        KeptNames.Contains(name) || (type.Equals("privateDnsZones", StringComparison.OrdinalIgnoreCase) && name.StartsWith("privatelink.", StringComparison.OrdinalIgnoreCase));
+        KeptNames.Contains(name) || (type.Equals("privateDnsZones", StringComparison.OrdinalIgnoreCase) && IsAzurePrivateLinkZone(name));
+
+    /// <summary>
+    /// The zone names Azure documents for private endpoints (learn.microsoft.com/azure/private-link/private-endpoint-dns),
+    /// without the leading "privatelink.": public, US Government and China clouds.
+    /// </summary>
+    private static readonly HashSet<string> PrivateLinkZones = new(StringComparer.OrdinalIgnoreCase)
+    {
+        // AI and analytics
+        "api.azureml.ms", "notebooks.azure.net", "cognitiveservices.azure.com", "openai.azure.com", "services.ai.azure.com",
+        "directline.botframework.com", "token.botframework.com", "sql.azuresynapse.net", "dev.azuresynapse.net", "azuresynapse.net",
+        "servicebus.windows.net", "eventhubs.azure.net", "servicebus.azure.net", "datafactory.azure.net", "adf.azure.com",
+        "azurehdinsight.net", "analysis.windows.net", "pbidedicated.windows.net", "prod.powerquery.microsoft.com",
+        "azuredatabricks.net", "fabric.microsoft.com",
+        // Compute and containers
+        "batch.azure.com", "wvd.microsoft.com", "azurecr.io",
+        // Databases
+        "database.windows.net", "documents.azure.com", "sqlx.cosmos.azure.com", "mongo.cosmos.azure.com", "cassandra.cosmos.azure.com",
+        "gremlin.cosmos.azure.com", "table.cosmos.azure.com", "analytics.cosmos.azure.com", "postgres.cosmos.azure.com",
+        "mongocluster.cosmos.azure.com", "postgres.database.azure.com", "mysql.database.azure.com", "mariadb.database.azure.com",
+        "redis.cache.windows.net", "redisenterprise.cache.azure.net", "redis.azure.net",
+        // Hybrid, integration, IoT, media
+        "his.arc.azure.com", "guestconfiguration.azure.com", "dp.kubernetesconfiguration.azure.com", "eventgrid.azure.net",
+        "ts.eventgrid.azure.net", "azure-api.net", "azurehealthcareapis.com", "dicom.azurehealthcareapis.com", "azure-devices.net",
+        "azure-devices-provisioning.net", "api.adu.microsoft.com", "azureiotcentral.com", "digitaltwins.azure.net", "media.azure.net",
+        "api.videoindexer.ai",
+        // Management and security
+        "azure-automation.net", "siterecovery.windowsazure.com", "monitor.azure.com", "oms.opinsights.azure.com",
+        "ods.opinsights.azure.com", "agentsvc.azure-automation.net", "purview.azure.com", "purviewstudio.azure.com",
+        "purview-service.microsoft.com", "prod.migration.windowsazure.com", "azure.com", "grafana.azure.com", "vaultcore.azure.net",
+        "managedhsm.azure.net", "azconfig.io", "attest.azure.net",
+        // Storage and web
+        "blob.core.windows.net", "table.core.windows.net", "queue.core.windows.net", "file.core.windows.net", "web.core.windows.net",
+        "dfs.core.windows.net", "afs.azure.net", "search.windows.net", "azurewebsites.net", "service.signalr.net",
+        "azurestaticapps.net", "account.maps.azure.com", "webpubsub.azure.com",
+        // US Government
+        "cognitiveservices.azure.us", "api.ml.azure.us", "notebooks.usgovcloudapi.net", "analysis.usgovcloudapi.net",
+        "pbidedicated.usgovcloudapi.net", "servicebus.usgovcloudapi.net", "sql.azuresynapse.usgovcloudapi.net",
+        "dev.azuresynapse.usgovcloudapi.net", "azuresynapse.usgovcloudapi.net", "datafactory.azure.us", "adf.azure.us",
+        "azurehdinsight.us", "databricks.azure.us", "batch.usgovcloudapi.net", "wvd.azure.us", "azurecr.us",
+        "database.usgovcloudapi.net", "documents.azure.us", "mongo.cosmos.azure.us", "cassandra.cosmos.azure.us",
+        "gremlin.cosmos.azure.us", "table.cosmos.azure.us", "postgres.database.usgovcloudapi.net", "mysql.database.usgovcloudapi.net",
+        "mariadb.database.usgovcloudapi.net", "redis.cache.usgovcloudapi.net", "eventgrid.azure.us", "azure-api.us",
+        "workspace.azurehealthcareapis.us", "fhir.azurehealthcareapis.us", "dicom.azurehealthcareapis.us", "azure-devices.us",
+        "servicebus.windows.us", "azure-devices-provisioning.us", "azure-automation.us", "prod.migration.windowsazure.us",
+        "siterecovery.windowsazure.us", "monitor.azure.us", "adx.monitor.azure.us", "oms.opinsights.azure.us",
+        "ods.opinsights.azure.us", "agentsvc.azure-automation.us", "purview.azure.us", "purviewstudio.azure.us",
+        "vaultcore.usgovcloudapi.net", "azconfig.azure.us", "blob.core.usgovcloudapi.net", "table.core.usgovcloudapi.net",
+        "queue.core.usgovcloudapi.net", "file.core.usgovcloudapi.net", "web.core.usgovcloudapi.net", "dfs.core.usgovcloudapi.net",
+        "search.azure.us", "azurewebsites.us",
+        // China
+        "api.ml.azure.cn", "notebooks.chinacloudapi.cn", "datafactory.azure.cn", "adf.azure.cn", "azurehdinsight.cn",
+        "batch.chinacloudapi.cn", "wvd.azure.cn", "database.chinacloudapi.cn", "documents.azure.cn", "mongo.cosmos.azure.cn",
+        "cassandra.cosmos.azure.cn", "gremlin.cosmos.azure.cn", "table.cosmos.azure.cn", "postgres.database.chinacloudapi.cn",
+        "mysql.database.chinacloudapi.cn", "mariadb.database.chinacloudapi.cn", "redis.cache.chinacloudapi.cn",
+        "servicebus.chinacloudapi.cn", "azure-devices.cn", "azure-devices-provisioning.cn", "azure-automation.cn",
+        "vaultcore.azure.cn", "blob.core.chinacloudapi.cn", "table.core.chinacloudapi.cn", "queue.core.chinacloudapi.cn",
+        "file.core.chinacloudapi.cn", "web.core.chinacloudapi.cn", "dfs.core.chinacloudapi.cn", "afs.azure.cn",
+        "chinacloudsites.cn", "signalr.azure.cn",
+    };
+
+    /// <summary>Zones Azure names "privatelink.{region}.suffix": the label before the suffix is an Azure region or region code.</summary>
+    private static readonly HashSet<string> RegionalPrivateLinkZones = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "azmk8s.io", "azurecontainerapps.io", "kusto.windows.net", "kusto.windows.cn", "backup.windowsazure.com",
+        "backup.windowsazure.us", "prometheus.monitor.azure.com", "azurestaticapps.net",
+    };
+
+    private static readonly Regex RegionLabel = new(@"^[a-z0-9]{2,24}$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// True for a private DNS zone name Azure itself defines for private endpoints. Only those are kept: a zone someone
+    /// named "privatelink.contoso.example" follows the convention but carries the owner's name, so it gets a pseudonym.
+    /// </summary>
+    public static bool IsAzurePrivateLinkZone(string name)
+    {
+        const string head = "privatelink.";
+        if (!name.StartsWith(head, StringComparison.OrdinalIgnoreCase)) return false;
+        var rest = name[head.Length..].TrimEnd('.');
+        if (PrivateLinkZones.Contains(rest)) return true;
+        var dot = rest.IndexOf('.');
+        return dot > 0 && RegionLabel.IsMatch(rest[..dot]) && RegionalPrivateLinkZones.Contains(rest[(dot + 1)..]);
+    }
 
     private string Next(string prefix)
     {
@@ -288,10 +380,74 @@ public sealed class SnapshotRedactor
         return wildcard ? "*." + m : m;
     }
 
-    private string FreeText(string s)
+    private string FreeText(string s, bool everyGuid = false)
     {
-        var t = Ipv4InText.Replace(s, m => TryAddress(m.Value, out var x) ? x : m.Value);
+        // Resource ids inside a sentence, then identifiers that stand alone: GUIDs (the ones this snapshot uses as tenant,
+        // subscription or object ids; every one when asked), email-style sign-in names and tenant domains.
+        var t = IdInText.Replace(s, m =>
+        {
+            var id = m.Value.TrimEnd('.');
+            return RewriteId(id) + m.Value[id.Length..];
+        });
+        t = GuidInText.Replace(t, m => everyGuid ? Guid_(m.Value) : _guids.GetValueOrDefault(m.Value, m.Value));
+        t = EmailInText.Replace(t, "user@example.com");
+        t = TenantDomainInText.Replace(t, "tenant.example");
+        t = Ipv4InText.Replace(t, m => TryAddress(m.Value, out var x) ? x : m.Value);
         return _nameRegex is null ? t : _nameRegex.Replace(t, m => _names.GetValueOrDefault(m.Value, m.Value));
+    }
+
+    private static readonly Regex IdInText = new(@"(?:/subscriptions/|/providers/Microsoft\.Management/managementGroups/)[^\s'""<>,;()\[\]]+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex GuidInText = new(@"(?<![0-9a-fA-F-])[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![0-9a-fA-F-])", RegexOptions.CultureInvariant);
+    private static readonly Regex EmailInText = new(@"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", RegexOptions.CultureInvariant);
+    private static readonly Regex TenantDomainInText = new(@"(?<![\w.-])[\w-]+\.onmicrosoft\.(?:com|us|cn)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    // ----- warnings -----
+
+    /// <summary>"…: 403 AuthorizationFailed: The client 'x@contoso.com' with object id …" keeps the status and code only.</summary>
+    private static readonly Regex AzureErrorTail = new(@":\s+(?:Microsoft Graph |Log Analytics )?(?<status>\d{3})\s*(?<code>[A-Za-z][\w.]*)?\s*:\s.*$", RegexOptions.Singleline | RegexOptions.CultureInvariant);
+    /// <summary>An out-of-scope reference whose reason wasn't one of AzScope's own sentences: whatever Azure or the runtime said.</summary>
+    private static readonly Regex UnreadTail = new(@"(?<=couldn't be read: )(?!you don't have read access|it is in another Microsoft Entra tenant|the offline collection doesn't hold it|it wasn't found).*$", RegexOptions.Singleline | RegexOptions.CultureInvariant);
+    private static readonly Regex MissingExample = new(@", for example .+?(?=\. A script from)", RegexOptions.Singleline | RegexOptions.CultureInvariant);
+    private static readonly Regex Subject = new(
+        @"(?<=^(?:Effective routes for|Effective NSG rules for|Learned routes for|Network Manager admin rules for|Route Server|Virtual hub|Firewall policy|Out-of-scope reference) |(?<=^Learned routes for \S+) peer )[^\s:,]+",
+        RegexOptions.CultureInvariant);
+    /// <summary>"… in subscription My Prod Sub: …": a display name can hold spaces, so it runs to the punctuation after it.</summary>
+    private static readonly Regex SubscriptionSubject = new(@"(?<= in subscription )[^:,(]+?(?=:|,| \(| couldn't)", RegexOptions.CultureInvariant);
+    private static readonly string[] SignIns = ["Azure CLI", "Azure PowerShell", "browser sign-in"];
+    private const string SignInSkipped = "Sign-in skipped ";
+    private const string CollectionIncomplete = "Offline collection incomplete: ";
+    public const string QuoteRemoved = "(the message is left out of a redacted copy)";
+
+    /// <summary>
+    /// The warnings a redacted copy carries. AzScope's own wording stays, with names, ids and addresses replaced like
+    /// everywhere else. What a warning only quotes is dropped: Azure's error message (it names the caller, the tenant and
+    /// the scope), a failed sign-in's error, the collection script's own warnings and an example request path.
+    /// </summary>
+    public List<string> SanitizeWarnings(IEnumerable<string> warnings)
+    {
+        var result = new List<string>();
+        int scriptWarnings = 0;
+        foreach (var w in warnings)
+        {
+            if (w.StartsWith(CollectionIncomplete, StringComparison.Ordinal)) { scriptWarnings++; continue; }
+            if (w.StartsWith(SignInSkipped, StringComparison.Ordinal))
+            {
+                var which = SignIns.FirstOrDefault(n => w.AsSpan(SignInSkipped.Length).StartsWith(n, StringComparison.Ordinal)) ?? "a cached sign-in";
+                result.Add($"{SignInSkipped}{which} {QuoteRemoved}.");
+                continue;
+            }
+            var t = MissingExample.Replace(w, "");
+            t = AzureErrorTail.Replace(t, m => $": Azure answered {m.Groups["status"].Value}{(m.Groups["code"].Success ? " " + m.Groups["code"].Value : "")} {QuoteRemoved}.");
+            t = UnreadTail.Replace(t, $"{QuoteRemoved}.");
+            // The resource a warning is about, even one the inventory doesn't hold (a reference that couldn't be read).
+            t = Subject.Replace(t, m => Name(m.Value, "name"));
+            t = SubscriptionSubject.Replace(t, m => Guid.TryParse(m.Value, out _) ? Guid_(m.Value) : Name(m.Value, "subscription"));
+            t = FreeText(t, everyGuid: true);
+            result.Add(_shortNameRegex is null ? t : _shortNameRegex.Replace(t, m => _names.GetValueOrDefault(m.Value, m.Value)));
+        }
+        if (scriptWarnings > 0)
+            result.Insert(Math.Min(1, result.Count), $"The offline collection was incomplete: the collection script gave {scriptWarnings} warning{(scriptWarnings == 1 ? "" : "s")} {QuoteRemoved}.");
+        return result;
     }
 
     private static readonly Regex Ipv4InText = new(@"(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?:/\d{1,2})?(?![\d.])", RegexOptions.CultureInvariant);
