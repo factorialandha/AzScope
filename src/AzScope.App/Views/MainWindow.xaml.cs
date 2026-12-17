@@ -49,9 +49,9 @@ public partial class MainWindow : Window
         // Smaller screens: fit a new snapshot on first view, and close the details pane and fold the legend when space is short.
         ViewModel.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.Snapshot)) _fitPending = true; };
         ViewModel.DiagramChanged += () => Dispatcher.BeginInvoke(FitPendingDiagram, System.Windows.Threading.DispatcherPriority.Loaded);
-        DiagramScroll.SizeChanged += (_, _) => { FitTopologyToSpace(); FitPendingDiagram(); };
+        DiagramScroll.SizeChanged += (_, e) => { if (e.HeightChanged) FitLegendToHeight(); FitPendingDiagram(); };
         DiagramScroll.IsVisibleChanged += (_, _) => Dispatcher.BeginInvoke(FitPendingDiagram, System.Windows.Threading.DispatcherPriority.Loaded);
-        if (DiagramTab.Content is FrameworkElement topologyPage) topologyPage.SizeChanged += (_, _) => FitTopologyToSpace();
+        if (DiagramTab.Content is FrameworkElement topologyPage) topologyPage.SizeChanged += (_, e) => { if (e.WidthChanged) FitInspectorToWidth(); };
         ViewModel.DiagramChanged += Reach.Reset;
         ViewModel.DiagramChanged += () => Exposure.Refresh();
         ViewModel.DiagramChanged += () => Guard.Refresh();
@@ -188,11 +188,16 @@ public partial class MainWindow : Window
         InspectorToggle.IsChecked = show;
     }
 
-    // Applies the automatic choices for the space the Topology page has now.
-    private void FitTopologyToSpace()
+        // The pane follows the page's own width only: the canvas narrows when the pane opens, so reacting to the
+    // canvas would close a pane that picking an item has just opened.
+    private void FitInspectorToWidth()
     {
         if (DiagramTab.Content is FrameworkElement page && page.ActualWidth > 0 && !_inspectorChosen)
             ShowInspector(page.ActualWidth >= InspectorAutoWidth);
+    }
+
+    private void FitLegendToHeight()
+    {
         if (DiagramScroll.ActualHeight > 0 && !_legendChosen)
             LegendFold.IsChecked = DiagramScroll.ActualHeight >= LegendAutoHeight;
     }
