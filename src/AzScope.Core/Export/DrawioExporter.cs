@@ -78,7 +78,7 @@ public static class DrawioExporter
                     if (c.Points.Count > 2)
                         points = "<Array as=\"points\">" + string.Concat(c.Points.Skip(1).Take(c.Points.Count - 2).Select(p => $"<mxPoint x=\"{F(p.X)}\" y=\"{F(p.Y)}\"/>")) + "</Array>";
                 }
-                sb.Append($"<mxCell id=\"e{++e}\" value=\"{E(c.Label)}\" style=\"{E(style)}\" edge=\"1\" parent=\"layer-{c.Layer}\" source=\"{src}\" target=\"{dst}\"><mxGeometry x=\"{F((c.LabelT - 0.5) * 2)}\" relative=\"1\" as=\"geometry\">{points}</mxGeometry></mxCell>");
+                sb.Append($"<mxCell id=\"e{++e}\" value=\"{E(E(c.Label))}\" style=\"{E(style)}\" edge=\"1\" parent=\"layer-{c.Layer}\" source=\"{src}\" target=\"{dst}\"><mxGeometry x=\"{F((c.LabelT - 0.5) * 2)}\" relative=\"1\" as=\"geometry\">{points}</mxGeometry></mxCell>");
             }
             sb.Append("</root></mxGraphModel></diagram>");
         }
