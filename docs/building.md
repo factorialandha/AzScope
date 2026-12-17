@@ -7,11 +7,11 @@ Each release on [GitHub Releases](https://github.com/factorialandha/AzScope/rele
 - `AzScope-<version>-x64.msi`: per-machine installer with a Start menu shortcut, and `azs` added to PATH. Upgrades in place; silent install with `msiexec /i AzScope-<version>-x64.msi /qn`.
 - `AzScope-<version>-x64-portable.zip`: two signed executables, no install needed. The portable `AzScope.exe` carries WPF's native DLLs inside it. On its first start it unpacks them (about 8 MB) to `%TEMP%\.net\AzScope\<hash>\`, a new folder for each build, and .NET never removes them. Delete old folders there when you like. The installed app keeps those DLLs next to the exe and unpacks nothing.
 
-Releases are built, signed and published by Outpost (`ci/pipeline.yml`) when a maintainer starts a release run on `main`, tagged `v<Version>` from `Directory.Build.props`. Bump the version there before promoting beta to main, or the release step finds the tag already exists.
+Releases are built, signed and published by Outpost (`ci/pipeline.yml`) on every push to `main`, tagged `v<Version>` from `Directory.Build.props`. Bump the version there before promoting beta to main, or the release step finds the tag already exists.
 
 ## Releases
 
-Changes flow `preview` to `beta` to `main`. Pushes only run the tests and build; nothing is signed or published until a maintainer starts a release run by hand. A release run on `main` publishes a GitHub Release, `v<version>`, which is the latest stable release. A release run on `preview` or `beta` publishes a GitHub pre-release of the next version, `v<version>-preview.<run>` or `v<version>-beta.<run>`, with the same signed MSI, portable zip and collection scripts. Pre-releases are never marked as latest, and only the 5 newest of each are kept.
+Changes flow `preview` to `beta` to `main`. Pushes to `preview` only run the tests and build. Every push to `beta` publishes a signed GitHub pre-release of the next version, `v<version>-beta.<run>` (`<run>` is the Outpost run id), with the same signed MSI, portable zip and collection scripts as a release. Every push to `main` publishes a GitHub Release, `v<version>`, which is the latest stable release. Pre-releases are never marked as latest, and only the 5 newest are kept. Pull requests, including those from forks, are never built, signed or published.
 
 ## Build
 
@@ -41,7 +41,7 @@ src/AzScope.App    WPF desktop app (AzScope.exe)
 src/AzScope.Cli    headless CLI (azs.exe)
 tests/                   xunit tests for Core
 installer/               WiX MSI (built on Windows only)
-ci/pipeline.yml          Outpost CI: tests on Linux, Windows build and MSI, signing and GitHub release on main
+ci/pipeline.yml          Outpost CI: tests on Linux, Windows build and MSI, signing and releases on beta and main
 ```
 
 ## Icons

@@ -85,15 +85,15 @@ jobs:
     outputs: [dist/payload/*.exe, dist/payload/*.dll]
     reusable: true
 
-  # main, beta and preview: sign the executables, wrap them in the MSI, sign the MSI, and add a portable zip.
-  # Changes flow preview -> beta -> main. Preview and beta builds go out as GitHub pre-releases; main is the release.
+  # main and beta: sign the executables, wrap them in the MSI, sign the MSI, and add a portable zip.
+  # Changes flow preview -> beta -> main. Beta builds go out as GitHub pre-releases; main is the release.
   package:
     needs: [build]
     inputs: [build]
     runs-on: windows
-    # Signing and publishing never run on a push: only a run started by hand (Run pipeline in Outpost) packages, signs
-    # and publishes. Pushes and merges get the test and build checks alone.
-    when: { branch: [main, beta, preview], event: manual }
+    # Every push to beta or main (and a run started by hand there) packages, signs and publishes. Preview gets the
+    # test and build checks alone. Fork pull requests never run: the top-level when lists only these three branches.
+    when: { branch: [main, beta] }
     timeout: 30m
     steps:
       - uses: setup-dotnet
@@ -181,7 +181,7 @@ jobs:
   release:
     needs: [package]
     runs-on: controller
-    when: { branch: main, event: manual }
+    when: { branch: main }
     uses: github-release
     with:
       tag: "v${version}"
@@ -189,13 +189,12 @@ jobs:
       notes: docs/release-notes.md
       assets: [package]
 
-  # Every preview and beta build is a GitHub pre-release of the next version, such as v0.2.0-preview.57 or
-  # v0.2.0-beta.3427 (the Outpost run id). A pre-release is never marked as the latest release, so main's releases
+  # Every beta build is a GitHub pre-release of the next version, such as v0.2.0-beta.3427 (the Outpost run id). A pre-release is never marked as the latest release, so main's releases
   # stay the stable "latest".
   prerelease:
     needs: [package]
     runs-on: controller
-    when: { branch: [preview, beta], event: manual }
+    when: { branch: beta }
     uses: github-release
     with:
       # needs.package.run is the Outpost run id stamped into AzScope.exe, so the app can tell this build from newer ones.
@@ -205,12 +204,12 @@ jobs:
       notes: docs/release-notes.md
       assets: [package]
 
-  # Keeps the 5 newest pre-releases of this branch (preview or beta) and deletes older ones with their tags. It touches
+  # Keeps the 5 newest pre-releases of this branch (beta) and deletes older ones with their tags. It touches
   # only pre-releases whose tag ends in -<branch>.<n>; main's releases are never deleted.
   prune-prereleases:
     needs: [prerelease]
     runs-on: linux
-    when: { branch: [preview, beta], event: manual }
+    when: { branch: beta }
     timeout: 10m
     permissions: { contents: write }
     env: { CHANNEL: "${{ github.ref_name }}" }
