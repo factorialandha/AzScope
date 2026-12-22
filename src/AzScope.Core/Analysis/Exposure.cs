@@ -550,16 +550,8 @@ public sealed class ExposureAnalyzer(NetworkIndex index)
         foreach (var id in nics)
             if (index.Inventory.EffectiveNsgs.TryGetValue(id, out var effs)
                 && effs.FirstOrDefault(e => e.NsgId.Equals(nsgId, StringComparison.OrdinalIgnoreCase)) is { } eff)
-                return (new NetworkSecurityGroup { Id = nsgId, Name = ResourceIds.NameOf(nsgId), Rules = WithGroups(eff.Rules, index.Nsgs.GetValueOrDefault(nsgId)) }, Evidence.Confirmed);
+                return (new NetworkSecurityGroup { Id = nsgId, Name = ResourceIds.NameOf(nsgId), Rules = NsgEvaluator.WithGroups(eff.Rules, index.Nsgs.GetValueOrDefault(nsgId)) }, Evidence.Confirmed);
         return (index.Nsgs.GetValueOrDefault(nsgId), Evidence.Inferred);
-    }
-
-    /// <summary>Effective rules don't carry application security group ids, so take them from the configured rule of the same name.</summary>
-    private static List<SecurityRule> WithGroups(List<SecurityRule> effective, NetworkSecurityGroup? configured)
-    {
-        var grouped = configured?.Rules.Where(r => r.SourceAsgIds.Count > 0 || r.DestinationAsgIds.Count > 0).ToList();
-        if (grouped is not { Count: > 0 }) return effective;
-        return effective.Select(r => !r.IsDefault && grouped.FirstOrDefault(c => c.Name.Equals(r.Name, StringComparison.OrdinalIgnoreCase) && c.Direction.Equals(r.Direction, StringComparison.OrdinalIgnoreCase)) is { } c ? c : r).ToList();
     }
 
     /// <summary>True when only address ranges in the rule let an internet address in, not * or a service tag.</summary>

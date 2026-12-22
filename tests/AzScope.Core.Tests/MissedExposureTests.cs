@@ -214,9 +214,15 @@ public class MissedExposureTests
     {
         var rule = ToGroup("443");
         (rule.SourceAddressPrefixes, rule.SourceAsgIds) = (["asg:client"], [Asg + "-client"]);
-        var inv = Estate(rule, Allow("*", "*", "*", priority: 200, access: "Deny"));
+        SecurityRule[] rules = [rule, Allow("*", "*", "*", priority: 200, access: "Deny")];
+        var inv = Estate(rules);
         inv.NetworkInterfaces.AddRange([Nic("client", "10.0.1.4", asgs: Asg + "-client"), Nic("server", "10.0.1.5", asgs: Asg)]);
         ReachVerdict Check() => new ReachabilityChecker(new NetworkIndex(inv)).Check(new(Subnet, "10.0.1.5", "Tcp", 443, "10.0.1.4")).Verdict;
+        Assert.Equal(ReachVerdict.Allowed, Check());
+        // Effective rules, as Azure returns them, don't carry the group ids.
+        var effective = Allow("443", "asg:client", destination: "asg:web");
+        inv.EffectiveNsgs[inv.NetworkInterfaces[1].Id] = [new() { NsgId = Nsg, Rules = [effective, rules[1]] }];
+        inv.EffectiveNsgs[inv.NetworkInterfaces[0].Id] = inv.EffectiveNsgs[inv.NetworkInterfaces[1].Id];
         Assert.Equal(ReachVerdict.Allowed, Check());
         inv.NetworkInterfaces[0].AsgIds = [];
         Assert.Equal(ReachVerdict.Blocked, Check());

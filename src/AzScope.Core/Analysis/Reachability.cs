@@ -222,7 +222,7 @@ public sealed class ReachabilityChecker(NetworkIndex index)
         foreach (var id in nics)
             if (index.Inventory.EffectiveNsgs.TryGetValue(id, out var effs)
                 && effs.FirstOrDefault(e => e.NsgId.Equals(nsgId, StringComparison.OrdinalIgnoreCase)) is { } eff)
-                return (new NetworkSecurityGroup { Id = nsgId, Name = ResourceIds.NameOf(nsgId), Rules = eff.Rules }, Evidence.Confirmed);
+                return (new NetworkSecurityGroup { Id = nsgId, Name = ResourceIds.NameOf(nsgId), Rules = NsgEvaluator.WithGroups(eff.Rules, index.Nsgs.GetValueOrDefault(nsgId)) }, Evidence.Confirmed);
         return (index.Nsgs.GetValueOrDefault(nsgId), Evidence.Inferred);
     }
 

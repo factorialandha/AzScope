@@ -51,6 +51,14 @@ public static class NsgEvaluator
     private static bool InGroup(List<string> ruleGroups, IReadOnlyCollection<string>? groups) =>
         ruleGroups.Count > 0 && groups is { Count: > 0 } && ruleGroups.Any(g => groups.Contains(g, StringComparer.OrdinalIgnoreCase));
 
+    /// <summary>Effective rules don't carry application security group ids, so take them from the configured rule of the same name.</summary>
+    internal static List<SecurityRule> WithGroups(List<SecurityRule> effective, NetworkSecurityGroup? configured)
+    {
+        var grouped = configured?.Rules.Where(r => r.SourceAsgIds.Count > 0 || r.DestinationAsgIds.Count > 0).ToList();
+        if (grouped is not { Count: > 0 }) return effective;
+        return effective.Select(r => !r.IsDefault && grouped.FirstOrDefault(c => c.Name.Equals(r.Name, StringComparison.OrdinalIgnoreCase) && c.Direction.Equals(r.Direction, StringComparison.OrdinalIgnoreCase)) is { } c ? c : r).ToList();
+    }
+
     public static bool ProtocolMatches(string rule, string flow) =>
         rule is "*" or "Any" || rule.Equals(flow, StringComparison.OrdinalIgnoreCase);
 
