@@ -74,7 +74,8 @@ public sealed class ReachabilityChecker(NetworkIndex index)
         var srcVnet = index.VnetOf(source)!;
         var srcRoutes = _resolver.Resolve(source);
         var space = PathClassifier.VnetServiceTagSpace(srcVnet, srcRoutes.Routes);
-        var outbound = new NsgEvaluator.Flow("Outbound", srcIp, dstIp, q.Port, proto, dstPublic);
+        var outbound = new NsgEvaluator.Flow("Outbound", srcIp, dstIp, q.Port, proto, dstPublic,
+            SourceAsgs: NicFor(srcIp)?.AsgIds, DestinationAsgs: q.ToInternet ? null : NicFor(dstIp)?.AsgIds);
         if (!NsgHops(res, source, NicFor(srcIp), outbound, space, "outbound", NsgEvaluator.TagDefaultReason(srcRoutes.Routes, source.RouteTableId)))
             return Finish(res, ReachVerdict.Blocked, $"{source.Name} cannot reach {flowText}: denied by {res.Hops[^1].Title.Replace(", outbound", "")}");
 
@@ -221,7 +222,7 @@ public sealed class ReachabilityChecker(NetworkIndex index)
         foreach (var id in nics)
             if (index.Inventory.EffectiveNsgs.TryGetValue(id, out var effs)
                 && effs.FirstOrDefault(e => e.NsgId.Equals(nsgId, StringComparison.OrdinalIgnoreCase)) is { } eff)
-                return (new NetworkSecurityGroup { Id = nsgId, Name = ResourceIds.NameOf(nsgId), Rules = eff.Rules }, Evidence.Confirmed);
+                return (new NetworkSecurityGroup { Id = nsgId, Name = ResourceIds.NameOf(nsgId), Rules = NsgEvaluator.WithGroups(eff.Rules, index.Nsgs.GetValueOrDefault(nsgId)) }, Evidence.Confirmed);
         return (index.Nsgs.GetValueOrDefault(nsgId), Evidence.Inferred);
     }
 
@@ -357,7 +358,7 @@ public sealed class ReachabilityChecker(NetworkIndex index)
         var dstVnet = index.VnetOf(dst)!;
         var dstRoutes = _resolver.Resolve(dst).Routes;
         var space = PathClassifier.VnetServiceTagSpace(dstVnet, dstRoutes);
-        var inbound = new NsgEvaluator.Flow("Inbound", srcIp, dstIp, q.Port, proto, false);
+        var inbound = new NsgEvaluator.Flow("Inbound", srcIp, dstIp, q.Port, proto, false, SourceAsgs: NicFor(srcIp)?.AsgIds, DestinationAsgs: NicFor(dstIp)?.AsgIds);
         if (!NsgHops(res, dst, NicFor(dstIp), inbound, space, "inbound", NsgEvaluator.TagDefaultReason(dstRoutes, dst.RouteTableId)))
             return Finish(res, ReachVerdict.Blocked, $"{source.Name} cannot reach {flowText}: denied by {res.Hops[^1].Title.Replace(", inbound", "")}");
         res.Hops.Add(new($"{dst.Name}", $"{dstIp} in {dstVnet.Name}", dst.Prefix, HopVerdict.Reached, Evidence.Inferred, dst.Id));

@@ -21,6 +21,10 @@ public sealed class Inventory
     public List<NetworkInterface> NetworkInterfaces { get; set; } = [];
     public List<LoadBalancer> LoadBalancers { get; set; } = [];
     public List<ApplicationGateway> ApplicationGateways { get; set; } = [];
+    /// <summary>Application Gateway WAF policies, with their mode. Empty in snapshots from before they were read.</summary>
+    public List<WafPolicy> AppGatewayWafPolicies { get; set; } = [];
+    /// <summary>VM scale sets, with only their network profile: which subnet, NSG and application security groups their instances get.</summary>
+    public List<ScaleSet> ScaleSets { get; set; } = [];
     public List<VirtualHub> VirtualHubs { get; set; } = [];
     public List<PrivateDnsZone> PrivateDnsZones { get; set; } = [];
     /// <summary>DNS Private Resolvers, with their inbound endpoints (the IPs other DNS servers forward to).</summary>
@@ -233,6 +237,9 @@ public sealed class SecurityRule
     public List<string> SourcePortRanges { get; set; } = [];
     public List<string> DestinationAddressPrefixes { get; set; } = [];
     public List<string> DestinationPortRanges { get; set; } = [];
+    /// <summary>Application security groups the rule names, by id. The address prefixes also show each one as "asg:name".</summary>
+    public List<string> SourceAsgIds { get; set; } = [];
+    public List<string> DestinationAsgIds { get; set; } = [];
     public bool IsDefault { get; set; }
 }
 
@@ -370,6 +377,8 @@ public sealed class NetworkInterface : ArmResource
     public string? VirtualMachineId { get; set; }
     public string? NetworkSecurityGroupId { get; set; }
     public List<string> PublicIpIds { get; set; } = [];
+    /// <summary>Application security groups the NIC's IP configurations are in. null in snapshots taken before they were read.</summary>
+    public List<string>? AsgIds { get; set; }
     /// <summary>Set on the NIC Azure creates for a private endpoint.</summary>
     public string? PrivateEndpointId { get; set; }
 }
@@ -387,6 +396,8 @@ public sealed class LoadBalancer : ArmResource
     public List<string> OutboundNicIds { get; set; } = [];
     /// <summary>Load-balancing rules and inbound NAT rules: what a frontend forwards to which backends.</summary>
     public List<LoadBalancerInboundRule> InboundRules { get; set; } = [];
+    /// <summary>False in snapshots from before scale sets and IP addresses in the pools were read.</summary>
+    public bool BackendsRead { get; set; }
 }
 
 public sealed class LoadBalancerInboundRule
@@ -400,6 +411,32 @@ public sealed class LoadBalancerInboundRule
     public int BackendPort { get; set; }
     public string FrontendName { get; set; } = "";
     public List<string> BackendNicIds { get; set; } = [];
+    /// <summary>VM scale set backends, one entry per scale set NIC: ".../virtualMachineScaleSets/name/networkInterfaces/nic".</summary>
+    public List<string> BackendScaleSetNics { get; set; } = [];
+    /// <summary>Backends given as an IP address in a VNet (IP-based pools).</summary>
+    public List<LoadBalancerBackendIp> BackendIps { get; set; } = [];
+    /// <summary>Floating IP: traffic reaches the backend still addressed to the frontend's IP.</summary>
+    public bool FloatingIp { get; set; }
+}
+
+public sealed class LoadBalancerBackendIp
+{
+    public string IpAddress { get; set; } = "";
+    public string? VnetId { get; set; }
+}
+
+/// <summary>A VM scale set's network profile. Its instances' own NICs (uniform mode) aren't listed by Resource Graph.</summary>
+public sealed class ScaleSet : ArmResource
+{
+    public List<ScaleSetNic> Nics { get; set; } = [];
+}
+
+public sealed class ScaleSetNic
+{
+    public string Name { get; set; } = "";
+    public string? SubnetId { get; set; }
+    public string? NetworkSecurityGroupId { get; set; }
+    public List<string> AsgIds { get; set; } = [];
 }
 
 /// <summary>An Application Gateway: the inbound web entry point. Certificates and secrets are never read.</summary>
@@ -418,7 +455,11 @@ public sealed class ApplicationGateway : ArmResource
     public string? FirewallPolicyId { get; set; }
     public bool WafConfigEnabled { get; set; }
     public string WafMode { get; set; } = "";         // Prevention, Detection (inline config only)
-    public bool HasWaf => FirewallPolicyId is not null || WafConfigEnabled;
+    /// <summary>WAF policies set on single listeners or URL paths, which replace the gateway's own policy there.</summary>
+    public List<string> OverridePolicyIds { get; set; } = [];
+    /// <summary>Listeners with no WAF policy of their own: they use the gateway's.</summary>
+    public int ListenersWithoutPolicy { get; set; }
+    public bool HasWaf => FirewallPolicyId is not null || WafConfigEnabled || OverridePolicyIds.Count > 0;
 }
 
 public sealed class LoadBalancerFrontend

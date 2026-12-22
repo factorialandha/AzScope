@@ -18,10 +18,10 @@ public static class EdgeProtection
         else if (index.Firewalls.TryGetValue(id, out var fw)) subnet = fw.SubnetId;
         else if (index.Gateways.TryGetValue(id, out var gw)) subnet = gw.SubnetId;
         else if (index.Inventory.ApplicationGateways.FirstOrDefault(a => a.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) is { } agw) subnet = agw.SubnetId;
-        // A load balancer is placed by its backend NICs; one whose backend is a VM scale set has none in the index yet, so it
-        // is skipped (no DDoS finding) until scale-set NICs are mapped.
+        // A load balancer is placed by its backends: NICs or VM scale sets.
         else if (index.Inventory.LoadBalancers.FirstOrDefault(l => l.Id.Equals(id, StringComparison.OrdinalIgnoreCase)) is { } lb)
-            subnet = lb.BackendNicIds.Select(n => index.Nics.GetValueOrDefault(n)?.SubnetId).FirstOrDefault(s => s is not null);
+            subnet = lb.BackendNicIds.Select(n => index.Nics.GetValueOrDefault(n)?.SubnetId).FirstOrDefault(s => s is not null)
+                ?? lb.InboundRules.SelectMany(r => r.BackendScaleSetNics).Select(n => index.ScaleSets.GetValueOrDefault(ResourceIds.Parent(n, 2))?.Nics.FirstOrDefault()?.SubnetId).FirstOrDefault(s => s is not null);
         return subnet is null ? null : ResourceIds.Parent(subnet, 2);
     }
 

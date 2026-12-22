@@ -1366,9 +1366,9 @@ public static class DiagramLayout
                 .Concat(agw.PrivateIpAddresses.Select(ip => $"private {ip}")).ToList();
             yield return new DiagramShape
             {
-                Id = Key(agw.Id), Kind = ShapeKind.AppGateway, Label = agw.Name, Icon = "app-gateway", ResourceId = agw.Id, Warning = agw.PublicIpIds.Count > 0 && !agw.HasWaf,
-                Lines = [$"{agw.Sku} · {WafText(agw)}", front.Count > 0 ? string.Join(", ", front) : "no frontend"],
-                Data = { ["Sku"] = agw.Sku, ["WAF"] = WafText(agw), ["Frontends"] = string.Join(", ", front), ["Listeners"] = agw.ListenerCount.ToString() },
+                Id = Key(agw.Id), Kind = ShapeKind.AppGateway, Label = agw.Name, Icon = "app-gateway", ResourceId = agw.Id, Warning = agw.PublicIpIds.Count > 0 && !AppGatewayWaf.Of(agw, inv).Inspects,
+                Lines = [$"{agw.Sku} · {WafText(agw, inv)}", front.Count > 0 ? string.Join(", ", front) : "no frontend"],
+                Data = { ["Sku"] = agw.Sku, ["WAF"] = WafText(agw, inv), ["Frontends"] = string.Join(", ", front), ["Listeners"] = agw.ListenerCount.ToString() },
             };
         }
         // What runs in the subnet: VMs, private endpoints and any other NIC, each drawn as the resource that owns the NIC
@@ -1451,9 +1451,17 @@ public static class DiagramLayout
     public const int MaxWorkloads = 4;
     public const int MaxExposedNics = 3;
 
-    public static string WafText(ApplicationGateway a) =>
-        a.FirewallPolicyId is not null ? $"WAF policy {ResourceIds.NameOf(a.FirewallPolicyId)}"
-        : a.WafConfigEnabled ? $"WAF {(a.WafMode.Length > 0 ? a.WafMode.ToLowerInvariant() : "on")}" : "no WAF";
+    public static string WafText(ApplicationGateway a, Inventory inv)
+    {
+        var waf = AppGatewayWaf.Of(a, inv);
+        return waf.State switch
+        {
+            AppGatewayWafState.None => waf.Partial ? "no WAF on some listeners" : "no WAF",
+            AppGatewayWafState.NotRead => $"WAF policy {waf.PolicyName}",
+            _ when waf.PolicyName is null => $"WAF {(a.WafMode.Length > 0 ? a.WafMode.ToLowerInvariant() : "on")}",
+            _ => $"WAF policy {waf.PolicyName} ({(waf.State == AppGatewayWafState.Off ? "off" : waf.State.ToString().ToLowerInvariant())})",
+        };
+    }
 
     private static List<string> SubnetLines(Subnet sn, SubnetPaths? sp)
     {

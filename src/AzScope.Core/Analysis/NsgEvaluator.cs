@@ -5,7 +5,8 @@ namespace AzScope.Core.Analysis;
 /// <summary>Evaluates a single flow against an NSG's rules (custom plus Azure's default rules).</summary>
 public static class NsgEvaluator
 {
-    public sealed record Flow(string Direction, string SourceIp, string DestinationIp, int Port, string Protocol, bool DestinationIsInternet, bool SourceIsInternet = false);
+    public sealed record Flow(string Direction, string SourceIp, string DestinationIp, int Port, string Protocol, bool DestinationIsInternet, bool SourceIsInternet = false,
+        IReadOnlyCollection<string>? SourceAsgs = null, IReadOnlyCollection<string>? DestinationAsgs = null);
 
     public sealed record Verdict(bool Allowed, SecurityRule Rule)
     {
@@ -39,11 +40,23 @@ public static class NsgEvaluator
         {
             if (!ProtocolMatches(r.Protocol, flow.Protocol)) continue;
             if (!r.DestinationPortRanges.Any(p => PortMatches(p, flow.Port))) continue;
-            if (!r.SourceAddressPrefixes.Any(a => AddressMatches(a, flow.SourceIp, flow.SourceIsInternet, vnetSpace))) continue;
-            if (!r.DestinationAddressPrefixes.Any(a => AddressMatches(a, flow.DestinationIp, flow.DestinationIsInternet, vnetSpace))) continue;
+            if (!r.SourceAddressPrefixes.Any(a => AddressMatches(a, flow.SourceIp, flow.SourceIsInternet, vnetSpace)) && !InGroup(r.SourceAsgIds, flow.SourceAsgs)) continue;
+            if (!r.DestinationAddressPrefixes.Any(a => AddressMatches(a, flow.DestinationIp, flow.DestinationIsInternet, vnetSpace)) && !InGroup(r.DestinationAsgIds, flow.DestinationAsgs)) continue;
             return new Verdict(r.Access.Equals("Allow", StringComparison.OrdinalIgnoreCase), r);
         }
         return new Verdict(false, DefaultRules[^1]);
+    }
+
+    /// <summary>True when the rule names an application security group that this end of the flow is in.</summary>
+    private static bool InGroup(List<string> ruleGroups, IReadOnlyCollection<string>? groups) =>
+        ruleGroups.Count > 0 && groups is { Count: > 0 } && ruleGroups.Any(g => groups.Contains(g, StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>Effective rules don't carry application security group ids, so take them from the configured rule of the same name.</summary>
+    internal static List<SecurityRule> WithGroups(List<SecurityRule> effective, NetworkSecurityGroup? configured)
+    {
+        var grouped = configured?.Rules.Where(r => r.SourceAsgIds.Count > 0 || r.DestinationAsgIds.Count > 0).ToList();
+        if (grouped is not { Count: > 0 }) return effective;
+        return effective.Select(r => !r.IsDefault && grouped.FirstOrDefault(c => c.Name.Equals(r.Name, StringComparison.OrdinalIgnoreCase) && c.Direction.Equals(r.Direction, StringComparison.OrdinalIgnoreCase)) is { } c ? c : r).ToList();
     }
 
     public static bool ProtocolMatches(string rule, string flow) =>

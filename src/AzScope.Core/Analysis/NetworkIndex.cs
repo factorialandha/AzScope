@@ -25,6 +25,7 @@ public sealed class NetworkIndex
     public Dictionary<string, PublicIpAddress> PublicIps { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, NetworkInterface> Nics { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, VirtualHub> Hubs { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, ScaleSet> ScaleSets { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, VirtualMachine> Vms { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, SubscriptionInfo> SubscriptionsById { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, ExternalReference> External { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -84,6 +85,7 @@ public sealed class NetworkIndex
             foreach (var nic in lb.OutboundNicIds) _outboundLb.TryAdd(nic, lb);
         foreach (var x in inv.VirtualHubs) Hubs[x.Id] = x;
         foreach (var x in inv.VirtualMachines) Vms[x.Id] = x;
+        foreach (var x in inv.ScaleSets) ScaleSets[x.Id] = x;
         foreach (var aks in inv.AksClusters)
             foreach (var s in aks.NodeSubnetIds) Add(_aksBySubnet, s, aks);
         foreach (var w in inv.WebApps.Where(w => w.VnetIntegrationSubnetId is not null)) Add(_webBySubnet, w.VnetIntegrationSubnetId!, w);
