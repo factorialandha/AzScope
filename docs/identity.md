@@ -61,6 +61,8 @@ Offline: `collect-access.ps1` runs on its own, with PowerShell 7 and the Azure C
 
 Exports add `access-entra-roles.csv`, `access-pim-settings.csv`, `access-conditional-access.csv` and `access-least-privilege.csv`, and the HTML access report has Entra, least-privilege and Conditional Access sections. The script keeps only the activity name, category, time and result of each audit entry.
 
+The **Entra role report** is one HTML file for sharing or printing to PDF: every user with an Entra role, the roles they hold (permanent, PIM-eligible or through a group), the minimum role that covers what they changed, and the changes behind it. Save it with **Download role report** on Entra > Users, or `azs identity report --in estate.identity.json --entra-report entra-roles.html`. Someone whose audit log hasn't been read has no minimum role, so use **Read everyone listed** first. Roles Microsoft doesn't mark as privileged are listed but not reviewed.
+
 Access data holds people's names, so a redacted review pack leaves it out.
 
 ---

@@ -371,11 +371,14 @@ public static class EntraLeastPrivilege
     /// inside (or PIM-eligible for) a group that holds one, once the group's members were read. A disabled account can't
     /// sign in, so it isn't counted.
     /// </summary>
-    public static Dictionary<string, List<HeldRole>> PrivilegedHolders(AccessReport r, EntraReport e)
+    public static Dictionary<string, List<HeldRole>> PrivilegedHolders(AccessReport r, EntraReport e) => Holders(r, e, e.IsPrivileged);
+
+    /// <summary>The same for every Entra role that <paramref name="include"/> (given the role definition id) accepts.</summary>
+    public static Dictionary<string, List<HeldRole>> Holders(AccessReport r, EntraReport e, Func<string, bool> include)
     {
         var map = new Dictionary<string, List<HeldRole>>(StringComparer.OrdinalIgnoreCase);
         void Add(string id, HeldRole h) { if (!map.TryGetValue(id, out var list)) map[id] = list = []; list.Add(h); }
-        foreach (var a in e.Assignments.Where(a => e.IsPrivileged(a.RoleDefinitionId)))
+        foreach (var a in e.Assignments.Where(a => include(a.RoleDefinitionId)))
         {
             Add(a.PrincipalId, new HeldRole(a, null, null, null));
             if (EntraAnalyzer.KindOf(r, a) != PrincipalKind.Group || !r.MembersRead(a.PrincipalId) || r.Principal(a.PrincipalId) is { Found: false }) continue;

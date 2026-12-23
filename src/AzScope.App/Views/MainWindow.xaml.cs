@@ -641,9 +641,11 @@ public partial class MainWindow : Window
 
     private async void ExportItem_Click(object sender, RoutedEventArgs e)
     {
+        // The Export menu's items, or the identity pages' "Report (HTML)" button.
+        var kind = (string)((FrameworkElement)sender).Tag;
+        if (kind == "access") { await SaveIdentityReportAsync("azure-identity", a => AzScope.Core.Access.AccessHtml.Render(a)); return; }
         var snap = ViewModel.Snapshot;
         if (snap is null) return;
-        var kind = (string)((MenuItem)sender).Tag;
         var stem = $"azure-network-{snap.Meta.TakenAt:yyyyMMdd-HHmm}";
         try
         {
@@ -675,11 +677,6 @@ public partial class MainWindow : Window
                         Done(img);
                     }
                     break;
-                case "access":
-                    if (ViewModel.Identity?.Access is not { } idAccess) { ViewModel.StatusText = "There is no access data yet. Use Scan resource access or Scan Entra first."; break; }
-                    if (Save("HTML (*.html)|*.html", $"azure-identity-{(ViewModel.HasSeveralTenants && ViewModel.ActiveTenant is { } at ? string.Concat(at.Label.Split(' ')[0].Where(char.IsLetterOrDigit)) + "-" : "")}{idAccess.CollectedAt:yyyyMMdd-HHmm}.html") is { } ah)
-                    { await File.WriteAllTextAsync(ah, await Task.Run(() => AzScope.Core.Access.AccessHtml.Render(idAccess))); Done(ah); }
-                    break;
                 case "data":
                     if (Save("Snapshot (*.json)|*.json", stem + ".json") is { } j)
                     {
@@ -687,6 +684,22 @@ public partial class MainWindow : Window
                     }
                     break;
             }
+        }
+        catch (Exception ex) { ViewModel.StatusText = $"Export failed: {ex.Message}"; }
+    }
+
+    private async void EntraRoleReport_Click(object sender, RoutedEventArgs e) => await SaveIdentityReportAsync("entra-roles", AzScope.Core.Access.EntraRoleReport.Render);
+
+    /// <summary>Saves an HTML report of the open identity snapshot. It needs no network snapshot.</summary>
+    private async Task SaveIdentityReportAsync(string name, Func<AzScope.Core.Access.AccessReport, string> render)
+    {
+        if (ViewModel.Identity?.Access is not { } access) { ViewModel.StatusText = "There is no access data yet. Use Scan resource access or Scan Entra first."; return; }
+        var tenant = ViewModel.HasSeveralTenants && ViewModel.ActiveTenant is { } at ? string.Concat(at.Label.Split(' ')[0].Where(char.IsLetterOrDigit)) + "-" : "";
+        try
+        {
+            if (Save("HTML (*.html)|*.html", $"{name}-{tenant}{access.CollectedAt:yyyyMMdd-HHmm}.html") is not { } path) return;
+            await File.WriteAllTextAsync(path, await Task.Run(() => render(access)));
+            Done(path);
         }
         catch (Exception ex) { ViewModel.StatusText = $"Export failed: {ex.Message}"; }
     }
