@@ -1930,6 +1930,9 @@
                         ToolTip="Read what each person in the list changed, one after another, from the source above. The list fills in as each is read; Stop keeps what was read."/>
                 <Button x:Name="StopReadAllButton" Content="Stop" Click="StopReadAll_Click" Margin="0,0,8,6" VerticalAlignment="Center"
                         Visibility="{Binding IsReadingAll, Converter={StaticResource Visible}}" AutomationProperties.Name="Stop reading everyone"/>
+                <Button Content="Download role report" Click="EntraRoleReport_Click" IsEnabled="{Binding HasLeastPrivilege}" Margin="0,0,8,6" VerticalAlignment="Center"
+                        AutomationProperties.Name="Download the Entra role report"
+                        ToolTip="Every user with an Entra role, the roles they hold and the minimum role they need, in one HTML file that opens offline and prints to PDF. Read everyone listed first: people not read yet have no minimum role."/>
               </WrapPanel>
               <ProgressBar DockPanel.Dock="Top" IsIndeterminate="True" Height="4" Margin="0,0,0,6" AutomationProperties.Name="Searching for Log Analytics workspaces"
                            Visibility="{Binding IsLoadingWorkspaces, Converter={StaticResource Visible}}"/>
