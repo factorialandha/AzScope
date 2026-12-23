@@ -550,6 +550,8 @@ public class AccessTests
         Assert.Equal(RoleReportStatus.NotReviewed, other.Status);
         Assert.Empty(other.Minimum);
         Assert.Contains(rows.Single(x => x.PrincipalId == Erin).Held, h => h.How.StartsWith("eligible"));
+        Assert.Equal(RoleReportStatus.Matches, rows.Single(x => x.PrincipalId == BreakGlass).Status);   // unused is right for it
+        Assert.Equal(RoleReportStatus.Incomplete, rows.Single(x => x.PrincipalId == Erin).Status);      // is the eligibility still needed?
         Assert.DoesNotContain(rows, x => x.PrincipalId is SpPipeline or Gone);   // apps and deleted accounts aren't users
         // The verdicts are the Users view's.
         Assert.All(EntraLeastPrivilege.Review(report), x => Assert.Equal(x.Code == "LP-REDUCE", rows.Single(y => y.PrincipalId == x.PrincipalId).Status == RoleReportStatus.CanReduce));

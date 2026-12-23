@@ -97,7 +97,8 @@ public static class EntraRoleReport
         if (x.Activity.Truncated || x.Unmapped.Count > 0)
             return Row(RoleReportStatus.Incomplete, needed, needed.Count == 0 ? "Can't be told" : x.Activity.Truncated ? "At least this: the log was only partly read" : "At least this: some changes don't map to a role", x.Suggestion, window, evidence);
         if (needed.Count == 0)
-            return Row(x.Code == "LP-UNUSED" ? RoleReportStatus.Unused : RoleReportStatus.Incomplete, [],
+            // Unused but permanent and not flagged is a break-glass account, as it should be. An unused eligibility is a question to ask.
+            return Row(x.Code == "LP-UNUSED" ? RoleReportStatus.Unused : x.Standing ? RoleReportStatus.Matches : RoleReportStatus.Incomplete, [],
                 x.Activity.Changes == 0 ? "No role used" : "No admin role needed", x.Suggestion, window, evidence);
         return Row(x.Code == "LP-REDUCE" ? RoleReportStatus.CanReduce : RoleReportStatus.Matches, needed, "", x.Suggestion, window, evidence);
     }
