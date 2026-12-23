@@ -129,7 +129,7 @@ public static class EntraRoleReport
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Entra role report</title>
 <style>
-:root{--bg:#f6f7f9;--panel:#fff;--text:#1b1f24;--muted:#5b6470;--border:#d9dde3;--warn:#8a5200;--warnsoft:#fff3da;--ok:#1a7f37;--oksoft:#e3f4e8;--plain:#eceff3}
+:root{--bg:#f6f7f9;--panel:#fff;--text:#1b1f24;--muted:#5b6470;--border:#d9dde3;--warn:#8a5200;--warnsoft:#fff3da;--ok:#17732f;--oksoft:#e3f4e8;--plain:#eceff3}
 @media screen and (prefers-color-scheme:dark){:root{--bg:#14171b;--panel:#1c2026;--text:#e6e9ed;--muted:#9aa3ad;--border:#2e343c;--warn:#f0b35a;--warnsoft:#3a2d17;--ok:#6fd08c;--oksoft:#18301f;--plain:#2a3038}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
 main{max-width:1200px;margin:0 auto;padding:32px 20px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:36px 0 4px}h3{font-size:15px;margin:0}
