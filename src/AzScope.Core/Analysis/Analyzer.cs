@@ -235,12 +235,20 @@ public static class FindingsEngine
     {
         foreach (var a in index.Inventory.ApplicationGateways)
         {
-            if (a.PublicIpIds.Count > 0 && !a.HasWaf)
+            if (a.PublicIpIds.Count == 0) continue;
+            var waf = AppGatewayWaf.Of(a, index.Inventory);
+            if (waf.State == AppGatewayWafState.Off)
+                yield return New("APPGW-NO-WAF", Severity.Medium, $"Application Gateway {a.Name} faces the internet with its WAF turned off",
+                    $"WAF policy {waf.PolicyName} is disabled{(waf.Partial ? " and covers some of its listeners or paths" : "")}, so nothing inspects those requests. Turn the policy on, in prevention mode.", a.Id);
+            else if (waf.State == AppGatewayWafState.None && waf.Partial)
+                yield return New("APPGW-NO-WAF", Severity.Medium, $"Application Gateway {a.Name} has internet listeners without a WAF",
+                    $"{a.ListenersWithoutPolicy} of its {a.ListenerCount} listeners have no WAF policy, and the gateway has none of its own. Put a WAF policy on the gateway, in prevention mode.", a.Id);
+            else if (waf.State == AppGatewayWafState.None)
                 yield return New("APPGW-NO-WAF", Severity.Medium, $"Application Gateway {a.Name} faces the internet without a WAF",
                     $"It has a public frontend and {a.ListenerCount} listener(s), but no WAF policy and no WAF configuration. Use the WAF_v2 SKU with a WAF policy in prevention mode.", a.Id);
-            else if (a.PublicIpIds.Count > 0 && a.FirewallPolicyId is null && a.WafConfigEnabled && a.WafMode.Equals("Detection", StringComparison.OrdinalIgnoreCase))
+            else if (waf.State == AppGatewayWafState.Detection)
                 yield return New("APPGW-WAF-DETECTION", Severity.Low, $"Application Gateway {a.Name} WAF only detects",
-                    "The WAF is in detection mode, so it logs attacks but does not block them.", a.Id);
+                    $"{(waf.PolicyName is null ? "The WAF" : $"WAF policy {waf.PolicyName}")} is in detection mode{(waf.Partial ? " and covers some of its listeners or paths" : "")}, so it logs attacks but does not block them.", a.Id);
         }
     }
 

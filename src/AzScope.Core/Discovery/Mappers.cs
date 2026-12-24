@@ -144,6 +144,8 @@ public static class Mappers
             SourceAddressPrefixes = src, DestinationAddressPrefixes = dst,
             SourcePortRanges = Multi("sourcePortRange", "sourcePortRanges"),
             DestinationPortRanges = Multi("destinationPortRange", "destinationPortRanges"),
+            SourceAsgIds = A(p, "sourceApplicationSecurityGroups").Select(a => S(a, "id")).Where(x => x.Length > 0).ToList(),
+            DestinationAsgIds = A(p, "destinationApplicationSecurityGroups").Select(a => S(a, "id")).Where(x => x.Length > 0).ToList(),
             IsDefault = isDefault,
         };
     }
@@ -308,7 +310,44 @@ public static class Mappers
             NetworkSecurityGroupId = RefId(p, "networkSecurityGroup"),
             PublicIpIds = cfgs.Select(c => RefId(c, "publicIPAddress")).Where(x => x is not null).Select(x => x!).ToList(),
             PrivateEndpointId = RefId(p, "privateEndpoint"),
+            AsgIds = Asgs(cfgs),
         });
+    }
+
+    private static List<string> Asgs(IEnumerable<JsonElement> ipConfigurations) =>
+        ipConfigurations.SelectMany(c => A(c, "applicationSecurityGroups")).Select(a => S(a, "id")).Where(x => x.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+    /// <summary>A scale set's network profile, from a full ARM body or the trimmed row the Resource Graph query returns.</summary>
+    public static ScaleSet ScaleSet(JsonElement e)
+    {
+        var p = P(e);
+        var profile = O(O(p, "virtualMachineProfile"), "networkProfile");
+        if (profile.ValueKind != JsonValueKind.Object) profile = O(p, "networkProfile");
+        return Base(e, new ScaleSet
+        {
+            Nics = A(profile, "networkInterfaceConfigurations").Select(n =>
+            {
+                var np = P(n);
+                var cfgs = A(np, "ipConfigurations").Select(P).ToList();
+                return new ScaleSetNic
+                {
+                    Name = S(n, "name"), SubnetId = cfgs.Select(c => RefId(c, "subnet")).FirstOrDefault(x => x is not null),
+                    NetworkSecurityGroupId = RefId(np, "networkSecurityGroup"), AsgIds = Asgs(cfgs),
+                };
+            }).ToList(),
+        });
+    }
+
+    /// <summary>
+    /// ".../virtualMachineScaleSets/ss/virtualMachines/0/networkInterfaces/nic/ipConfigurations/ip" → ".../virtualMachineScaleSets/ss/networkInterfaces/nic",
+    /// or null when the id isn't a scale set instance's.
+    /// </summary>
+    private static string? ScaleSetNicId(string ipConfigurationId)
+    {
+        if (!ipConfigurationId.Contains("/virtualMachineScaleSets/", StringComparison.OrdinalIgnoreCase)) return null;
+        const string nics = "/networkInterfaces/";
+        var at = ipConfigurationId.IndexOf(nics, StringComparison.OrdinalIgnoreCase);
+        return at < 0 ? null : TrimToResource(ipConfigurationId) + nics + ipConfigurationId[(at + nics.Length)..].Split('/')[0];
     }
 
     public static LoadBalancer LoadBalancer(JsonElement e)
@@ -318,6 +357,24 @@ public static class Mappers
         var pools = A(p, "backendAddressPools").GroupBy(b => S(b, "id"), StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g
             .SelectMany(b => A(P(b), "backendIPConfigurations")).Select(c => TrimToResource(S(c, "id")))
             .Where(x => x.Contains("/networkInterfaces/", StringComparison.OrdinalIgnoreCase)).ToList(), StringComparer.OrdinalIgnoreCase);
+        // Where inbound rules lead: also NICs that an IP-based pool names by address, and VM scale set instances.
+        var members = A(p, "backendAddressPools").GroupBy(b => S(b, "id"), StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g
+            .SelectMany(b => A(P(b), "backendIPConfigurations").Select(c => S(c, "id"))
+                .Concat(A(P(b), "loadBalancerBackendAddresses").Select(a => RefId(P(a), "networkInterfaceIPConfiguration") ?? "")))
+            .Where(x => x.Length > 0).ToList(), StringComparer.OrdinalIgnoreCase);
+        List<string> RuleNics(JsonElement rp) => PoolIds(rp).SelectMany(id => members.GetValueOrDefault(id) ?? []).Select(TrimToResource)
+            .Where(x => x.Contains("/networkInterfaces/", StringComparison.OrdinalIgnoreCase)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        List<string> RuleScaleSets(JsonElement rp) => PoolIds(rp).SelectMany(id => members.GetValueOrDefault(id) ?? []).Select(ScaleSetNicId).OfType<string>()
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        // Pool addresses that Azure hasn't tied to a NIC.
+        var ips = A(p, "backendAddressPools").GroupBy(b => S(b, "id"), StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g
+            .SelectMany(b => A(P(b), "loadBalancerBackendAddresses").Select(P)
+                .Where(a => Sn(a, "ipAddress") is { Length: > 0 } && RefId(a, "networkInterfaceIPConfiguration") is null)
+                .Select(a => new LoadBalancerBackendIp
+                {
+                    IpAddress = S(a, "ipAddress"),
+                    VnetId = RefId(a, "virtualNetwork") ?? RefId(P(b), "virtualNetwork") ?? (RefId(a, "subnet") is { } sn ? ResourceIds.Parent(sn, 2) : null),
+                })).ToList(), StringComparer.OrdinalIgnoreCase);
         var publicFrontends = A(p, "frontendIPConfigurations").Where(f => RefId(P(f), "publicIPAddress") is not null).Select(f => S(f, "id")).ToHashSet(StringComparer.OrdinalIgnoreCase);
         IEnumerable<string> PoolIds(JsonElement rp) =>
             A(rp, "backendAddressPools").Select(x => S(x, "id")).Append(RefId(rp, "backendAddressPool") ?? "").Where(x => x.Length > 0);
@@ -330,18 +387,24 @@ public static class Mappers
         var inbound = A(p, "loadBalancingRules").Select(r => (r, rp: P(r))).Select(x => new LoadBalancerInboundRule
         {
             Name = S(x.r, "name"), Kind = "Rule", Protocol = S(x.rp, "protocol"), FrontendPort = I(x.rp, "frontendPort"), BackendPort = I(x.rp, "backendPort"),
-            FrontendName = Fe(x.rp), BackendNicIds = PoolIds(x.rp).SelectMany(id => pools.GetValueOrDefault(id) ?? []).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+            FrontendName = Fe(x.rp), BackendNicIds = RuleNics(x.rp),
+            BackendScaleSetNics = RuleScaleSets(x.rp), FloatingIp = B(x.rp, "enableFloatingIP"),
+            BackendIps = PoolIds(x.rp).SelectMany(id => ips.GetValueOrDefault(id) ?? []).ToList(),
         }).Concat(A(p, "inboundNatRules").Select(r => (r, rp: P(r))).Select(x => new LoadBalancerInboundRule
         {
             Name = S(x.r, "name"), Kind = "Nat", Protocol = S(x.rp, "protocol"),
             FrontendPort = I(x.rp, "frontendPort") is > 0 and var fp ? fp : I(x.rp, "frontendPortRangeStart"), BackendPort = I(x.rp, "backendPort"),
             FrontendName = Fe(x.rp),
-            BackendNicIds = RefId(x.rp, "backendIPConfiguration") is { } cfg ? [TrimToResource(cfg)]
-                : PoolIds(x.rp).SelectMany(id => pools.GetValueOrDefault(id) ?? []).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+            BackendNicIds = RefId(x.rp, "backendIPConfiguration") is { } cfg ? (ScaleSetNicId(cfg) is null ? [TrimToResource(cfg)] : [])
+                : RuleNics(x.rp),
+            BackendScaleSetNics = RefId(x.rp, "backendIPConfiguration") is { } inst ? (ScaleSetNicId(inst) is { } sid ? [sid] : [])
+                : RuleScaleSets(x.rp),
+            FloatingIp = B(x.rp, "enableFloatingIP"),
+            BackendIps = PoolIds(x.rp).SelectMany(id => ips.GetValueOrDefault(id) ?? []).ToList(),
         })).ToList();
         return Base(e, new LoadBalancer
         {
-            InboundRules = inbound,
+            InboundRules = inbound, BackendsRead = true,
             OutboundNicIds = outboundPools.SelectMany(id => pools.GetValueOrDefault(id) ?? []).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
             Sku = S(O(e, "sku"), "name"),
             Frontends = A(p, "frontendIPConfigurations").Select(f => new LoadBalancerFrontend
@@ -358,6 +421,8 @@ public static class Mappers
         var p = P(e);
         var waf = O(p, "webApplicationFirewallConfiguration");
         var pools = A(p, "backendAddressPools").Select(P).ToList();
+        var listenerPolicies = A(p, "httpListeners").Concat(A(p, "listeners")).Select(l => RefId(P(l), "firewallPolicy")).ToList();
+        var pathPolicies = A(p, "urlPathMaps").SelectMany(m => A(P(m), "pathRules")).Select(r => RefId(P(r), "firewallPolicy"));
         return Base(e, new ApplicationGateway
         {
             Sku = S(O(p, "sku"), "name") is { Length: > 0 } sku ? sku : S(O(e, "sku"), "name"),
@@ -372,6 +437,8 @@ public static class Mappers
             FirewallPolicyId = RefId(p, "firewallPolicy"),
             WafConfigEnabled = B(waf, "enabled"),
             WafMode = S(waf, "firewallMode"),
+            OverridePolicyIds = listenerPolicies.Concat(pathPolicies).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+            ListenersWithoutPolicy = listenerPolicies.Count(x => x is null),
         });
     }
 
@@ -870,6 +937,17 @@ public static class Mappers
         {
             Id = S(e, "id"), Name = S(e, "name"), Mode = S(ps, "mode"),
             Enabled = !S(ps, "enabledState").Equals("Disabled", StringComparison.OrdinalIgnoreCase),
+        };
+    }
+
+    /// <summary>An Application Gateway WAF policy: whether it is on, and whether it blocks or only logs. Rules aren't kept.</summary>
+    public static WafPolicy AppGatewayWaf(JsonElement e)
+    {
+        var ps = O(P(e), "policySettings");
+        return new WafPolicy
+        {
+            Id = S(e, "id"), Name = S(e, "name"), Mode = S(ps, "mode"),
+            Enabled = !S(ps, "state").Equals("Disabled", StringComparison.OrdinalIgnoreCase),
         };
     }
 

@@ -73,7 +73,7 @@ public sealed class SnapshotRedactor
         ["sites"] = "app", ["containerApps"] = "ca", ["managedEnvironments"] = "cae", ["managedClusters"] = "aks", ["service"] = "apim",
         ["profiles"] = "afd", ["frontDoors"] = "fd", ["frontDoorWebApplicationFirewallPolicies"] = "waf",
         ["slots"] = "slot", ["afdEndpoints"] = "ep", ["customDomains"] = "cd", ["frontendEndpoints"] = "fep", ["routingRules"] = "rr",
-        ["managementGroups"] = "mg",
+        ["managementGroups"] = "mg", ["applicationSecurityGroups"] = "asg", ["ApplicationGatewayWebApplicationFirewallPolicies"] = "waf",
     };
 
     /// <summary>Ids at or under a management group (policy assignments and definitions there), which carry its name.</summary>
@@ -337,6 +337,8 @@ public sealed class SnapshotRedactor
         if (s.Length == 0 || KeptKeys.Contains(key)) return s;
         if (FqdnKeys.Contains(key)) return Fqdn(s);
         if (IsId(s)) return RewriteId(s);
+        // An application security group in an NSG rule's addresses, shown by name.
+        if (s.StartsWith("asg:", StringComparison.Ordinal)) return "asg:" + Resource("applicationSecurityGroups", s[4..]);
         // "[ipv6]:port" (a DNS forwarding target): IPAddress.TryParse would accept it but drop the port.
         if (s.StartsWith('[') && s.IndexOf("]:", StringComparison.Ordinal) is var end and > 1 && TryAddress(s[1..end], out var inner)) return $"[{inner}]{s[(end + 1)..]}";
         if (TryAddress(s, out var mapped)) return mapped;

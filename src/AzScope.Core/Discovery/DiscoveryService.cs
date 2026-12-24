@@ -55,14 +55,16 @@ public sealed class DiscoveryService(ArmClient arm, IProgress<string>? progress 
         "microsoft.network/networkinterfaces", "microsoft.network/loadbalancers", "microsoft.network/virtualhubs", "microsoft.network/applicationgateways",
         "microsoft.network/privatednszones", "microsoft.network/privatednszones/virtualnetworklinks",
         "microsoft.network/dnsresolvers", "microsoft.network/dnsforwardingrulesets", "microsoft.network/networkwatchers/flowlogs",
-        "microsoft.compute/virtualmachines",
+        "microsoft.compute/virtualmachines", "microsoft.compute/virtualmachinescalesets", "microsoft.network/applicationgatewaywebapplicationfirewallpolicies",
     ];
 
     /// <summary>The Resource Graph query a scan runs. The offline collection script runs the same one.</summary>
     public static string GraphQuery =>
         $"resources | where type in~ ({string.Join(",", Types.Concat(Mappers.PaasTypes).Concat(Mappers.EntryTypes).Select(t => $"'{t}'"))}) " +
         // VMs: keep only the image and marketplace plan (no OS profile, extensions or disks).
-        "| extend properties = iff(type =~ 'microsoft.compute/virtualmachines', pack('imageReference', properties.storageProfile.imageReference, 'plan', plan), properties) " +
+        "| extend properties = iff(type =~ 'microsoft.compute/virtualmachines', pack('imageReference', properties.storageProfile.imageReference, 'plan', plan), " +
+        // Scale sets: only the network profile (subnet, NSG and application security groups of the instances).
+        "iff(type =~ 'microsoft.compute/virtualmachinescalesets', pack('networkProfile', properties.virtualMachineProfile.networkProfile), properties)) " +
         // identity: only VMs, web apps and container apps use it (their managed identities' object ids).
         "| project id, name, type, location, subscriptionId, sku, identity, properties " +
         // The scanned subscriptions themselves, for the management groups above them (policy notScopes at a management group).
@@ -611,6 +613,8 @@ public sealed class DiscoveryService(ArmClient arm, IProgress<string>? progress 
         ids.AddRange(inv.Firewalls.Where(f => In(f.SubnetId)).Select(f => f.Id));
         ids.AddRange(inv.Gateways.Where(g => In(g.SubnetId)).Select(g => g.Id));
         ids.AddRange(inv.ApplicationGateways.Where(a => In(a.SubnetId)).Select(a => a.Id));
+        var inside = inv.ApplicationGateways.Where(a => In(a.SubnetId)).SelectMany(a => a.OverridePolicyIds.Append(a.FirewallPolicyId)).OfType<string>().ToList();
+        ids.AddRange(inv.AppGatewayWafPolicies.Where(p => inside.Contains(p.Id, StringComparer.OrdinalIgnoreCase)).Select(p => p.Id));
         return ids.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
@@ -625,6 +629,7 @@ public sealed class DiscoveryService(ArmClient arm, IProgress<string>? progress 
         inv.PrivateDnsZones.RemoveAll(Match); inv.ApplicationGateways.RemoveAll(Match); inv.PaasServices.RemoveAll(Match);
         inv.WebApps.RemoveAll(Match); inv.AksClusters.RemoveAll(Match); inv.ApiManagement.RemoveAll(Match); inv.FrontDoors.RemoveAll(Match);
         inv.DnsResolvers.RemoveAll(Match); inv.DnsRulesets.RemoveAll(Match); inv.FlowLogs.RemoveAll(Match); inv.VirtualMachines.RemoveAll(Match);
+        inv.ScaleSets.RemoveAll(Match); inv.AppGatewayWafPolicies.RemoveAll(w => w.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
     }
 
     private Task<List<JsonElement>> QueryGraphAsync(List<string> subscriptionIds, string? tenantId, CancellationToken ct) =>
@@ -674,6 +679,8 @@ public sealed class DiscoveryService(ArmClient arm, IProgress<string>? progress 
             case "microsoft.network/networkinterfaces": inv.NetworkInterfaces.Add(Mappers.Nic(row)); break;
             case "microsoft.network/loadbalancers": inv.LoadBalancers.Add(Mappers.LoadBalancer(row)); break;
             case "microsoft.network/applicationgateways": inv.ApplicationGateways.Add(Mappers.AppGateway(row)); break;
+            case "microsoft.network/applicationgatewaywebapplicationfirewallpolicies": inv.AppGatewayWafPolicies.Add(Mappers.AppGatewayWaf(row)); break;
+            case "microsoft.compute/virtualmachinescalesets": inv.ScaleSets.Add(Mappers.ScaleSet(row)); break;
             case "microsoft.network/virtualhubs": inv.VirtualHubs.Add(Mappers.Hub(row)); break;
             case "microsoft.network/privatednszones": inv.PrivateDnsZones.Add(Mappers.DnsZone(row)); break;
             case "microsoft.network/privatednszones/virtualnetworklinks":

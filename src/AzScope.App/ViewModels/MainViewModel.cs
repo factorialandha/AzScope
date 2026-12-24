@@ -240,7 +240,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (_index is null || resourceId is null) return null;
         if (_index.Subnets.ContainsKey(resourceId)) return resourceId;
-        return _index.Nics.TryGetValue(resourceId, out var nic) ? nic.SubnetId : null;
+        return _index.Nics.TryGetValue(resourceId, out var nic) ? nic.SubnetId : _index.ScaleSets.GetValueOrDefault(resourceId)?.Nics.FirstOrDefault()?.SubnetId;
     }
 
     // ---------- loading ----------

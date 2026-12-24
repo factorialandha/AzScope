@@ -67,6 +67,8 @@ static class Cli
         Identity export options:
           --csv <folder>   One CSV per table (role assignments, Entra roles, findings)
           --html <file>    The identity report (assignments, roles and findings), one file
+          --entra-report <file>
+                           The Entra role report: each user's Entra roles and the minimum role they need, one HTML file
 
         --subscription scans exactly one subscription (by id) and never lists other subscriptions
         or tenants. Resources it references elsewhere appear as external placeholders.
@@ -484,6 +486,7 @@ static class Cli
             foreach (var f in r.Findings) Console.WriteLine($"\n  [{f.Severity}] {f.Title} ({f.Code})\n     {f.Detail}");
         if (o.TryGetValue("csv", out var csv)) { await AccessCsv.WriteAsync(r, csv); Console.WriteLine($"CSV: {csv}"); }
         if (o.TryGetValue("html", out var html)) { await File.WriteAllTextAsync(html, AccessHtml.Render(r)); Console.WriteLine($"Identity report: {html}"); }
+        if (o.TryGetValue("entra-report", out var roleReport)) { await File.WriteAllTextAsync(roleReport, EntraRoleReport.Render(r)); Console.WriteLine($"Entra role report: {roleReport}"); }
         Console.WriteLine("\nRead-only: nothing was changed in Azure or the directory.");
         return r.Findings.Any(f => f.Severity == Severity.High) ? 9 : 0;
     }

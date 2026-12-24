@@ -530,6 +530,71 @@ public class AccessTests
     }
 
     [Fact]
+    public async Task The_role_report_lists_every_users_entra_roles_and_the_minimum_role_they_need()
+    {
+        var report = await Live(new Estate());
+        var e = report.Entra!;
+        // A non-privileged role: listed, but there is no review behind it.
+        const string reader = "88d8e3e3-8f55-4a1e-953a-9b9898b8876b", nina = "a1400000-0000-4000-8000-000000000014";
+        e.Roles.Add(new EntraRoleDef { Id = reader, TemplateId = reader, DisplayName = "Directory Readers", IsPrivileged = false });
+        e.Assignments.Add(new EntraAssignment { Id = "nina-reader", RoleDefinitionId = reader, RoleName = "Directory Readers", PrincipalId = nina, PrincipalType = "User", PrincipalHint = "<b>Nina</b>" });
+        e.Assignments.Add(new EntraAssignment { Id = "alice-reader", RoleDefinitionId = reader, RoleName = "Directory Readers", PrincipalId = Alice, PrincipalType = "User" });
+
+        var rows = EntraRoleReport.Rows(report);
+        var alice = rows.Single(x => x.PrincipalId == Alice);
+        Assert.Equal(RoleReportStatus.CanReduce, alice.Status);
+        Assert.Equal(["Groups Administrator"], alice.Minimum);
+        Assert.Equal(["Global Administrator", "Directory Readers"], alice.Held.Select(h => h.Role));   // every role, privileged first
+        Assert.Contains(alice.Evidence, l => l.Change == "Add member to group");
+        var other = rows.Single(x => x.PrincipalId == nina);
+        Assert.Equal(RoleReportStatus.NotReviewed, other.Status);
+        Assert.Empty(other.Minimum);
+        Assert.Contains(rows.Single(x => x.PrincipalId == Erin).Held, h => h.How.StartsWith("eligible"));
+        Assert.Equal(RoleReportStatus.Matches, rows.Single(x => x.PrincipalId == BreakGlass).Status);   // unused is right for it
+        Assert.Equal(RoleReportStatus.Incomplete, rows.Single(x => x.PrincipalId == Erin).Status);      // is the eligibility still needed?
+        Assert.DoesNotContain(rows, x => x.PrincipalId is SpPipeline or Gone);   // apps and deleted accounts aren't users
+        // The verdicts are the Users view's.
+        Assert.All(EntraLeastPrivilege.Review(report), x => Assert.Equal(x.Code == "LP-REDUCE", rows.Single(y => y.PrincipalId == x.PrincipalId).Status == RoleReportStatus.CanReduce));
+
+        var html = EntraRoleReport.Render(report);
+        Assert.Contains("<div class=\"min\">Groups Administrator</div>", html);
+        Assert.Contains("&lt;b&gt;Nina&lt;/b&gt;", html);
+        Assert.DoesNotContain("<b>Nina", html);
+        Assert.DoesNotContain("src=", html);   // one file, opens offline
+    }
+
+    [Fact]
+    public async Task The_role_report_never_names_a_minimum_it_cannot_back()
+    {
+        // Nobody's log read yet: roles are listed, no minimum.
+        var report = await Live(new Estate(), readAudit: false);
+        Assert.All(EntraRoleReport.Rows(report).Where(x => x.Held.Any(h => h.Privileged)), x => { Assert.Equal(RoleReportStatus.NotRead, x.Status); Assert.Empty(x.Minimum); });
+
+        // The log was refused: the roles are still listed, and the report says why there is no minimum.
+        report.Entra!.AuditRead = false;
+        report.Entra.AuditNote = "The audit log was refused.";
+        Assert.Contains(EntraRoleReport.Rows(report), x => x.PrincipalId == Alice && x.Status == RoleReportStatus.NotRead);
+        Assert.Contains("The audit log was refused.", EntraRoleReport.Render(report));
+
+        // A partial read is a lower bound, and an unmapped change means the roles found may not be enough.
+        report = await Live(new Estate());
+        var alice = report.Entra!.Activity.Single(a => a.PrincipalId == Alice);
+        alice.Truncated = true;
+        var row = EntraRoleReport.Rows(report).Single(x => x.PrincipalId == Alice);
+        Assert.Equal(RoleReportStatus.Incomplete, row.Status);
+        Assert.StartsWith("At least this", row.MinimumNote);
+        alice.Truncated = false;
+        alice.Activities = [.. alice.Activities, new ActivityCount { Category = "Other", Activity = "Something new", Count = 1 }];
+        row = EntraRoleReport.Rows(report).Single(x => x.PrincipalId == Alice);
+        Assert.Equal(RoleReportStatus.Incomplete, row.Status);
+        Assert.StartsWith("At least this", row.MinimumNote);
+
+        // Entra not scanned: a page that says so, not an error.
+        report.Entra = null;
+        Assert.Contains("Scan Entra first", EntraRoleReport.Render(report));
+    }
+
+    [Fact]
     public async Task A_log_with_nothing_older_than_a_week_says_it_may_only_keep_7_days()
     {
         var normal = await Live(new Estate());
